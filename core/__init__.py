@@ -1,4 +1,11 @@
 from .config import DEFAULT_CONFIG_PATH, load_config
+from .metrics import (
+    aggregate_cycle_metrics,
+    compute_active_sensing_score,
+    compute_active_sinr,
+    evaluate_fast_metrics,
+    rx_covariance,
+)
 from .ports import (
     candidate_spacing,
     compute_matching_movement,
@@ -35,12 +42,17 @@ __all__ = [
     "ScheduleAction",
     "SystemConfig",
     "TopAction",
+    "aggregate_cycle_metrics",
     "candidate_spacing",
+    "compute_active_sensing_score",
+    "compute_active_sinr",
     "compute_cycle_time",
     "compute_matching_movement",
     "compute_switching_cost",
     "index_to_coordinate",
     "load_config",
     "repair_or_raise_invalid_ports",
+    "evaluate_fast_metrics",
+    "rx_covariance",
     "validate_port_indices",
 ]
