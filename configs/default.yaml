@@ -1,0 +1,39 @@
+# Default small debug configuration for isac_fas_sim
+
+num_rb: 4
+num_users: 2
+num_objects: 2
+num_fa: 4
+num_candidate_ports: 16
+num_active_ports_per_fa: 1
+num_active_ports: 4
+num_rf_chains: 4
+
+rb_frequencies: [27.999e9, 28.000e9, 28.001e9, 28.002e9]
+rb_bandwidth: 960000.0
+p_max: 1.0
+
+duration_min: 1
+duration_max: 4
+
+fa_length_lambda: 1.0
+wavelength: 0.0107142857
+movement_speed: 0.08
+movement_power: 0.01
+
+data_time: 0.001
+pilot_time: 0.0001
+
+noise_power_comm: 1.0e-9
+noise_power_sensing: 1.0e-9
+
+g_max: 1
+u_max: 1
+reference_power: 1.0
+
+reward_lambda_rate: 1.0
+reward_lambda_switch_power: 0.1
+reward_lambda_switch_delay: 0.1
+
+epsilon: 1.0e-12
+random_seed: 1

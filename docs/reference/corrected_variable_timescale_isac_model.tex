@@ -1,0 +1,195 @@
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,enumitem,hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+\title{Corrected Variable-Timescale Formulation and Implementation Guide for Near-Field OFDM-ISAC with Multi-Port Fluid Antennas}
+\author{Generated technical reference}
+\date{June 30, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document gives a corrected self-contained formulation for implementing a variable-timescale near-field OFDM-ISAC simulator with multi-port fluid antennas. The top manager selects discrete candidate-port indices and a holding duration. After movement is complete, selected-placement CSI is available. A CSI-aware fast scheduler uses compressed CSI summary features, while the FD optimizer and evaluator use full complex CSI. Switching delay and switching energy are protocol-level quantities only; they do not enter active SINR, active SCNR, active-transmission rate, FD objective, or FD SINR thresholds.
+\end{abstract}
+
+\tableofcontents
+
+\section{Core implementation decisions}
+
+The implementation follows five mandatory decisions.
+\begin{enumerate}[leftmargin=*]
+\item The top action is discrete: it consists of candidate-port indices and a holding duration.
+\item The first implementation does not include a continuous-port actor or continuous-port projection.
+\item The top manager cannot use current selected-placement CSI because the current ports have not been selected yet.
+\item After the selected ports are fixed and pilots are available, the Layer-2 scheduler can use CSI summary features.
+\item The FD solver and evaluator use full complex CSI. The scheduler uses compressed CSI features to avoid full-CSI input explosion.
+\end{enumerate}
+
+\section{Notation}
+
+\begin{longtable}{lll}
+\toprule
+Symbol & Code name & Meaning \\
+\midrule
+$\tau$ & tau & slow epoch index \\
+$m$ & m & fast transmission index inside slow epoch $\tau$ \\
+$B$ & num\_rb & number of OFDM resource blocks \\
+$K$ & num\_users & number of communication users \\
+$U$ & num\_objects & number of sensing objects \\
+$N_f$ & num\_fa & number of fluid antenna units \\
+$N$ & num\_candidate\_ports & candidate ports per FA \\
+$L$ & num\_active\_ports\_per\_fa & active ports per FA \\
+$N_a=N_fL$ & num\_active\_ports & total active radiating ports \\
+$N_{\rm RF}$ & num\_rf\_chains & number of RF chains \\
+$f_b$ & rb\_frequencies[b] & center frequency of RB $b$ \\
+$B_{\rm RB}$ & rb\_bandwidth & bandwidth of one RB \\
+$T_{\rm data}$ & data\_time & active data/sensing duration \\
+$T_{\rm pil}$ & pilot\_time & pilot duration per fast transmission \\
+$P_{\max}^{\rm tx}$ & p\_max & active-transmission power budget \\
+\bottomrule
+\end{longtable}
+
+\section{Variable-timescale protocol}
+
+At slow epoch $\tau$, the top manager selects
+\begin{equation}
+a_{\tau}^{\rm top}=\left(\{\mathcal K_i(\tau)\}_{i=1}^{N_f},D_{\tau}\right),
+\end{equation}
+where $\mathcal K_i(\tau)=\{k_{i,1}(\tau),\ldots,k_{i,L}(\tau)\}$ is the unordered active-port index set on FA $i$, and $D_{\tau}\in\{D_{\min},\ldots,D_{\max}\}$ is the number of fast transmissions for which the port configuration is held.
+
+The port configuration is fixed during the slow epoch:
+\begin{equation}
+Q_{\tau,m}^{\rm port}=Q_{\tau}^{\rm port},\quad m=1,\ldots,D_{\tau}.
+\end{equation}
+
+The cycle time is
+\begin{equation}
+T_{\tau}^{\rm cycle}=\tau_{\rm sw}(\tau)+\sum_{m=1}^{D_{\tau}}(T_{\rm pil}+T_{\rm data}).
+\end{equation}
+This expression uses one pilot block per fast transmission. Switching delay is not inserted into active SINR or active rate.
+
+\section{Discrete port geometry and switching cost}
+
+Each FA has $N$ candidate ports on a line of length $W\lambda_c$. The spacing is
+\begin{equation}
+\Delta d=\frac{W\lambda_c}{N-1}.
+\end{equation}
+Python uses zero-based indices $0,\ldots,N-1$. If candidate index is $k$, its offset from the first candidate port is $k\Delta d$.
+
+For multiple active ports per FA, match current and previous unordered port sets by minimum total movement. For FA $i$,
+\begin{equation}
+\pi_i^{\star}=\arg\min_{\pi_i\in\Pi_L}\sum_{\ell=1}^{L}|k_{i,\ell}(\tau)-k_{i,\pi_i(\ell)}(\tau-1)|.
+\end{equation}
+Then
+\begin{equation}
+D_i^{\rm sum}(\tau)=\Delta d\sum_{\ell=1}^{L}|k_{i,\ell}(\tau)-k_{i,\pi_i^{\star}(\ell)}(\tau-1)|,
+\end{equation}
+\begin{equation}
+D_i^{\max}(\tau)=\Delta d\max_{\ell}|k_{i,\ell}(\tau)-k_{i,\pi_i^{\star}(\ell)}(\tau-1)|.
+\end{equation}
+The switching energy and delay are
+\begin{equation}
+E_{\rm sw}(\tau)=\sum_{i=1}^{N_f}\frac{P_{u,i}}{u_i}D_i^{\rm sum}(\tau),
+\end{equation}
+\begin{equation}
+\tau_{\rm sw}(\tau)=\max_i\frac{D_i^{\max}(\tau)}{u_i}.
+\end{equation}
+Here $P_{u,i}$ is movement power and $u_i$ is movement speed for FA $i$.
+
+\section{Selected-placement channel model}
+
+After $Q_{\tau}^{\rm port}$ is fixed, selected-placement CSI is generated or estimated. For user $k$ on RB $b$,
+\begin{equation}
+h_{k,b}^{\tau,m}=\sum_{\ell=1}^{L_{p,k}}\alpha_{\ell,k}^{\tau,m}e^{-j2\pi f_b\tau_{\ell,k}^{\rm path,\tau,m}}a_{\ell,k}(Q_{\tau}^{\rm port},f_b)\in\mathbb C^{N_a}.
+\end{equation}
+For sensing object $u$,
+\begin{equation}
+a_{u,b}^{\tau,m}=\sum_{\ell=1}^{L_{s,u}}\beta_{\ell,u}^{\tau,m}e^{-j2\pi f_b\tau_{\ell,u}^{s,\tau,m}}a^s_{\ell,u}(Q_{\tau}^{\rm port},f_b)\in\mathbb C^{N_a}.
+\end{equation}
+Define
+\begin{equation}
+H_{k,b}^{\tau,m}=h_{k,b}^{\tau,m}(h_{k,b}^{\tau,m})^H,\quad A_{u,b}^{\tau,m}=a_{u,b}^{\tau,m}(a_{u,b}^{\tau,m})^H.
+\end{equation}
+
+\section{Compressed CSI features for scheduling}
+
+The scheduler does not take full complex vectors. It takes summary features.
+
+Communication and sensing strengths are
+\begin{equation}
+g_{b,k}^c=\|h_{k,b}^{\tau,m}\|_2^2,\quad g_{b,u}^s=\|a_{u,b}^{\tau,m}\|_2^2.
+\end{equation}
+Reference features are
+\begin{equation}
+r_{b,k}^{0,c}=\log_2\left(1+\frac{P_0 g_{b,k}^c}{\sigma_k^2}\right),\quad s_{b,u}^{0,s}=\frac{P_0g_{b,u}^s}{\sigma_{s,u,b}^2}.
+\end{equation}
+User-user overlap is
+\begin{equation}
+\rho_{b,k,r}^{cc}=\frac{|(h_{k,b}^{\tau,m})^Hh_{r,b}^{\tau,m}|^2}{\|h_{k,b}^{\tau,m}\|_2^2\|h_{r,b}^{\tau,m}\|_2^2+\epsilon}.
+\end{equation}
+Communication-sensing compatibility is
+\begin{equation}
+\rho_{b,k,u}^{cs}=\frac{|(h_{k,b}^{\tau,m})^Ha_{u,b}^{\tau,m}|^2}{\|h_{k,b}^{\tau,m}\|_2^2\|a_{u,b}^{\tau,m}\|_2^2+\epsilon}.
+\end{equation}
+Object-object overlap is
+\begin{equation}
+\rho_{b,u,v}^{ss}=\frac{|(a_{u,b}^{\tau,m})^Ha_{v,b}^{\tau,m}|^2}{\|a_{u,b}^{\tau,m}\|_2^2\|a_{v,b}^{\tau,m}\|_2^2+\epsilon}.
+\end{equation}
+Set $\rho_{b,k,k}^{cc}=0$ and $\rho_{b,u,u}^{ss}=0$.
+
+\section{FD covariance optimization}
+
+For scheduled user $k\in G_{\tau,m,b}^c$, the FD communication covariance is
+\begin{equation}
+C_{k,b}^{\tau,m}\succeq 0.
+\end{equation}
+For RB $b$, the dedicated sensing covariance is
+\begin{equation}
+S_b^{\tau,m}\succeq 0.
+\end{equation}
+The total covariance is
+\begin{equation}
+R_{x,b}^{\tau,m}=\sum_{k\in G_{\tau,m,b}^c}C_{k,b}^{\tau,m}+S_b^{\tau,m}.
+\end{equation}
+The communication SINR is
+\begin{equation}
+\gamma_{k,b}^{\rm FD,\tau,m}=\frac{\operatorname{tr}(H_{k,b}^{\tau,m}C_{k,b}^{\tau,m})}{\sum_{r\in G_{\tau,m,b}^c,r\ne k}\operatorname{tr}(H_{k,b}^{\tau,m}C_{r,b}^{\tau,m})+\operatorname{tr}(H_{k,b}^{\tau,m}S_b^{\tau,m})+\sigma_k^2}.
+\end{equation}
+The active-transmission FD problem is
+\begin{align}
+\max_{\{C_{k,b}\},\{S_b\},\{\xi_{k,b}\}}\quad & \sum_{b=1}^{B}\sum_{u\in U_{\tau,m,b}^s}\omega_{u,b}\operatorname{tr}(A_{u,b}^{\tau,m}R_{x,b}^{\tau,m})-M_R\sum_{b=1}^{B}\sum_{k\in G_{\tau,m,b}^c}\xi_{k,b}\\
+\text{s.t.}\quad & \operatorname{tr}(H_{k,b}C_{k,b})\ge \Gamma_{k,b}^{\min}\left(\sum_{r\ne k}\operatorname{tr}(H_{k,b}C_{r,b})+\operatorname{tr}(H_{k,b}S_b)+\sigma_k^2\right)-\xi_{k,b},\\
+& \sum_{b=1}^{B}\operatorname{tr}(R_{x,b})\le P_{\max}^{\rm tx},\\
+& C_{k,b}\succeq 0,\quad S_b\succeq 0,\quad \xi_{k,b}\ge 0.
+\end{align}
+No switching delay or switching energy appears in this optimization.
+
+\section{Protocol-level metrics}
+
+Active rate is
+\begin{equation}
+R_{k}^{\rm tx,\tau,m}=\sum_{b\in\mathcal B_k^c(\tau,m)}B_{\rm RB}\log_2(1+\gamma_{k,b}^{\tau,m}).
+\end{equation}
+Wall-clock average rate is
+\begin{equation}
+\bar R_k(\tau)=\frac{\sum_{m=1}^{D_\tau}T_{\rm data}R_k^{\rm tx,\tau,m}}{T_\tau^{\rm cycle}}.
+\end{equation}
+The active sensing score is
+\begin{equation}
+S_{\rm tx}^{\tau,m}=\sum_{b=1}^{B}\sum_{u\in U_{\tau,m,b}^s}\omega_{u,b}\operatorname{tr}(A_{u,b}^{\tau,m}R_{x,b}^{\tau,m}).
+\end{equation}
+The wall-clock sensing score is
+\begin{equation}
+\bar S(\tau)=\frac{\sum_{m=1}^{D_\tau}T_{\rm data}S_{\rm tx}^{\tau,m}}{T_\tau^{\rm cycle}}.
+\end{equation}
+The top reward is
+\begin{equation}
+r_{\tau}^{\rm top}=\bar S(\tau)-\lambda_R\sum_{k=1}^{K}[R_k^{\min}-\bar R_k(\tau)]^+-\lambda_E\frac{E_{\rm sw}(\tau)}{T_\tau^{\rm cycle}}-\lambda_T\frac{\tau_{\rm sw}(\tau)}{T_\tau^{\rm cycle}}.
+\end{equation}
+
+\section{Implementation milestones}
+
+Implement the code in this order: project skeleton, config and dataclasses, discrete ports and switching cost, channel model, CSI summary features and heuristic scheduler, FD SDP, covariance factorization and FD-only metrics, protocol environment, HBF approximation, and finally neural policies.
+
+\end{document}

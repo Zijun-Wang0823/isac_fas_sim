@@ -1,0 +1,9 @@
+\contentsline {section}{\numberline {1}Core implementation decisions}{1}{section.1}%
+\contentsline {section}{\numberline {2}Notation}{2}{section.2}%
+\contentsline {section}{\numberline {3}Variable-timescale protocol}{2}{section.3}%
+\contentsline {section}{\numberline {4}Discrete port geometry and switching cost}{3}{section.4}%
+\contentsline {section}{\numberline {5}Selected-placement channel model}{3}{section.5}%
+\contentsline {section}{\numberline {6}Compressed CSI features for scheduling}{4}{section.6}%
+\contentsline {section}{\numberline {7}FD covariance optimization}{4}{section.7}%
+\contentsline {section}{\numberline {8}Protocol-level metrics}{5}{section.8}%
+\contentsline {section}{\numberline {9}Implementation milestones}{5}{section.9}%
