@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+from itertools import permutations
+from typing import Any
+
+import numpy as np
+
+from .types import SystemConfig
+
+try:
+    from scipy.optimize import linear_sum_assignment
+except ImportError:  # pragma: no cover - exercised only without scipy installed.
+    linear_sum_assignment = None
+
+
+def candidate_spacing(config: SystemConfig) -> float:
+    if config.num_candidate_ports <= 1:
+        raise ValueError("num_candidate_ports must be greater than 1")
+    return config.fa_length_lambda * config.wavelength / (
+        config.num_candidate_ports - 1
+    )
+
+
+def validate_port_indices(port_indices: Any, config: SystemConfig) -> None:
+    arr = np.asarray(port_indices)
+    expected_shape = (config.num_fa, config.num_active_ports_per_fa)
+    if arr.shape != expected_shape:
+        raise ValueError(f"port_indices must have shape {expected_shape}, got {arr.shape}")
+    if not np.issubdtype(arr.dtype, np.integer):
+        if not np.all(np.equal(arr, np.round(arr))):
+            raise ValueError("port_indices must contain integer candidate indices")
+    int_arr = arr.astype(np.int64)
+    if np.any(int_arr < 0) or np.any(int_arr >= config.num_candidate_ports):
+        raise ValueError("port_indices contain out-of-range candidate indices")
+    for fa_idx, row in enumerate(int_arr):
+        if np.unique(row).size != row.size:
+            raise ValueError(f"port_indices for FA {fa_idx} contain repeated indices")
+
+
+def repair_or_raise_invalid_ports(port_indices: Any, config: SystemConfig) -> np.ndarray:
+    validate_port_indices(port_indices, config)
+    return np.asarray(port_indices, dtype=np.int64).copy()
+
+
+def index_to_coordinate(port_indices: Any, config: SystemConfig) -> np.ndarray:
+    indices = repair_or_raise_invalid_ports(port_indices, config)
+    spacing = candidate_spacing(config)
+    coords = np.zeros((config.num_active_ports, 3), dtype=float)
+    row = 0
+    for fa_idx in range(config.num_fa):
+        fa_y = fa_idx * config.wavelength
+        for active_idx in range(config.num_active_ports_per_fa):
+            coords[row] = [indices[fa_idx, active_idx] * spacing, fa_y, 0.0]
+            row += 1
+    return coords
+
+
+def _minimum_assignment(cost: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    if linear_sum_assignment is not None:
+        rows, cols = linear_sum_assignment(cost)
+        return rows.astype(np.int64), cols.astype(np.int64)
+
+    best_cols: tuple[int, ...] | None = None
+    best_cost = np.inf
+    for cols in permutations(range(cost.shape[1])):
+        total_cost = float(sum(cost[row, col] for row, col in enumerate(cols)))
+        if total_cost < best_cost:
+            best_cost = total_cost
+            best_cols = cols
+    if best_cols is None:
+        raise RuntimeError("failed to compute assignment")
+    return np.arange(cost.shape[0], dtype=np.int64), np.asarray(best_cols, dtype=np.int64)
+
+
+def compute_matching_movement(
+    previous_indices: Any, current_indices: Any, config: SystemConfig
+) -> dict[str, Any]:
+    previous = repair_or_raise_invalid_ports(previous_indices, config)
+    current = repair_or_raise_invalid_ports(current_indices, config)
+    spacing = candidate_spacing(config)
+
+    sum_distance = np.zeros(config.num_fa, dtype=float)
+    max_distance = np.zeros(config.num_fa, dtype=float)
+    assignments: list[np.ndarray] = []
+
+    for fa_idx in range(config.num_fa):
+        prev = previous[fa_idx]
+        curr = current[fa_idx]
+        cost = np.abs(prev[:, None] - curr[None, :]).astype(float) * spacing
+        rows, cols = _minimum_assignment(cost)
+        matched_distances = cost[rows, cols]
+        sum_distance[fa_idx] = float(np.sum(matched_distances))
+        max_distance[fa_idx] = float(np.max(matched_distances, initial=0.0))
+        assignments.append(np.column_stack([rows, cols]))
+
+    return {
+        "sum_distance_per_fa": sum_distance,
+        "max_distance_per_fa": max_distance,
+        "total_distance": float(np.sum(sum_distance)),
+        "max_distance": float(np.max(max_distance, initial=0.0)),
+        "assignments": assignments,
+    }
+
+
+def compute_switching_cost(
+    previous_indices: Any, current_indices: Any, config: SystemConfig
+) -> dict[str, Any]:
+    movement = compute_matching_movement(previous_indices, current_indices, config)
+    sum_distance = movement["sum_distance_per_fa"]
+    max_distance = movement["max_distance_per_fa"]
+
+    e_sw = float(np.sum((config.movement_power / config.movement_speed) * sum_distance))
+    tau_sw = float(np.max(max_distance / config.movement_speed, initial=0.0))
+
+    return {
+        **movement,
+        "e_sw": e_sw,
+        "tau_sw": tau_sw,
+    }
