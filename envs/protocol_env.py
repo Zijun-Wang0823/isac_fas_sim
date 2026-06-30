@@ -17,6 +17,7 @@ from policies.csi_aware_scheduler import HeuristicCSIAwareScheduler
 from policies.feature_extractors import extract_csi_summary_features
 from solvers.covariance_factor import factorize_fd_covariances
 from solvers.fd_sdp import solve_fd_sdp
+from solvers.hbf_als import approximate_hbf, hbf_to_fd_result
 
 
 class ProtocolEnv:
@@ -30,6 +31,7 @@ class ProtocolEnv:
         rate_min: np.ndarray | None = None,
         circuit_power: float = 0.0,
         solver_kwargs: dict[str, Any] | None = None,
+        use_hbf: bool = False,
     ) -> None:
         self.config = load_config() if config is None else config
         self.user_positions = (
@@ -51,6 +53,7 @@ class ProtocolEnv:
         if self.rate_min.shape != (self.config.num_users,):
             raise ValueError("rate_min must have shape [K]")
         self.circuit_power = float(circuit_power)
+        self.use_hbf = bool(use_hbf)
         self.solver_kwargs = {"eps": 1.0e-4, "max_iters": 5_000}
         if solver_kwargs:
             self.solver_kwargs.update(solver_kwargs)
@@ -67,6 +70,7 @@ class ProtocolEnv:
         self.last_e_sw = 0.0
         self.last_tau_sw = 0.0
         self.last_factor_result = None
+        self.last_hbf_result = None
 
     def get_top_state(self) -> dict[str, np.ndarray | float]:
         return {
@@ -121,8 +125,14 @@ class ProtocolEnv:
                 solver_kwargs=self.solver_kwargs,
             )
             self.last_factor_result = factorize_fd_covariances(fd_result, self.config)
+            metric_result = fd_result
+            if self.use_hbf:
+                self.last_hbf_result = approximate_hbf(
+                    self.last_factor_result, self.config
+                )
+                metric_result = hbf_to_fd_result(self.last_hbf_result, self.config)
             fast_metrics.append(
-                evaluate_fast_metrics(channel, fd_result, schedule, self.config)
+                evaluate_fast_metrics(channel, metric_result, schedule, self.config)
             )
             sensing_service += np.sum(schedule.M_s, axis=0)
 
