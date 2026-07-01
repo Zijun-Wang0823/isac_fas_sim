@@ -140,6 +140,18 @@ class DiscreteTopPortManager:
             CategoricalDistribution(logits=output.duration_logits),
         )
 
+    def sample_action(
+        self, output: TopPolicyOutput, rng: np.random.Generator | None = None
+    ) -> TopAction:
+        generator = np.random.default_rng() if rng is None else rng
+        port_dist, duration_dist = self.distributions(output)
+        port_indices = port_dist.sample(generator)
+        duration_offset = int(duration_dist.sample(generator))
+        return TopAction(
+            port_indices=port_indices,
+            duration=self.config.duration_min + duration_offset,
+        )
+
     def greedy_action(self, output: TopPolicyOutput) -> TopAction:
         if output.port_logits.ndim != 3:
             raise ValueError("greedy_action expects unbatched port logits")
@@ -150,6 +162,165 @@ class DiscreteTopPortManager:
             duration=self.config.duration_min + duration_offset,
         )
 
+    def reinforce_update(
+        self,
+        top_features: np.ndarray,
+        action: TopAction,
+        advantage: float,
+        *,
+        learning_rate: float,
+        entropy_coef: float = 0.0,
+        grad_clip: float = 5.0,
+    ) -> None:
+        features = np.asarray(top_features, dtype=float)
+        if features.ndim != 1:
+            raise ValueError("reinforce_update expects a single top feature vector")
+        cache = self._forward_cache(features)
+        port_logits = cache["port_logits"].reshape(
+            self.config.num_fa,
+            self.config.num_active_ports_per_fa,
+            self.config.num_candidate_ports,
+        )
+        duration_logits = cache["duration_logits"]
+        grad_port = np.zeros_like(port_logits)
+        for fa_idx in range(self.config.num_fa):
+            for active_idx in range(self.config.num_active_ports_per_fa):
+                selected = int(action.port_indices[fa_idx, active_idx])
+                grad_port[fa_idx, active_idx] = _categorical_policy_gradient(
+                    port_logits[fa_idx, active_idx],
+                    selected,
+                    advantage,
+                    entropy_coef,
+                )
+
+        duration_offset = int(action.duration - self.config.duration_min)
+        grad_duration = _categorical_policy_gradient(
+            duration_logits, duration_offset, advantage, entropy_coef
+        )
+        self._apply_output_gradient(
+            cache,
+            grad_port.reshape(-1),
+            grad_duration,
+            learning_rate=learning_rate,
+            grad_clip=grad_clip,
+        )
+
+    def save(self, path: str) -> None:
+        np.savez(
+            path,
+            input_dim=self.input_dim,
+            hidden_dim=self.hidden_dim,
+            W1=self.W1,
+            b1=self.b1,
+            W2=self.W2,
+            b2=self.b2,
+            W_port=self.W_port,
+            b_port=self.b_port,
+            W_duration=self.W_duration,
+            b_duration=self.b_duration,
+        )
+
+    def load(self, path: str) -> None:
+        data = np.load(path)
+        self.W1 = data["W1"]
+        self.b1 = data["b1"]
+        self.W2 = data["W2"]
+        self.b2 = data["b2"]
+        self.W_port = data["W_port"]
+        self.b_port = data["b_port"]
+        self.W_duration = data["W_duration"]
+        self.b_duration = data["b_duration"]
+
+    def _forward_cache(self, features: np.ndarray) -> dict[str, np.ndarray]:
+        z1 = features @ self.W1 + self.b1
+        h1 = _relu(z1)
+        z2 = h1 @ self.W2 + self.b2
+        h2 = _relu(z2)
+        port_logits = h2 @ self.W_port + self.b_port
+        duration_logits = h2 @ self.W_duration + self.b_duration
+        return {
+            "features": features,
+            "z1": z1,
+            "h1": h1,
+            "z2": z2,
+            "h2": h2,
+            "port_logits": port_logits,
+            "duration_logits": duration_logits,
+        }
+
+    def _apply_output_gradient(
+        self,
+        cache: dict[str, np.ndarray],
+        grad_port_flat: np.ndarray,
+        grad_duration: np.ndarray,
+        *,
+        learning_rate: float,
+        grad_clip: float,
+    ) -> None:
+        grad_port_flat = np.clip(grad_port_flat, -grad_clip, grad_clip)
+        grad_duration = np.clip(grad_duration, -grad_clip, grad_clip)
+        h2 = cache["h2"]
+        h1 = cache["h1"]
+        features = cache["features"]
+
+        old_W_port = self.W_port.copy()
+        old_W_duration = self.W_duration.copy()
+        grad_W_port = np.outer(h2, grad_port_flat)
+        grad_b_port = grad_port_flat
+        grad_W_duration = np.outer(h2, grad_duration)
+        grad_b_duration = grad_duration
+
+        grad_h2 = grad_port_flat @ old_W_port.T + grad_duration @ old_W_duration.T
+        grad_z2 = grad_h2 * (cache["z2"] > 0.0)
+        old_W2 = self.W2.copy()
+        grad_W2 = np.outer(h1, grad_z2)
+        grad_b2 = grad_z2
+        grad_h1 = grad_z2 @ old_W2.T
+        grad_z1 = grad_h1 * (cache["z1"] > 0.0)
+        grad_W1 = np.outer(features, grad_z1)
+        grad_b1 = grad_z1
+
+        for grad in (
+            grad_W_port,
+            grad_b_port,
+            grad_W_duration,
+            grad_b_duration,
+            grad_W2,
+            grad_b2,
+            grad_W1,
+            grad_b1,
+        ):
+            np.clip(grad, -grad_clip, grad_clip, out=grad)
+
+        self.W_port += learning_rate * grad_W_port
+        self.b_port += learning_rate * grad_b_port
+        self.W_duration += learning_rate * grad_W_duration
+        self.b_duration += learning_rate * grad_b_duration
+        self.W2 += learning_rate * grad_W2
+        self.b2 += learning_rate * grad_b2
+        self.W1 += learning_rate * grad_W1
+        self.b1 += learning_rate * grad_b1
+
 
 def _relu(value: np.ndarray) -> np.ndarray:
     return np.maximum(value, 0.0)
+
+
+def _categorical_policy_gradient(
+    logits: np.ndarray, selected_index: int, advantage: float, entropy_coef: float
+) -> np.ndarray:
+    probs = _softmax(logits)
+    one_hot = np.zeros_like(probs)
+    one_hot[selected_index] = 1.0
+    grad = float(advantage) * (one_hot - probs)
+    if entropy_coef > 0.0:
+        safe_probs = np.maximum(probs, 1.0e-12)
+        entropy = -float(np.sum(safe_probs * np.log(safe_probs)))
+        grad += float(entropy_coef) * (-safe_probs * (np.log(safe_probs) + entropy))
+    return grad
+
+
+def _softmax(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - np.max(logits)
+    exp_value = np.exp(shifted)
+    return exp_value / np.sum(exp_value)
