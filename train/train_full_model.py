@@ -5,6 +5,7 @@ import csv
 import dataclasses
 import json
 import logging
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -74,8 +75,12 @@ def main() -> None:
     args = parse_args()
     run_dir = _create_run_dir(args.output_dir)
     _configure_logging(run_dir)
+    print(f"[full] run_dir={run_dir}")
+    LOGGER.info("Run directory: %s", run_dir)
+    LOGGER.info("Arguments: %s", vars(args))
     rng = np.random.default_rng(args.seed)
     config = build_training_config(args)
+    run_start = time.perf_counter()
     heuristic_scheduler = HeuristicCSIAwareScheduler(config)
     learned_scheduler = NeuralScheduler(
         config,
@@ -177,6 +182,8 @@ def main() -> None:
                 "port_indices",
                 "candidate_kind",
                 "fd_statuses",
+                "elapsed_seconds",
+                "seconds_per_episode",
             ],
         )
         writer.writeheader()
@@ -244,6 +251,8 @@ def main() -> None:
                     "port_indices": action.port_indices.tolist(),
                     "candidate_kind": kind,
                     "fd_statuses": fd_statuses,
+                    "elapsed_seconds": np.nan,
+                    "seconds_per_episode": np.nan,
                 }
                 episode_rewards.append(reward)
             validation_reward = evaluate_policy(
@@ -261,13 +270,34 @@ def main() -> None:
                 top_policy.save(str(run_dir / "best_top_policy.npz"))
                 learned_scheduler.save(str(run_dir / "best_scheduler.npz"))
             if last_row is not None:
+                elapsed_seconds = time.perf_counter() - run_start
+                seconds_per_episode = elapsed_seconds / max(episode, 1)
+                last_row["elapsed_seconds"] = elapsed_seconds
+                last_row["seconds_per_episode"] = seconds_per_episode
                 last_row["validation_reward"] = validation_reward
                 writer.writerow(last_row)
+                handle.flush()
+                LOGGER.info(
+                    "episode=%d train=%.6f validation=%.6f best=%.6f "
+                    "queue_mean=%.3f rate_mean=%.3f seconds_per_episode=%.3f "
+                    "candidate=%s duration=%s ports=%s fd_statuses=%s",
+                    episode,
+                    float(np.mean(episode_rewards)),
+                    validation_reward,
+                    best_validation,
+                    last_row["queue_mean"],
+                    last_row["rate_avg_mean"],
+                    seconds_per_episode,
+                    last_row["candidate_kind"],
+                    last_row["duration"],
+                    last_row["port_indices"],
+                    last_row["fd_statuses"],
+                )
             if episode % args.log_every == 0 or episode == args.episodes:
                 print(
                     "[full] ep={:03d} train={:.6f} val={:.6f} best={:.6f}@{} "
                     "sense={:.6f} rate_mean={:.3f} q_mean={:.1f} tau={:.6f} e={:.6f} "
-                    "D={} ports={} kind={}".format(
+                    "sec_ep={:.2f} D={} ports={} kind={}".format(
                         episode,
                         float(np.mean(episode_rewards)),
                         validation_reward,
@@ -278,6 +308,7 @@ def main() -> None:
                         last_row["queue_mean"],
                         last_row["tau_sw"],
                         last_row["e_sw"],
+                        last_row["seconds_per_episode"],
                         last_row["duration"],
                         last_row["port_indices"],
                         last_row["candidate_kind"],
@@ -304,6 +335,7 @@ def main() -> None:
             best_validation / fixed_reward if abs(fixed_reward) > 1.0e-12 else np.nan
         ),
         "best_episode": best_episode,
+        "training_seconds": time.perf_counter() - run_start,
         "metrics_csv": str(csv_path),
         "best_top_policy": str(run_dir / "best_top_policy.npz"),
         "best_scheduler": str(run_dir / "best_scheduler.npz"),

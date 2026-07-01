@@ -95,6 +95,16 @@ def plot_run(run_dir: Path, *, smooth_window: int = 5) -> list[Path]:
             ],
             smooth_window=smooth_window,
         ),
+        _write_line_svg(
+            plot_dir / "runtime.svg",
+            rows,
+            title="Runtime",
+            series=[
+                ("elapsed_seconds", "elapsed seconds"),
+                ("seconds_per_episode", "seconds per episode"),
+            ],
+            smooth_window=smooth_window,
+        ),
         _write_candidate_svg(plot_dir / "candidate_kind.svg", rows),
     ]
     index_path = _write_index(plot_dir / "index.html", outputs, summary, rows)
