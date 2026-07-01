@@ -66,6 +66,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--use-hbf", action="store_true")
     parser.add_argument("--scatterers-per-link", type=int, default=2)
     parser.add_argument("--initial-queue-load-max", type=float, default=0.20)
+    parser.add_argument("--initial-top-policy", type=Path, default=None)
+    parser.add_argument("--initial-scheduler", type=Path, default=None)
     parser.add_argument("--log-every", type=int, default=1)
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / "full_model")
     return parser.parse_args()
@@ -88,6 +90,10 @@ def main() -> None:
         random_seed=args.seed + 101,
         stochastic=True,
     )
+    if args.initial_scheduler is not None:
+        learned_scheduler.load(str(args.initial_scheduler))
+        print(f"[full] loaded scheduler: {args.initial_scheduler}")
+        LOGGER.info("Loaded scheduler: %s", args.initial_scheduler)
     first_scenario = sample_scenario(
         config,
         rng,
@@ -102,6 +108,10 @@ def main() -> None:
         hidden_dim=args.hidden_dim,
         random_seed=args.seed,
     )
+    if args.initial_top_policy is not None:
+        top_policy.load(str(args.initial_top_policy))
+        print(f"[full] loaded top policy: {args.initial_top_policy}")
+        LOGGER.info("Loaded top policy: %s", args.initial_top_policy)
     validation_scenarios = [
         sample_scenario(
             config,
@@ -322,6 +332,12 @@ def main() -> None:
         "episodes": args.episodes,
         "steps_per_episode": args.steps_per_episode,
         "seed": args.seed,
+        "initial_top_policy": (
+            None if args.initial_top_policy is None else str(args.initial_top_policy)
+        ),
+        "initial_scheduler": (
+            None if args.initial_scheduler is None else str(args.initial_scheduler)
+        ),
         "use_hbf": args.use_hbf,
         "rate_min": args.rate_min,
         "reward_lambda_rate": args.reward_lambda_rate,
