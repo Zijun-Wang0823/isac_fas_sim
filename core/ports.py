@@ -21,6 +21,26 @@ def candidate_spacing(config: SystemConfig) -> float:
     )
 
 
+def default_port_indices(config: SystemConfig) -> np.ndarray:
+    row = np.arange(config.num_active_ports_per_fa, dtype=np.int64)
+    return np.tile(row, (config.num_fa, 1))
+
+
+def random_port_indices(
+    config: SystemConfig, rng: np.random.Generator
+) -> np.ndarray:
+    indices = np.zeros(
+        (config.num_fa, config.num_active_ports_per_fa), dtype=np.int64
+    )
+    for fa_idx in range(config.num_fa):
+        indices[fa_idx] = rng.choice(
+            config.num_candidate_ports,
+            size=config.num_active_ports_per_fa,
+            replace=False,
+        )
+    return indices
+
+
 def validate_port_indices(port_indices: Any, config: SystemConfig) -> None:
     arr = np.asarray(port_indices)
     expected_shape = (config.num_fa, config.num_active_ports_per_fa)

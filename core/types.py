@@ -41,6 +41,16 @@ def _ensure_finite(name: str, value: np.ndarray) -> None:
         raise ValueError(f"{name} must contain only finite values")
 
 
+def _require_valid_port_indices(
+    name: str, value: np.ndarray, config: "SystemConfig"
+) -> None:
+    if np.any(value < 0) or np.any(value >= config.num_candidate_ports):
+        raise ValueError(f"{name} contains out-of-range candidate indices")
+    for fa_idx, row in enumerate(value):
+        if np.unique(row).size != row.size:
+            raise ValueError(f"{name} for FA {fa_idx} contains repeated indices")
+
+
 @dataclass(frozen=True)
 class SystemConfig:
     num_rb: int
@@ -76,7 +86,7 @@ class SystemConfig:
     packet_size_bits: float = 12000.0
     queue_max_bits: float = 1.0e7
     initial_queue_bits: Any = 0.0
-    reward_lambda_queue: float = 0.0
+    reward_lambda_queue: float = 0.02
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "SystemConfig":
@@ -116,6 +126,10 @@ class SystemConfig:
         if self.num_active_ports != expected_active_ports:
             raise ValueError(
                 "num_active_ports must equal num_fa * num_active_ports_per_fa"
+            )
+        if self.num_active_ports_per_fa > self.num_candidate_ports:
+            raise ValueError(
+                "num_active_ports_per_fa cannot exceed num_candidate_ports"
             )
         if self.duration_min > self.duration_max:
             raise ValueError("duration_min must be <= duration_max")
@@ -225,6 +239,7 @@ class TopAction:
             self.port_indices,
             (config.num_fa, config.num_active_ports_per_fa),
         )
+        _require_valid_port_indices("TopAction.port_indices", self.port_indices, config)
         if not config.duration_min <= self.duration <= config.duration_max:
             raise ValueError(
                 "TopAction.duration must lie in "
@@ -247,6 +262,7 @@ class PortConfig:
             self.port_indices,
             (config.num_fa, config.num_active_ports_per_fa),
         )
+        _require_valid_port_indices("PortConfig.port_indices", self.port_indices, config)
         if self.port_coordinates.ndim != 2:
             raise ValueError("PortConfig.port_coordinates must be a 2D array")
         if self.port_coordinates.shape[0] != config.num_active_ports:

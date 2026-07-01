@@ -180,6 +180,7 @@ class NeuralScheduler:
     def save(self, path: str) -> None:
         np.savez(
             path,
+            hidden_dim=self.user_net.W1.shape[1],
             user_W1=self.user_net.W1,
             user_b1=self.user_net.b1,
             user_W2=self.user_net.W2,
@@ -189,6 +190,32 @@ class NeuralScheduler:
             object_W2=self.object_net.W2,
             object_b2=self.object_net.b2,
         )
+
+    def load(self, path: str) -> None:
+        data = np.load(path)
+        _load_mlp(self.user_net, data, "user")
+        _load_mlp(self.object_net, data, "object")
+
+    @classmethod
+    def from_file(
+        cls,
+        config: SystemConfig,
+        path: str,
+        *,
+        stochastic: bool = False,
+        random_seed: int | None = None,
+    ) -> "NeuralScheduler":
+        data = np.load(path)
+        hidden_dim = int(data["user_W1"].shape[1])
+        scheduler = cls(
+            config,
+            hidden_dim=hidden_dim,
+            random_seed=random_seed,
+            stochastic=stochastic,
+        )
+        _load_mlp(scheduler.user_net, data, "user")
+        _load_mlp(scheduler.object_net, data, "object")
+        return scheduler
 
 
 class _MLP:
@@ -234,6 +261,21 @@ class _MLP:
         self.b2 += learning_rate * grad_b2
         self.W1 += learning_rate * grad_W1
         self.b1 += learning_rate * grad_b1
+
+
+def _load_mlp(model: _MLP, data: np.lib.npyio.NpzFile, prefix: str) -> None:
+    W1 = data[f"{prefix}_W1"]
+    b1 = data[f"{prefix}_b1"]
+    W2 = data[f"{prefix}_W2"]
+    b2 = data[f"{prefix}_b2"]
+    if W1.shape != model.W1.shape or b1.shape != model.b1.shape:
+        raise ValueError(f"{prefix} scheduler input/hidden shape mismatch")
+    if W2.shape != model.W2.shape or b2.shape != model.b2.shape:
+        raise ValueError(f"{prefix} scheduler output shape mismatch")
+    model.W1 = W1.copy()
+    model.b1 = b1.copy()
+    model.W2 = W2.copy()
+    model.b2 = b2.copy()
 
 
 def _normalize(value: np.ndarray) -> np.ndarray:

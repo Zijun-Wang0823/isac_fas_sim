@@ -31,10 +31,10 @@ g_max: 1
 u_max: 1
 reference_power: 1.0
 
-reward_lambda_rate: 1.0
+reward_lambda_rate: 0.0000001
 reward_lambda_switch_power: 0.1
 reward_lambda_switch_delay: 0.1
-reward_lambda_queue: 0.0
+reward_lambda_queue: 0.02
 
 traffic_arrival_lambda: [150.0, 150.0]
 packet_size_bits: 12000.0

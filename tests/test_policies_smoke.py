@@ -67,6 +67,18 @@ def test_top_manager_outputs_discrete_port_and_duration_logits():
     )
 
 
+def test_top_state_encoder_includes_queue_lengths():
+    config = make_config(queue_max_bits=100.0)
+    env = ProtocolEnv(config=config)
+    empty = top_state_to_tensor(env.get_top_state(), config)
+    env.queue_lengths = np.array([40.0, 80.0])
+    congested = top_state_to_tensor(env.get_top_state(), config)
+
+    assert congested.size == empty.size
+    assert not np.allclose(congested, empty)
+    np.testing.assert_allclose(congested[-4:-2], [0.4, 0.8])
+
+
 def test_top_manager_applies_masks_and_returns_valid_greedy_action():
     config = make_config()
     env = ProtocolEnv(config=config)
@@ -85,6 +97,30 @@ def test_top_manager_applies_masks_and_returns_valid_greedy_action():
     assert np.isneginf(output.port_logits[0, 0, 0])
     assert np.isneginf(output.duration_logits[0])
     action.validate(config)
+
+
+def test_top_manager_returns_unique_ports_for_multi_active_fa():
+    config = make_config(
+        num_fa=2,
+        num_candidate_ports=6,
+        num_active_ports_per_fa=2,
+        num_active_ports=4,
+        num_rf_chains=4,
+    )
+    env = ProtocolEnv(config=config)
+    features = top_state_to_tensor(env.get_top_state(), config)
+    policy = DiscreteTopPortManager(config, input_dim=features.size, random_seed=3)
+    output = policy(features)
+
+    greedy = policy.greedy_action(output)
+    sampled = policy.sample_action(output, np.random.default_rng(4))
+
+    greedy.validate(config)
+    sampled.validate(config)
+    for row in greedy.port_indices:
+        assert np.unique(row).size == config.num_active_ports_per_fa
+    for row in sampled.port_indices:
+        assert np.unique(row).size == config.num_active_ports_per_fa
 
 
 def test_top_state_encoder_rejects_selected_placement_csi_keys():
@@ -114,3 +150,28 @@ def test_neural_scheduler_outputs_logits_and_decodes_caps():
     assert logits_s.shape == (config.num_rb, config.num_objects)
     assert np.all(np.sum(action.M_c, axis=1) <= config.g_max)
     assert np.all(np.sum(action.M_s, axis=1) <= config.u_max)
+
+
+def test_neural_scheduler_save_and_load_roundtrip(tmp_path):
+    config = make_config()
+    csi = blank_csi(config)
+    scheduler = NeuralScheduler(config, hidden_dim=8, random_seed=5)
+    logits_before = scheduler(
+        csi,
+        q_buf=np.array([1.0, 2.0]),
+        rate_violation=np.zeros(config.num_users),
+        sensing_history=np.zeros(config.num_objects),
+    )
+    path = tmp_path / "scheduler.npz"
+
+    scheduler.save(str(path))
+    restored = NeuralScheduler.from_file(config, str(path))
+    logits_after = restored(
+        csi,
+        q_buf=np.array([1.0, 2.0]),
+        rate_violation=np.zeros(config.num_users),
+        sensing_history=np.zeros(config.num_objects),
+    )
+
+    np.testing.assert_allclose(logits_after[0], logits_before[0])
+    np.testing.assert_allclose(logits_after[1], logits_before[1])

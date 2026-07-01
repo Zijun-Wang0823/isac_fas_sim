@@ -23,7 +23,13 @@ class CategoricalDistribution:
 
     @property
     def probs(self) -> np.ndarray:
-        shifted = self.logits - np.max(self.logits, axis=-1, keepdims=True)
+        finite_mask = np.isfinite(self.logits)
+        if np.any(~np.any(finite_mask, axis=-1)):
+            raise ValueError("categorical logits contain a row with no finite entries")
+        max_logits = np.max(
+            np.where(finite_mask, self.logits, -np.inf), axis=-1, keepdims=True
+        )
+        shifted = np.where(finite_mask, self.logits - max_logits, -np.inf)
         exp_value = np.exp(shifted)
         return exp_value / np.sum(exp_value, axis=-1, keepdims=True)
 
@@ -46,6 +52,8 @@ def top_state_to_tensor(state: dict[str, Any], config: SystemConfig) -> np.ndarr
         np.asarray(state["rate_history"], dtype=float).ravel(),
         np.asarray(state["sensing_history"], dtype=float).ravel(),
         np.asarray(state["violation_history"], dtype=float).ravel(),
+        np.asarray(state["queue_lengths"], dtype=float).ravel()
+        / max(config.queue_max_bits, config.epsilon),
         np.asarray(
             [state["e_sw_previous"], state["tau_sw_previous"]], dtype=float
         ),
@@ -144,8 +152,10 @@ class DiscreteTopPortManager:
         self, output: TopPolicyOutput, rng: np.random.Generator | None = None
     ) -> TopAction:
         generator = np.random.default_rng() if rng is None else rng
-        port_dist, duration_dist = self.distributions(output)
-        port_indices = port_dist.sample(generator)
+        if output.port_logits.ndim != 3:
+            raise ValueError("sample_action expects unbatched port logits")
+        _, duration_dist = self.distributions(output)
+        port_indices = _sample_unique_port_indices(output.port_logits, generator)
         duration_offset = int(duration_dist.sample(generator))
         return TopAction(
             port_indices=port_indices,
@@ -155,7 +165,7 @@ class DiscreteTopPortManager:
     def greedy_action(self, output: TopPolicyOutput) -> TopAction:
         if output.port_logits.ndim != 3:
             raise ValueError("greedy_action expects unbatched port logits")
-        port_indices = np.argmax(output.port_logits, axis=-1)
+        port_indices = _greedy_unique_port_indices(output.port_logits)
         duration_offset = int(np.argmax(output.duration_logits))
         return TopAction(
             port_indices=port_indices,
@@ -175,6 +185,7 @@ class DiscreteTopPortManager:
         features = np.asarray(top_features, dtype=float)
         if features.ndim != 1:
             raise ValueError("reinforce_update expects a single top feature vector")
+        action.validate(self.config)
         cache = self._forward_cache(features)
         port_logits = cache["port_logits"].reshape(
             self.config.num_fa,
@@ -184,14 +195,19 @@ class DiscreteTopPortManager:
         duration_logits = cache["duration_logits"]
         grad_port = np.zeros_like(port_logits)
         for fa_idx in range(self.config.num_fa):
+            used_ports: list[int] = []
             for active_idx in range(self.config.num_active_ports_per_fa):
                 selected = int(action.port_indices[fa_idx, active_idx])
+                masked_logits = _mask_used_ports(
+                    port_logits[fa_idx, active_idx], used_ports
+                )
                 grad_port[fa_idx, active_idx] = _categorical_policy_gradient(
-                    port_logits[fa_idx, active_idx],
+                    masked_logits,
                     selected,
                     advantage,
                     entropy_coef,
                 )
+                used_ports.append(selected)
 
         duration_offset = int(action.duration - self.config.duration_min)
         grad_duration = _categorical_policy_gradient(
@@ -306,9 +322,52 @@ def _relu(value: np.ndarray) -> np.ndarray:
     return np.maximum(value, 0.0)
 
 
+def _sample_unique_port_indices(
+    port_logits: np.ndarray, rng: np.random.Generator
+) -> np.ndarray:
+    logits = np.asarray(port_logits, dtype=float)
+    if logits.ndim != 3:
+        raise ValueError("port_logits must have shape [num_fa, L, num_candidate_ports]")
+    indices = np.zeros(logits.shape[:2], dtype=np.int64)
+    for fa_idx in range(logits.shape[0]):
+        used_ports: list[int] = []
+        for active_idx in range(logits.shape[1]):
+            masked_logits = _mask_used_ports(logits[fa_idx, active_idx], used_ports)
+            probs = _softmax(masked_logits)
+            selected = int(rng.choice(masked_logits.size, p=probs))
+            indices[fa_idx, active_idx] = selected
+            used_ports.append(selected)
+    return indices
+
+
+def _greedy_unique_port_indices(port_logits: np.ndarray) -> np.ndarray:
+    logits = np.asarray(port_logits, dtype=float)
+    if logits.ndim != 3:
+        raise ValueError("port_logits must have shape [num_fa, L, num_candidate_ports]")
+    indices = np.zeros(logits.shape[:2], dtype=np.int64)
+    for fa_idx in range(logits.shape[0]):
+        used_ports: list[int] = []
+        for active_idx in range(logits.shape[1]):
+            masked_logits = _mask_used_ports(logits[fa_idx, active_idx], used_ports)
+            selected = int(np.argmax(masked_logits))
+            indices[fa_idx, active_idx] = selected
+            used_ports.append(selected)
+    return indices
+
+
+def _mask_used_ports(logits: np.ndarray, used_ports: list[int]) -> np.ndarray:
+    masked = np.asarray(logits, dtype=float).copy()
+    if used_ports:
+        masked[np.asarray(used_ports, dtype=int)] = -np.inf
+    if not np.any(np.isfinite(masked)):
+        raise ValueError("no unused candidate ports are available")
+    return masked
+
+
 def _categorical_policy_gradient(
     logits: np.ndarray, selected_index: int, advantage: float, entropy_coef: float
 ) -> np.ndarray:
+    finite_mask = np.isfinite(logits)
     probs = _softmax(logits)
     one_hot = np.zeros_like(probs)
     one_hot[selected_index] = 1.0
@@ -317,10 +376,15 @@ def _categorical_policy_gradient(
         safe_probs = np.maximum(probs, 1.0e-12)
         entropy = -float(np.sum(safe_probs * np.log(safe_probs)))
         grad += float(entropy_coef) * (-safe_probs * (np.log(safe_probs) + entropy))
+    grad[~finite_mask] = 0.0
     return grad
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
-    shifted = logits - np.max(logits)
+    finite_mask = np.isfinite(logits)
+    if not np.any(finite_mask):
+        raise ValueError("cannot softmax logits with no finite entries")
+    shifted = np.full_like(logits, -np.inf, dtype=float)
+    shifted[finite_mask] = logits[finite_mask] - np.max(logits[finite_mask])
     exp_value = np.exp(shifted)
     return exp_value / np.sum(exp_value)

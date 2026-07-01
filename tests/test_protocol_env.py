@@ -132,6 +132,19 @@ def test_top_state_contains_no_selected_placement_csi():
     assert "A" not in state
 
 
+def test_reset_uses_valid_default_ports_for_multi_active_fa():
+    config = make_config(
+        num_candidate_ports=8,
+        num_active_ports_per_fa=2,
+        num_active_ports=4,
+        num_rf_chains=4,
+    )
+    env = ProtocolEnv(config=config, gamma_min=0.01)
+
+    for row in env.previous_indices:
+        assert np.unique(row).size == config.num_active_ports_per_fa
+
+
 def test_poisson_queue_arrivals_drive_scheduler_queue_input():
     config = make_config(
         traffic_arrival_lambda=1.0e6,

@@ -13,7 +13,7 @@ import numpy as np
 
 from channels.wideband_nearfield import generate_wideband_nearfield_channel
 from core.config import load_config
-from core.ports import index_to_coordinate
+from core.ports import default_port_indices, index_to_coordinate, random_port_indices
 from core.types import ScheduleAction, SystemConfig, TopAction
 from envs.protocol_env import ProtocolEnv
 from policies.csi_aware_scheduler import HeuristicCSIAwareScheduler
@@ -32,11 +32,11 @@ def parse_args() -> argparse.Namespace:
             "CSI-summary scheduler. FD/HBF remain deterministic physical modules."
         )
     )
-    parser.add_argument("--episodes", type=int, default=8)
-    parser.add_argument("--steps-per-episode", type=int, default=1)
-    parser.add_argument("--top-candidates", type=int, default=4)
-    parser.add_argument("--scheduler-pretrain-steps", type=int, default=40)
-    parser.add_argument("--validation-scenarios", type=int, default=3)
+    parser.add_argument("--episodes", type=int, default=30)
+    parser.add_argument("--steps-per-episode", type=int, default=2)
+    parser.add_argument("--top-candidates", type=int, default=6)
+    parser.add_argument("--scheduler-pretrain-steps", type=int, default=120)
+    parser.add_argument("--validation-scenarios", type=int, default=6)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--top-lr", type=float, default=0.03)
     parser.add_argument("--scheduler-lr", type=float, default=0.03)
@@ -50,15 +50,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--solver-max-iters", type=int, default=2000)
     parser.add_argument("--num-rb", type=int, default=1)
     parser.add_argument("--num-candidate-ports", type=int, default=10)
+    parser.add_argument("--active-ports-per-fa", type=int, default=1)
+    parser.add_argument("--num-rf-chains", type=int, default=2)
     parser.add_argument("--duration-max", type=int, default=3)
     parser.add_argument("--p-max", type=float, default=2.0)
-    parser.add_argument("--rate-min", type=float, default=0.0)
+    parser.add_argument("--rate-min", type=float, default=2.0e5)
     parser.add_argument("--traffic-arrival-lambda", type=float, default=150.0)
     parser.add_argument("--packet-size-bits", type=float, default=12000.0)
     parser.add_argument("--queue-max-bits", type=float, default=1.0e7)
-    parser.add_argument("--reward-lambda-queue", type=float, default=0.0)
+    parser.add_argument("--reward-lambda-rate", type=float, default=1.0e-7)
+    parser.add_argument("--reward-lambda-queue", type=float, default=0.02)
     parser.add_argument("--reward-lambda-switch-power", type=float, default=0.01)
     parser.add_argument("--reward-lambda-switch-delay", type=float, default=0.01)
+    parser.add_argument("--use-hbf", action="store_true")
+    parser.add_argument("--scatterers-per-link", type=int, default=2)
+    parser.add_argument("--initial-queue-load-max", type=float, default=0.20)
     parser.add_argument("--log-every", type=int, default=1)
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / "full_model")
     return parser.parse_args()
@@ -77,7 +83,12 @@ def main() -> None:
         random_seed=args.seed + 101,
         stochastic=True,
     )
-    first_scenario = sample_scenario(config, rng)
+    first_scenario = sample_scenario(
+        config,
+        rng,
+        scatterers_per_link=args.scatterers_per_link,
+        initial_queue_load_max=args.initial_queue_load_max,
+    )
     probe_env = make_env(config, args, learned_scheduler, first_scenario)
     top_features = top_state_to_tensor(probe_env.get_top_state(), config)
     top_policy = DiscreteTopPortManager(
@@ -87,7 +98,13 @@ def main() -> None:
         random_seed=args.seed,
     )
     validation_scenarios = [
-        sample_scenario(config, rng) for _ in range(args.validation_scenarios)
+        sample_scenario(
+            config,
+            rng,
+            scatterers_per_link=args.scatterers_per_link,
+            initial_queue_load_max=args.initial_queue_load_max,
+        )
+        for _ in range(args.validation_scenarios)
     ]
 
     print("[full] pretraining scheduler to imitate heuristic summaries...")
@@ -164,7 +181,12 @@ def main() -> None:
         )
         writer.writeheader()
         for episode in range(1, args.episodes + 1):
-            scenario = sample_scenario(config, rng)
+            scenario = sample_scenario(
+                config,
+                rng,
+                scatterers_per_link=args.scatterers_per_link,
+                initial_queue_load_max=args.initial_queue_load_max,
+            )
             env = make_env(config, args, learned_scheduler, scenario)
             episode_rewards = []
             last_row: dict[str, Any] | None = None
@@ -269,6 +291,10 @@ def main() -> None:
         "episodes": args.episodes,
         "steps_per_episode": args.steps_per_episode,
         "seed": args.seed,
+        "use_hbf": args.use_hbf,
+        "rate_min": args.rate_min,
+        "reward_lambda_rate": args.reward_lambda_rate,
+        "reward_lambda_queue": args.reward_lambda_queue,
         "fixed_heuristic_reward": fixed_reward,
         "random_top_reward": random_reward,
         "initial_learned_reward": initial_learned_reward,
@@ -302,16 +328,18 @@ def main() -> None:
 
 def build_training_config(args: argparse.Namespace) -> SystemConfig:
     raw = dataclasses.asdict(load_config())
+    num_fa = 2
+    num_active_ports = num_fa * args.active_ports_per_fa
     raw.update(
         {
             "num_rb": args.num_rb,
             "num_users": 2,
             "num_objects": 2,
-            "num_fa": 2,
+            "num_fa": num_fa,
             "num_candidate_ports": args.num_candidate_ports,
-            "num_active_ports_per_fa": 1,
-            "num_active_ports": 2,
-            "num_rf_chains": 2,
+            "num_active_ports_per_fa": args.active_ports_per_fa,
+            "num_active_ports": num_active_ports,
+            "num_rf_chains": args.num_rf_chains,
             "rb_frequencies": [28.0e9 + 1.0e6 * idx for idx in range(args.num_rb)],
             "duration_min": 1,
             "duration_max": args.duration_max,
@@ -326,6 +354,7 @@ def build_training_config(args: argparse.Namespace) -> SystemConfig:
             "packet_size_bits": args.packet_size_bits,
             "queue_max_bits": args.queue_max_bits,
             "initial_queue_bits": 0.0,
+            "reward_lambda_rate": args.reward_lambda_rate,
             "reward_lambda_queue": args.reward_lambda_queue,
             "reward_lambda_switch_power": args.reward_lambda_switch_power,
             "reward_lambda_switch_delay": args.reward_lambda_switch_delay,
@@ -336,40 +365,88 @@ def build_training_config(args: argparse.Namespace) -> SystemConfig:
 
 
 def sample_scenario(
-    config: SystemConfig, rng: np.random.Generator
-) -> dict[str, np.ndarray]:
+    config: SystemConfig,
+    rng: np.random.Generator,
+    *,
+    scatterers_per_link: int = 2,
+    initial_queue_load_max: float = 0.20,
+) -> dict[str, Any]:
     user_positions = np.zeros((config.num_users, 3), dtype=float)
     object_positions = np.zeros((config.num_objects, 3), dtype=float)
     for k in range(config.num_users):
         user_positions[k] = [
-            rng.uniform(7.0, 13.0),
-            rng.uniform(-2.5, 2.5),
-            rng.uniform(0.2, 1.2),
+            rng.uniform(6.0, 16.0),
+            rng.normal(0.0, 2.2),
+            rng.uniform(0.2, 1.4),
         ]
     for u in range(config.num_objects):
         object_positions[u] = [
-            rng.uniform(10.0, 18.0),
-            rng.uniform(-3.0, 3.0),
-            rng.uniform(0.2, 1.5),
+            rng.uniform(9.0, 22.0),
+            rng.normal(0.0, 3.0),
+            rng.uniform(0.2, 1.8),
         ]
-    return {"user_positions": user_positions, "object_positions": object_positions}
+    scatterer_count = max(int(scatterers_per_link), 0)
+    queue_load = max(float(initial_queue_load_max), 0.0)
+    return {
+        "user_positions": user_positions,
+        "object_positions": object_positions,
+        "scatterer_positions_comm": _sample_link_scatterers(
+            user_positions, scatterer_count, rng
+        ),
+        "scatterer_positions_sensing": _sample_link_scatterers(
+            object_positions, scatterer_count, rng
+        ),
+        "initial_queue_bits": rng.uniform(
+            0.0,
+            min(queue_load, 1.0) * config.queue_max_bits,
+            size=config.num_users,
+        ),
+        "channel_seed": int(rng.integers(0, 2**31 - 1)),
+    }
+
+
+def _sample_link_scatterers(
+    receiver_positions: np.ndarray, count: int, rng: np.random.Generator
+) -> np.ndarray:
+    scatterers = np.zeros((receiver_positions.shape[0], count, 3), dtype=float)
+    if count == 0:
+        return scatterers
+    for link_idx, receiver in enumerate(receiver_positions):
+        for path_idx in range(count):
+            path_fraction = rng.uniform(0.20, 0.90)
+            scatterers[link_idx, path_idx] = [
+                max(0.1, path_fraction * receiver[0] + rng.normal(0.0, 0.6)),
+                path_fraction * receiver[1] + rng.normal(0.0, 1.4),
+                max(0.05, path_fraction * receiver[2] + rng.normal(0.0, 0.35)),
+            ]
+    return scatterers
 
 
 def make_env(
     config: SystemConfig,
     args: argparse.Namespace,
     scheduler,
-    scenario: dict[str, np.ndarray],
+    scenario: dict[str, Any],
 ) -> ProtocolEnv:
-    return ProtocolEnv(
+    env = ProtocolEnv(
         config=config,
         user_positions=scenario["user_positions"],
         object_positions=scenario["object_positions"],
+        scatterer_positions_comm=scenario.get("scatterer_positions_comm"),
+        scatterer_positions_sensing=scenario.get("scatterer_positions_sensing"),
+        channel_seed=scenario.get("channel_seed"),
         gamma_min=args.gamma_min,
         rate_min=np.full(config.num_users, args.rate_min, dtype=float),
         solver_kwargs={"eps": 1.0e-4, "max_iters": args.solver_max_iters},
         scheduler=scheduler,
+        use_hbf=args.use_hbf,
     )
+    env.queue_lengths = np.asarray(
+        scenario.get("initial_queue_bits", config.initial_queue_bits), dtype=float
+    ).copy()
+    if env.queue_lengths.shape != (config.num_users,):
+        raise ValueError("scenario initial_queue_bits must have shape [num_users]")
+    return env
 
 
 def pretrain_scheduler(
@@ -382,16 +459,18 @@ def pretrain_scheduler(
     steps: int,
 ) -> None:
     for idx in range(max(steps, 0)):
-        scenario = sample_scenario(config, rng)
-        port_indices = rng.integers(
-            0,
-            config.num_candidate_ports,
-            size=(config.num_fa, config.num_active_ports_per_fa),
+        scenario = sample_scenario(
+            config,
+            rng,
+            scatterers_per_link=args.scatterers_per_link,
+            initial_queue_load_max=args.initial_queue_load_max,
         )
+        port_indices = random_port_indices(config, rng)
         csi = build_csi_for_ports(config, scenario, port_indices)
         q_buf = rng.poisson(
             config.traffic_arrival_lambda * config.data_time
         ).astype(float) * config.packet_size_bits
+        q_buf = q_buf + scenario["initial_queue_bits"]
         rate_violation = np.zeros(config.num_users)
         sensing_history = rng.uniform(0.0, 3.0, size=config.num_objects)
         target = heuristic_scheduler.schedule(
@@ -414,7 +493,7 @@ def pretrain_scheduler(
 
 
 def build_csi_for_ports(
-    config: SystemConfig, scenario: dict[str, np.ndarray], port_indices: np.ndarray
+    config: SystemConfig, scenario: dict[str, Any], port_indices: np.ndarray
 ):
     port_coordinates = index_to_coordinate(port_indices, config)
     channel = generate_wideband_nearfield_channel(
@@ -422,6 +501,9 @@ def build_csi_for_ports(
         scenario["user_positions"],
         scenario["object_positions"],
         config,
+        scatterer_positions_comm=scenario.get("scatterer_positions_comm"),
+        scatterer_positions_sensing=scenario.get("scatterer_positions_sensing"),
+        random_seed=scenario.get("channel_seed"),
     )
     return extract_csi_summary_features(
         channel.h,
@@ -441,7 +523,7 @@ def select_top_action(
     scheduler: NeuralScheduler,
     rng: np.random.Generator,
     features: np.ndarray,
-    scenario: dict[str, np.ndarray],
+    scenario: dict[str, Any],
 ) -> tuple[TopAction, str]:
     output = top_policy(features)
     candidates: list[tuple[str, TopAction]] = [
@@ -521,7 +603,7 @@ def update_scheduler_from_records(
 def evaluate_policy(
     config: SystemConfig,
     args: argparse.Namespace,
-    scenarios: list[dict[str, np.ndarray]],
+    scenarios: list[dict[str, Any]],
     *,
     scheduler,
     top_policy: DiscreteTopPortManager | None,
@@ -537,18 +619,12 @@ def evaluate_policy(
         for _ in range(args.steps_per_episode):
             if mode == "fixed":
                 action = TopAction(
-                    np.zeros(
-                        (config.num_fa, config.num_active_ports_per_fa), dtype=int
-                    ),
+                    default_port_indices(config),
                     duration=config.duration_max,
                 )
             elif mode == "random":
                 action = TopAction(
-                    rng.integers(
-                        0,
-                        config.num_candidate_ports,
-                        size=(config.num_fa, config.num_active_ports_per_fa),
-                    ),
+                    random_port_indices(config, rng),
                     duration=int(
                         rng.integers(config.duration_min, config.duration_max + 1)
                     ),

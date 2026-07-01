@@ -63,6 +63,25 @@ def test_top_action_validates_shape_and_duration():
         TopAction(action.port_indices, config.duration_max + 1).validate(config)
 
 
+def test_top_action_rejects_repeated_ports_for_multi_active_fa():
+    raw = dataclasses.asdict(load_config())
+    raw.update(
+        {
+            "num_fa": 1,
+            "num_candidate_ports": 4,
+            "num_active_ports_per_fa": 2,
+            "num_active_ports": 2,
+            "num_rf_chains": 2,
+            "movement_speed": [0.08],
+            "movement_power": [0.01],
+        }
+    )
+    config = SystemConfig.from_dict(raw)
+
+    with pytest.raises(ValueError, match="repeated"):
+        TopAction(np.array([[1, 1]]), config.duration_min).validate(config)
+
+
 def test_csi_summary_features_validate_required_shapes():
     config = load_config()
     features = CSISummaryFeatures(

@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from core.config import load_config
+from core.ports import default_port_indices, random_port_indices
 from core.types import SystemConfig, TopAction
 from envs.protocol_env import ProtocolEnv
 from policies.top_port_manager import DiscreteTopPortManager, top_state_to_tensor
@@ -38,13 +39,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / "top_smdp")
     parser.add_argument("--use-hbf", action="store_true")
     parser.add_argument("--num-candidate-ports", type=int, default=8)
+    parser.add_argument("--active-ports-per-fa", type=int, default=1)
+    parser.add_argument("--num-rf-chains", type=int, default=2)
     parser.add_argument("--duration-max", type=int, default=3)
     parser.add_argument("--p-max", type=float, default=2.0)
-    parser.add_argument("--rate-min", type=float, default=0.0)
+    parser.add_argument("--rate-min", type=float, default=2.0e5)
     parser.add_argument("--traffic-arrival-lambda", type=float, default=150.0)
     parser.add_argument("--packet-size-bits", type=float, default=12000.0)
     parser.add_argument("--queue-max-bits", type=float, default=1.0e7)
-    parser.add_argument("--reward-lambda-queue", type=float, default=0.0)
+    parser.add_argument("--reward-lambda-rate", type=float, default=1.0e-7)
+    parser.add_argument("--reward-lambda-queue", type=float, default=0.02)
     return parser.parse_args()
 
 
@@ -214,16 +218,18 @@ def main() -> None:
 
 def build_training_config(args: argparse.Namespace) -> SystemConfig:
     raw = dataclasses.asdict(load_config())
+    num_fa = 2
+    num_active_ports = num_fa * args.active_ports_per_fa
     raw.update(
         {
             "num_rb": 1,
             "num_users": 2,
             "num_objects": 1,
-            "num_fa": 2,
+            "num_fa": num_fa,
             "num_candidate_ports": args.num_candidate_ports,
-            "num_active_ports_per_fa": 1,
-            "num_active_ports": 2,
-            "num_rf_chains": 2,
+            "num_active_ports_per_fa": args.active_ports_per_fa,
+            "num_active_ports": num_active_ports,
+            "num_rf_chains": args.num_rf_chains,
             "rb_frequencies": [28.0e9],
             "duration_min": 1,
             "duration_max": args.duration_max,
@@ -238,6 +244,7 @@ def build_training_config(args: argparse.Namespace) -> SystemConfig:
             "packet_size_bits": args.packet_size_bits,
             "queue_max_bits": args.queue_max_bits,
             "initial_queue_bits": 0.0,
+            "reward_lambda_rate": args.reward_lambda_rate,
             "reward_lambda_queue": args.reward_lambda_queue,
             "random_seed": args.seed,
         }
@@ -258,7 +265,7 @@ def make_env(config: SystemConfig, args: argparse.Namespace) -> ProtocolEnv:
 def evaluate_fixed_policy(config: SystemConfig, args: argparse.Namespace) -> float:
     env = make_env(config, args)
     action = TopAction(
-        port_indices=np.zeros((config.num_fa, config.num_active_ports_per_fa), dtype=int),
+        port_indices=default_port_indices(config),
         duration=config.duration_max,
     )
     rewards = [env.step_top(action).reward for _ in range(args.eval_episodes)]
@@ -273,11 +280,7 @@ def evaluate_random_policy(
         env = make_env(config, args)
         for _ in range(args.steps_per_episode):
             action = TopAction(
-                port_indices=rng.integers(
-                    0,
-                    config.num_candidate_ports,
-                    size=(config.num_fa, config.num_active_ports_per_fa),
-                ),
+                port_indices=random_port_indices(config, rng),
                 duration=int(rng.integers(config.duration_min, config.duration_max + 1)),
             )
             rewards.append(env.step_top(action).reward)

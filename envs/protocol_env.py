@@ -9,6 +9,7 @@ from core.config import load_config
 from core.metrics import aggregate_cycle_metrics, evaluate_fast_metrics
 from core.ports import (
     compute_switching_cost,
+    default_port_indices,
     index_to_coordinate,
     repair_or_raise_invalid_ports,
 )
@@ -28,6 +29,9 @@ class ProtocolEnv:
         *,
         user_positions: np.ndarray | None = None,
         object_positions: np.ndarray | None = None,
+        scatterer_positions_comm: np.ndarray | None = None,
+        scatterer_positions_sensing: np.ndarray | None = None,
+        channel_seed: int | None = None,
         gamma_min: float = 0.02,
         rate_min: np.ndarray | None = None,
         circuit_power: float = 0.0,
@@ -45,6 +49,19 @@ class ProtocolEnv:
             _default_positions(self.config.num_objects, offset_y=-2.0, start_x=14.0)
             if object_positions is None
             else np.asarray(object_positions, dtype=float)
+        )
+        self.scatterer_positions_comm = (
+            None
+            if scatterer_positions_comm is None
+            else np.asarray(scatterer_positions_comm, dtype=float)
+        )
+        self.scatterer_positions_sensing = (
+            None
+            if scatterer_positions_sensing is None
+            else np.asarray(scatterer_positions_sensing, dtype=float)
+        )
+        self.channel_seed = (
+            self.config.random_seed if channel_seed is None else int(channel_seed)
         )
         self.gamma_min = float(gamma_min)
         self.rate_min = (
@@ -66,9 +83,7 @@ class ProtocolEnv:
         self.reset()
 
     def reset(self) -> None:
-        self.previous_indices = np.zeros(
-            (self.config.num_fa, self.config.num_active_ports_per_fa), dtype=int
-        )
+        self.previous_indices = default_port_indices(self.config)
         self.queue_lengths = self.config.initial_queue_bits.copy()
         self.rate_history = np.zeros(self.config.num_users, dtype=float)
         self.sensing_history = np.zeros(self.config.num_objects, dtype=float)
@@ -147,6 +162,9 @@ class ProtocolEnv:
                 self.user_positions,
                 self.object_positions,
                 self.config,
+                scatterer_positions_comm=self.scatterer_positions_comm,
+                scatterer_positions_sensing=self.scatterer_positions_sensing,
+                random_seed=self.channel_seed,
             )
             csi = extract_csi_summary_features(
                 channel.h,
