@@ -32,6 +32,7 @@ class ProtocolEnv:
         circuit_power: float = 0.0,
         solver_kwargs: dict[str, Any] | None = None,
         use_hbf: bool = False,
+        scheduler: Any | None = None,
     ) -> None:
         self.config = load_config() if config is None else config
         self.user_positions = (
@@ -57,7 +58,9 @@ class ProtocolEnv:
         self.solver_kwargs = {"eps": 1.0e-4, "max_iters": 5_000}
         if solver_kwargs:
             self.solver_kwargs.update(solver_kwargs)
-        self.scheduler = HeuristicCSIAwareScheduler(self.config)
+        self.scheduler = (
+            HeuristicCSIAwareScheduler(self.config) if scheduler is None else scheduler
+        )
         self.reset()
 
     def reset(self) -> None:
@@ -71,6 +74,7 @@ class ProtocolEnv:
         self.last_tau_sw = 0.0
         self.last_factor_result = None
         self.last_hbf_result = None
+        self.last_fast_records: list[dict[str, Any]] = []
 
     def get_top_state(self) -> dict[str, np.ndarray | float]:
         return {
@@ -95,6 +99,7 @@ class ProtocolEnv:
         port_coordinates = index_to_coordinate(current_indices, self.config)
 
         fast_metrics = []
+        self.last_fast_records = []
         sensing_service = np.zeros(self.config.num_objects, dtype=float)
         for _ in range(top_action.duration):
             channel = generate_wideband_nearfield_channel(
@@ -111,11 +116,14 @@ class ProtocolEnv:
                 self.config.reference_power,
                 self.config.epsilon,
             )
+            q_buf = np.ones(self.config.num_users)
+            rate_violation = self.violation_history.copy()
+            sensing_history = self.sensing_history.copy()
             schedule = self.scheduler.schedule(
                 csi,
-                q_buf=np.ones(self.config.num_users),
-                rate_violation=self.violation_history,
-                sensing_history=self.sensing_history,
+                q_buf=q_buf,
+                rate_violation=rate_violation,
+                sensing_history=sensing_history,
             )
             fd_result = solve_fd_sdp(
                 channel,
@@ -133,6 +141,16 @@ class ProtocolEnv:
                 metric_result = hbf_to_fd_result(self.last_hbf_result, self.config)
             fast_metrics.append(
                 evaluate_fast_metrics(channel, metric_result, schedule, self.config)
+            )
+            self.last_fast_records.append(
+                {
+                    "csi": csi,
+                    "q_buf": q_buf,
+                    "rate_violation": rate_violation,
+                    "sensing_history": sensing_history,
+                    "schedule": schedule,
+                    "fd_status": fd_result.status,
+                }
             )
             sensing_service += np.sum(schedule.M_s, axis=0)
 
