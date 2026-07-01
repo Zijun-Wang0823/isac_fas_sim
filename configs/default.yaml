@@ -34,6 +34,12 @@ reference_power: 1.0
 reward_lambda_rate: 1.0
 reward_lambda_switch_power: 0.1
 reward_lambda_switch_delay: 0.1
+reward_lambda_queue: 0.0
+
+traffic_arrival_lambda: [150.0, 150.0]
+packet_size_bits: 12000.0
+queue_max_bits: 10000000.0
+initial_queue_bits: [0.0, 0.0]
 
 epsilon: 1.0e-12
 random_seed: 1

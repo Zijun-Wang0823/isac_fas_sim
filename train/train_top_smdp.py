@@ -41,6 +41,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--duration-max", type=int, default=3)
     parser.add_argument("--p-max", type=float, default=2.0)
     parser.add_argument("--rate-min", type=float, default=0.0)
+    parser.add_argument("--traffic-arrival-lambda", type=float, default=150.0)
+    parser.add_argument("--packet-size-bits", type=float, default=12000.0)
+    parser.add_argument("--queue-max-bits", type=float, default=1.0e7)
+    parser.add_argument("--reward-lambda-queue", type=float, default=0.0)
     return parser.parse_args()
 
 
@@ -98,6 +102,11 @@ def main() -> None:
                 "tau_sw",
                 "e_sw",
                 "cycle_time",
+                "queue_mean",
+                "queue_max",
+                "arrivals_sum",
+                "served_sum",
+                "dropped_sum",
                 "duration",
                 "port_indices",
                 "candidate_kind",
@@ -139,6 +148,11 @@ def main() -> None:
                     "tau_sw": result.tau_sw,
                     "e_sw": result.e_sw,
                     "cycle_time": result.cycle_time,
+                    "queue_mean": float(np.mean(result.queue_lengths)),
+                    "queue_max": float(np.max(result.queue_lengths)),
+                    "arrivals_sum": float(np.sum(result.queue_arrivals)),
+                    "served_sum": float(np.sum(result.served_bits)),
+                    "dropped_sum": float(np.sum(result.dropped_bits)),
                     "duration": result.duration,
                     "port_indices": action.port_indices.tolist(),
                     "candidate_kind": candidate_kind,
@@ -155,7 +169,7 @@ def main() -> None:
                 last = rows[-1]
                 print(
                     "[train] ep={:03d} reward={:.6f} best={:.6f}@{} "
-                    "sense={:.6f} rate_mean={:.3f} tau={:.6f} e={:.6f} "
+                    "sense={:.6f} rate_mean={:.3f} q_mean={:.1f} tau={:.6f} e={:.6f} "
                     "D={} ports={}".format(
                         episode,
                         episode_reward,
@@ -163,6 +177,7 @@ def main() -> None:
                         best_episode,
                         last["sensing_avg"],
                         last["rate_avg_mean"],
+                        last["queue_mean"],
                         last["tau_sw"],
                         last["e_sw"],
                         last["duration"],
@@ -219,6 +234,11 @@ def build_training_config(args: argparse.Namespace) -> SystemConfig:
             "movement_power": 0.01,
             "noise_power_comm": 1.0e-3,
             "noise_power_sensing": 1.0e-3,
+            "traffic_arrival_lambda": args.traffic_arrival_lambda,
+            "packet_size_bits": args.packet_size_bits,
+            "queue_max_bits": args.queue_max_bits,
+            "initial_queue_bits": 0.0,
+            "reward_lambda_queue": args.reward_lambda_queue,
             "random_seed": args.seed,
         }
     )
@@ -308,11 +328,13 @@ def select_training_action(
 def clone_env(env: ProtocolEnv, config: SystemConfig, args: argparse.Namespace) -> ProtocolEnv:
     cloned = make_env(config, args)
     cloned.previous_indices = env.previous_indices.copy()
+    cloned.queue_lengths = env.queue_lengths.copy()
     cloned.rate_history = env.rate_history.copy()
     cloned.sensing_history = env.sensing_history.copy()
     cloned.violation_history = env.violation_history.copy()
     cloned.last_e_sw = float(env.last_e_sw)
     cloned.last_tau_sw = float(env.last_tau_sw)
+    cloned.traffic_rng.bit_generator.state = env.traffic_rng.bit_generator.state
     return cloned
 
 

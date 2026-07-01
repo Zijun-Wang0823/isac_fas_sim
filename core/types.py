@@ -19,6 +19,9 @@ def _broadcast_vector(name: str, value: Any, length: int) -> np.ndarray:
     arr = _array(value, float)
     if arr.ndim == 0:
         arr = np.full(length, float(arr))
+    elif arr.ndim == 1 and arr.shape != (length,) and arr.size > 0:
+        if np.allclose(arr, arr[0]):
+            arr = np.full(length, float(arr[0]))
     _require_shape(name, arr, (length,))
     return arr
 
@@ -69,6 +72,11 @@ class SystemConfig:
     reward_lambda_switch_delay: float
     epsilon: float
     random_seed: int = 1
+    traffic_arrival_lambda: Any = 0.0
+    packet_size_bits: float = 12000.0
+    queue_max_bits: float = 1.0e7
+    initial_queue_bits: Any = 0.0
+    reward_lambda_queue: float = 0.0
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "SystemConfig":
@@ -132,6 +140,12 @@ class SystemConfig:
         noise_power_sensing = _broadcast_sensing_noise(
             self.noise_power_sensing, self.num_objects, self.num_rb
         )
+        traffic_arrival_lambda = _broadcast_vector(
+            "traffic_arrival_lambda", self.traffic_arrival_lambda, self.num_users
+        )
+        initial_queue_bits = _broadcast_vector(
+            "initial_queue_bits", self.initial_queue_bits, self.num_users
+        )
 
         numeric_arrays = {
             "rb_frequencies": rb_frequencies,
@@ -139,6 +153,8 @@ class SystemConfig:
             "movement_power": movement_power,
             "noise_power_comm": noise_power_comm,
             "noise_power_sensing": noise_power_sensing,
+            "traffic_arrival_lambda": traffic_arrival_lambda,
+            "initial_queue_bits": initial_queue_bits,
         }
         for name, arr in numeric_arrays.items():
             _ensure_finite(name, arr)
@@ -151,6 +167,10 @@ class SystemConfig:
                 raise ValueError(f"{name} must be positive")
         if np.any(movement_power < 0):
             raise ValueError("movement_power must be nonnegative")
+        if np.any(traffic_arrival_lambda < 0):
+            raise ValueError("traffic_arrival_lambda must be nonnegative")
+        if np.any(initial_queue_bits < 0):
+            raise ValueError("initial_queue_bits must be nonnegative")
 
         positive_scalars = {
             "rb_bandwidth": self.rb_bandwidth,
@@ -161,6 +181,8 @@ class SystemConfig:
             "pilot_time": self.pilot_time,
             "reference_power": self.reference_power,
             "epsilon": self.epsilon,
+            "packet_size_bits": self.packet_size_bits,
+            "queue_max_bits": self.queue_max_bits,
         }
         for name, value in positive_scalars.items():
             if not np.isfinite(value) or float(value) <= 0:
@@ -171,6 +193,7 @@ class SystemConfig:
             "reward_lambda_rate",
             "reward_lambda_switch_power",
             "reward_lambda_switch_delay",
+            "reward_lambda_queue",
         ):
             value = float(getattr(self, name))
             if not np.isfinite(value) or value < 0:
@@ -182,6 +205,8 @@ class SystemConfig:
         object.__setattr__(self, "movement_power", movement_power)
         object.__setattr__(self, "noise_power_comm", noise_power_comm)
         object.__setattr__(self, "noise_power_sensing", noise_power_sensing)
+        object.__setattr__(self, "traffic_arrival_lambda", traffic_arrival_lambda)
+        object.__setattr__(self, "initial_queue_bits", initial_queue_bits)
         object.__setattr__(self, "random_seed", int(self.random_seed))
 
 
@@ -365,6 +390,10 @@ class CycleResult:
     sensing_avg: float
     energy_total: float
     fast_metrics: list[FastMetrics]
+    queue_lengths: np.ndarray | None = None
+    queue_arrivals: np.ndarray | None = None
+    served_bits: np.ndarray | None = None
+    dropped_bits: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         self.reward = float(self.reward)
@@ -375,3 +404,15 @@ class CycleResult:
         self.rate_avg = _array(self.rate_avg, float)
         self.sensing_avg = float(self.sensing_avg)
         self.energy_total = float(self.energy_total)
+        self.queue_lengths = (
+            None if self.queue_lengths is None else _array(self.queue_lengths, float)
+        )
+        self.queue_arrivals = (
+            None if self.queue_arrivals is None else _array(self.queue_arrivals, float)
+        )
+        self.served_bits = (
+            None if self.served_bits is None else _array(self.served_bits, float)
+        )
+        self.dropped_bits = (
+            None if self.dropped_bits is None else _array(self.dropped_bits, float)
+        )

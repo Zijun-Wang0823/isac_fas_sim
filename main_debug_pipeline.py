@@ -44,11 +44,15 @@ def main() -> None:
     )
     result = env.step_top(action)
     print(
-        "reward={:.6f} sensing_avg={:.6f} rate_avg={} tau_sw={:.6f}".format(
+        "reward={:.6f} sensing_avg={:.6f} rate_avg={} tau_sw={:.6f} "
+        "queue={} arrivals={} served={}".format(
             result.reward,
             result.sensing_avg,
             np.array2string(result.rate_avg, precision=4),
             result.tau_sw,
+            np.array2string(result.queue_lengths, precision=1),
+            np.array2string(result.queue_arrivals, precision=1),
+            np.array2string(result.served_bits, precision=1),
         )
     )
 

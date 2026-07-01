@@ -130,3 +130,21 @@ def test_top_state_contains_no_selected_placement_csi():
     assert "a" not in state
     assert "H" not in state
     assert "A" not in state
+
+
+def test_poisson_queue_arrivals_drive_scheduler_queue_input():
+    config = make_config(
+        traffic_arrival_lambda=1.0e6,
+        packet_size_bits=1.0,
+        queue_max_bits=1.0e9,
+        initial_queue_bits=0.0,
+    )
+    env = ProtocolEnv(config=config, gamma_min=0.01)
+
+    result = env.step_top(action(config, [[0], [0]], duration=1))
+
+    assert np.sum(result.queue_arrivals) > 0.0
+    assert result.queue_lengths.shape == (config.num_users,)
+    assert result.served_bits.shape == (config.num_users,)
+    assert np.all(result.queue_lengths >= 0.0)
+    assert not np.allclose(env.last_fast_records[0]["q_buf"], np.ones(config.num_users))

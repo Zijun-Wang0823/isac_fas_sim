@@ -12,6 +12,7 @@ from core.ports import (
     index_to_coordinate,
     repair_or_raise_invalid_ports,
 )
+from core.traffic import apply_queue_update, sample_poisson_arrivals
 from core.types import CycleResult, SystemConfig, TopAction
 from policies.csi_aware_scheduler import HeuristicCSIAwareScheduler
 from policies.feature_extractors import extract_csi_summary_features
@@ -61,15 +62,20 @@ class ProtocolEnv:
         self.scheduler = (
             HeuristicCSIAwareScheduler(self.config) if scheduler is None else scheduler
         )
+        self.traffic_rng = np.random.default_rng(self.config.random_seed)
         self.reset()
 
     def reset(self) -> None:
         self.previous_indices = np.zeros(
             (self.config.num_fa, self.config.num_active_ports_per_fa), dtype=int
         )
+        self.queue_lengths = self.config.initial_queue_bits.copy()
         self.rate_history = np.zeros(self.config.num_users, dtype=float)
         self.sensing_history = np.zeros(self.config.num_objects, dtype=float)
         self.violation_history = np.zeros(self.config.num_users, dtype=float)
+        self.last_queue_arrivals = np.zeros(self.config.num_users, dtype=float)
+        self.last_served_bits = np.zeros(self.config.num_users, dtype=float)
+        self.last_dropped_bits = np.zeros(self.config.num_users, dtype=float)
         self.last_e_sw = 0.0
         self.last_tau_sw = 0.0
         self.last_factor_result = None
@@ -84,6 +90,7 @@ class ProtocolEnv:
             "rate_history": self.rate_history.copy(),
             "sensing_history": self.sensing_history.copy(),
             "violation_history": self.violation_history.copy(),
+            "queue_lengths": self.queue_lengths.copy(),
             "e_sw_previous": float(self.last_e_sw),
             "tau_sw_previous": float(self.last_tau_sw),
         }
@@ -101,7 +108,40 @@ class ProtocolEnv:
         fast_metrics = []
         self.last_fast_records = []
         sensing_service = np.zeros(self.config.num_objects, dtype=float)
+        total_arrivals = np.zeros(self.config.num_users, dtype=float)
+        total_served = np.zeros(self.config.num_users, dtype=float)
+        total_dropped = np.zeros(self.config.num_users, dtype=float)
+        switch_arrivals = sample_poisson_arrivals(
+            self.config.traffic_arrival_lambda,
+            switching["tau_sw"],
+            self.config.packet_size_bits,
+            self.traffic_rng,
+        )
+        total_arrivals += switch_arrivals
+        arrival_update = apply_queue_update(
+            self.queue_lengths,
+            switch_arrivals,
+            np.zeros(self.config.num_users, dtype=float),
+            self.config,
+        )
+        self.queue_lengths = arrival_update["queue_bits"]
+        total_dropped += arrival_update["dropped_bits"]
         for _ in range(top_action.duration):
+            pilot_arrivals = sample_poisson_arrivals(
+                self.config.traffic_arrival_lambda,
+                self.config.pilot_time,
+                self.config.packet_size_bits,
+                self.traffic_rng,
+            )
+            total_arrivals += pilot_arrivals
+            arrival_update = apply_queue_update(
+                self.queue_lengths,
+                pilot_arrivals,
+                np.zeros(self.config.num_users, dtype=float),
+                self.config,
+            )
+            self.queue_lengths = arrival_update["queue_bits"]
+            total_dropped += arrival_update["dropped_bits"]
             channel = generate_wideband_nearfield_channel(
                 port_coordinates,
                 self.user_positions,
@@ -116,7 +156,7 @@ class ProtocolEnv:
                 self.config.reference_power,
                 self.config.epsilon,
             )
-            q_buf = np.ones(self.config.num_users)
+            q_buf = self.queue_lengths.copy()
             rate_violation = self.violation_history.copy()
             sensing_history = self.sensing_history.copy()
             schedule = self.scheduler.schedule(
@@ -139,9 +179,10 @@ class ProtocolEnv:
                     self.last_factor_result, self.config
                 )
                 metric_result = hbf_to_fd_result(self.last_hbf_result, self.config)
-            fast_metrics.append(
-                evaluate_fast_metrics(channel, metric_result, schedule, self.config)
+            fast_metric = evaluate_fast_metrics(
+                channel, metric_result, schedule, self.config
             )
+            fast_metrics.append(fast_metric)
             self.last_fast_records.append(
                 {
                     "csi": csi,
@@ -153,6 +194,30 @@ class ProtocolEnv:
                 }
             )
             sensing_service += np.sum(schedule.M_s, axis=0)
+            service_capacity = self.config.data_time * fast_metric.rate_per_user
+            service_update = apply_queue_update(
+                self.queue_lengths,
+                np.zeros(self.config.num_users, dtype=float),
+                service_capacity,
+                self.config,
+            )
+            self.queue_lengths = service_update["queue_bits"]
+            total_served += service_update["served_bits"]
+            data_arrivals = sample_poisson_arrivals(
+                self.config.traffic_arrival_lambda,
+                self.config.data_time,
+                self.config.packet_size_bits,
+                self.traffic_rng,
+            )
+            total_arrivals += data_arrivals
+            arrival_update = apply_queue_update(
+                self.queue_lengths,
+                data_arrivals,
+                np.zeros(self.config.num_users, dtype=float),
+                self.config,
+            )
+            self.queue_lengths = arrival_update["queue_bits"]
+            total_dropped += arrival_update["dropped_bits"]
 
         cycle = aggregate_cycle_metrics(
             fast_metrics,
@@ -167,6 +232,9 @@ class ProtocolEnv:
         cycle.reward = float(
             cycle.sensing_avg
             - self.config.reward_lambda_rate * np.sum(rate_gap)
+            - self.config.reward_lambda_queue
+            * np.sum(self.queue_lengths)
+            / max(self.config.queue_max_bits, self.config.epsilon)
             - self.config.reward_lambda_switch_power
             * switching["e_sw"]
             / max(cycle.cycle_time, self.config.epsilon)
@@ -179,8 +247,15 @@ class ProtocolEnv:
         self.rate_history = cycle.rate_avg.copy()
         self.sensing_history = self.sensing_history + sensing_service
         self.violation_history = rate_gap
+        self.last_queue_arrivals = total_arrivals
+        self.last_served_bits = total_served
+        self.last_dropped_bits = total_dropped
         self.last_e_sw = float(switching["e_sw"])
         self.last_tau_sw = float(switching["tau_sw"])
+        cycle.queue_lengths = self.queue_lengths.copy()
+        cycle.queue_arrivals = total_arrivals
+        cycle.served_bits = total_served
+        cycle.dropped_bits = total_dropped
         return cycle
 
 

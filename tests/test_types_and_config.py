@@ -29,6 +29,10 @@ def test_default_config_loads_and_validates_required_fields():
     assert config.movement_power.shape == (config.num_fa,)
     assert config.noise_power_comm.shape == (config.num_users,)
     assert config.noise_power_sensing.shape == (config.num_objects, config.num_rb)
+    assert config.traffic_arrival_lambda.shape == (config.num_users,)
+    assert config.initial_queue_bits.shape == (config.num_users,)
+    assert config.packet_size_bits > 0.0
+    assert config.queue_max_bits > 0.0
 
 
 def test_system_config_rejects_bad_active_port_count():

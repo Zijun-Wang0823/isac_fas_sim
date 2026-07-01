@@ -15,6 +15,7 @@ from .ports import (
     validate_port_indices,
 )
 from .timing import compute_cycle_time
+from .traffic import apply_queue_update, sample_poisson_arrivals
 from .types import (
     CSISummaryFeatures,
     ChannelBatch,
@@ -43,6 +44,7 @@ __all__ = [
     "SystemConfig",
     "TopAction",
     "aggregate_cycle_metrics",
+    "apply_queue_update",
     "candidate_spacing",
     "compute_active_sensing_score",
     "compute_active_sinr",
@@ -54,5 +56,6 @@ __all__ = [
     "repair_or_raise_invalid_ports",
     "evaluate_fast_metrics",
     "rx_covariance",
+    "sample_poisson_arrivals",
     "validate_port_indices",
 ]

@@ -53,6 +53,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--duration-max", type=int, default=3)
     parser.add_argument("--p-max", type=float, default=2.0)
     parser.add_argument("--rate-min", type=float, default=0.0)
+    parser.add_argument("--traffic-arrival-lambda", type=float, default=150.0)
+    parser.add_argument("--packet-size-bits", type=float, default=12000.0)
+    parser.add_argument("--queue-max-bits", type=float, default=1.0e7)
+    parser.add_argument("--reward-lambda-queue", type=float, default=0.0)
     parser.add_argument("--reward-lambda-switch-power", type=float, default=0.01)
     parser.add_argument("--reward-lambda-switch-delay", type=float, default=0.01)
     parser.add_argument("--log-every", type=int, default=1)
@@ -147,6 +151,11 @@ def main() -> None:
                 "rate_avg_mean",
                 "tau_sw",
                 "e_sw",
+                "queue_mean",
+                "queue_max",
+                "arrivals_sum",
+                "served_sum",
+                "dropped_sum",
                 "duration",
                 "port_indices",
                 "candidate_kind",
@@ -204,6 +213,11 @@ def main() -> None:
                     "rate_avg_mean": float(np.mean(result.rate_avg)),
                     "tau_sw": result.tau_sw,
                     "e_sw": result.e_sw,
+                    "queue_mean": float(np.mean(result.queue_lengths)),
+                    "queue_max": float(np.max(result.queue_lengths)),
+                    "arrivals_sum": float(np.sum(result.queue_arrivals)),
+                    "served_sum": float(np.sum(result.served_bits)),
+                    "dropped_sum": float(np.sum(result.dropped_bits)),
                     "duration": result.duration,
                     "port_indices": action.port_indices.tolist(),
                     "candidate_kind": kind,
@@ -230,7 +244,7 @@ def main() -> None:
             if episode % args.log_every == 0 or episode == args.episodes:
                 print(
                     "[full] ep={:03d} train={:.6f} val={:.6f} best={:.6f}@{} "
-                    "sense={:.6f} rate_mean={:.3f} tau={:.6f} e={:.6f} "
+                    "sense={:.6f} rate_mean={:.3f} q_mean={:.1f} tau={:.6f} e={:.6f} "
                     "D={} ports={} kind={}".format(
                         episode,
                         float(np.mean(episode_rewards)),
@@ -239,6 +253,7 @@ def main() -> None:
                         best_episode,
                         last_row["sensing_avg"],
                         last_row["rate_avg_mean"],
+                        last_row["queue_mean"],
                         last_row["tau_sw"],
                         last_row["e_sw"],
                         last_row["duration"],
@@ -307,6 +322,11 @@ def build_training_config(args: argparse.Namespace) -> SystemConfig:
             "movement_power": 0.01,
             "noise_power_comm": 1.0e-3,
             "noise_power_sensing": 1.0e-3,
+            "traffic_arrival_lambda": args.traffic_arrival_lambda,
+            "packet_size_bits": args.packet_size_bits,
+            "queue_max_bits": args.queue_max_bits,
+            "initial_queue_bits": 0.0,
+            "reward_lambda_queue": args.reward_lambda_queue,
             "reward_lambda_switch_power": args.reward_lambda_switch_power,
             "reward_lambda_switch_delay": args.reward_lambda_switch_delay,
             "random_seed": args.seed,
@@ -369,7 +389,9 @@ def pretrain_scheduler(
             size=(config.num_fa, config.num_active_ports_per_fa),
         )
         csi = build_csi_for_ports(config, scenario, port_indices)
-        q_buf = np.ones(config.num_users)
+        q_buf = rng.poisson(
+            config.traffic_arrival_lambda * config.data_time
+        ).astype(float) * config.packet_size_bits
         rate_violation = np.zeros(config.num_users)
         sensing_history = rng.uniform(0.0, 3.0, size=config.num_objects)
         target = heuristic_scheduler.schedule(
@@ -447,11 +469,13 @@ def select_top_action(
 
 def copy_env_state(source: ProtocolEnv, target: ProtocolEnv) -> None:
     target.previous_indices = source.previous_indices.copy()
+    target.queue_lengths = source.queue_lengths.copy()
     target.rate_history = source.rate_history.copy()
     target.sensing_history = source.sensing_history.copy()
     target.violation_history = source.violation_history.copy()
     target.last_e_sw = source.last_e_sw
     target.last_tau_sw = source.last_tau_sw
+    target.traffic_rng.bit_generator.state = source.traffic_rng.bit_generator.state
 
 
 def update_scheduler_from_records(
