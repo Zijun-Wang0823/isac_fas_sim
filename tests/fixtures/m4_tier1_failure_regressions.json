@@ -1,0 +1,33 @@
+{
+  "schema_version": "m4_tier1_compact_failure_fixture_v1",
+  "source_run": "runs/layer1_continuous_16rf/20260716_m4_completion_retry2/tier1",
+  "physical_hash": "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f",
+  "cases": {
+    "stage2_exception": {
+      "case_identity": "case_001_interval_0_2b2c75e18e8a",
+      "old_exception_type": "SolverError",
+      "old_exception_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+    },
+    "factorization_failure": {
+      "case_identity": "case_000_interval_0_a0927e267db9",
+      "old_positive_threshold_w": 1e-9,
+      "qos_critical_eigenvalues_w": [1e-10, 3e-10, 9.5e-10, 1e-8]
+    },
+    "power_consistency_failure": {
+      "case_identity": "case_000_interval_1_a0927e267db9",
+      "raw_covariance_power_w": 0.9999999958577531,
+      "factorized_hbf_power_w": 0.999999971069724,
+      "power_budget_w": 1.0,
+      "old_fixed_consistency_tolerance_w": 1e-8
+    },
+    "factorized_gamma_failure": {
+      "case_identity": "case_007_interval_0_a0927e267db9",
+      "gamma_required": 0.1,
+      "old_raw_covariance_gamma_valid": true,
+      "old_factorized_hbf_gamma_fraction": 0.9375,
+      "old_failed_rb": 12,
+      "old_failed_user": 2,
+      "old_factorized_sinr": 0.09419068040190946
+    }
+  }
+}

@@ -79,7 +79,7 @@ def test_multi_port_matching_is_permutation_invariant():
 
     assert movement["total_distance"] == pytest.approx(0.0)
     np.testing.assert_array_equal(
-        repair_or_raise_invalid_ports(current, config), current
+        repair_or_raise_invalid_ports(current, config), np.array([[0, 4]])
     )
 
 
@@ -116,6 +116,34 @@ def test_positive_movement_gives_finite_positive_energy_and_delay():
     assert np.isfinite(cost["tau_sw"])
     assert cost["e_sw"] > 0
     assert cost["tau_sw"] > 0
+
+
+def test_switching_cost_reports_fas_movement_energy_per_fa():
+    config = make_config(
+        num_fa=2,
+        num_active_ports_per_fa=1,
+        num_active_ports=2,
+        num_rf_chains=2,
+        movement_speed=[0.5, 1.0],
+        movement_power=[0.2, 0.4],
+    )
+    previous = np.array([[0], [0]])
+    current = np.array([[2], [4]])
+    spacing = candidate_spacing(config)
+
+    cost = compute_switching_cost(previous, current, config)
+
+    np.testing.assert_allclose(
+        cost["time_per_fa"],
+        np.array([2 * spacing / 0.5, 4 * spacing / 1.0]),
+    )
+    np.testing.assert_allclose(
+        cost["energy_per_fa"],
+        np.array([(0.2 / 0.5) * 2 * spacing, (0.4 / 1.0) * 4 * spacing]),
+    )
+    assert cost["moved_fa_count"] == 2
+    assert cost["tau_sw"] == pytest.approx(np.max(cost["time_per_fa"]))
+    assert cost["e_sw"] == pytest.approx(np.sum(cost["energy_per_fa"]))
 
 
 def test_cycle_time_keeps_switching_delay_at_protocol_level():

@@ -1,11 +1,15 @@
 import dataclasses
 
 import numpy as np
+import pytest
 
 from core.config import load_config
 from core.ports import compute_switching_cost
 from core.types import SystemConfig, TopAction
 from envs.protocol_env import ProtocolEnv
+from solvers.hbf_communication_preservation import (
+    FIXED_DIRECTION_RANK_ONE_COMMUNICATION_REPAIR_MODE,
+)
 
 
 def make_config(**overrides):
@@ -22,6 +26,8 @@ def make_config(**overrides):
             "num_rf_chains": 2,
             "rb_frequencies": [28.0e9],
             "duration_max": 3,
+            "top_duration_choices": None,
+            "diagnostic_duration_choices": None,
             "g_max": 2,
             "u_max": 1,
             "p_max": 2.0,
@@ -37,6 +43,55 @@ def make_config(**overrides):
 
 def action(config, indices, duration=1):
     return TopAction(np.asarray(indices, dtype=int), duration=duration)
+
+
+def test_hbf_execution_requires_explicit_or_saved_mode():
+    config = make_config()
+    with pytest.raises(ValueError, match="explicit hbf_mode"):
+        ProtocolEnv(config=config, use_hbf=True)
+
+
+def test_history_gap_execution_requires_mode_even_when_hbf_output_is_disabled():
+    config = make_config(layer2_gap_input_mode="predecision_and_history")
+    with pytest.raises(ValueError, match="explicit hbf_mode"):
+        ProtocolEnv(config=config, use_hbf=False)
+
+
+def test_disabled_hbf_execution_has_no_active_hash():
+    env = ProtocolEnv(config=make_config(), use_hbf=False)
+    assert env.hbf_execution_required is False
+    assert env.hbf_algorithm_hash == ""
+    assert env.canonical_hbf_algorithm_mode == "disabled"
+
+
+def test_conflicting_explicit_and_restored_modes_fail_loudly():
+    with pytest.raises(ValueError, match="conflicts with saved snapshot mode"):
+        ProtocolEnv(
+            config=make_config(),
+            use_hbf=True,
+            hbf_algorithm_mode="legacy_unweighted",
+            restored_hbf_metadata={
+                "persisted_hbf_mode": FIXED_DIRECTION_RANK_ONE_COMMUNICATION_REPAIR_MODE,
+            },
+        )
+
+
+def test_historical_qos_repair_alias_restores_without_rewriting_source_mode():
+    old_hash = "b39f075b1a641015a11d85c6b7bebf28f1f3d3b733c6886432bb1486481f5b10"
+    env = ProtocolEnv(
+        config=make_config(),
+        use_hbf=True,
+        restored_hbf_metadata={
+            "persisted_hbf_mode": "qos_repair",
+            "normalized_hbf_algorithm_hash": old_hash,
+            "legacy_source_hash": old_hash,
+        },
+    )
+    assert env.canonical_hbf_algorithm_mode == (
+        FIXED_DIRECTION_RANK_ONE_COMMUNICATION_REPAIR_MODE
+    )
+    assert env.hbf_algorithm_metadata["persisted_hbf_mode"] == "qos_repair"
+    assert env.hbf_mode_source == "restored_snapshot"
 
 
 def test_step_top_returns_finite_reward():
@@ -161,3 +216,32 @@ def test_poisson_queue_arrivals_drive_scheduler_queue_input():
     assert result.served_bits.shape == (config.num_users,)
     assert np.all(result.queue_lengths >= 0.0)
     assert not np.allclose(env.last_fast_records[0]["q_buf"], np.ones(config.num_users))
+
+
+def test_user_and_target_positions_move_over_protocol_time():
+    config = make_config(traffic_arrival_lambda=0.0)
+    user_positions = np.array([[30.0, 0.0, 1.2], [42.0, 1.5, 1.4]])
+    object_positions = np.array([[60.0, -2.0, 1.0]])
+    user_velocities = np.array([[1.0, 0.5, 0.0], [-0.2, 0.1, 0.0]])
+    object_velocities = np.array([[0.3, -0.4, 0.0]])
+    env = ProtocolEnv(
+        config=config,
+        user_positions=user_positions,
+        object_positions=object_positions,
+        user_velocities=user_velocities,
+        object_velocities=object_velocities,
+        gamma_min=0.01,
+        fd_backend="large_array",
+    )
+
+    result = env.step_top(action(config, [[0], [0]], duration=2))
+
+    expected_time = 2 * (config.pilot_time + config.data_time)
+    assert result.tau_sw == 0.0
+    assert np.isclose(env.mobility_elapsed_time, expected_time)
+    np.testing.assert_allclose(
+        env.user_positions, user_positions + expected_time * user_velocities
+    )
+    np.testing.assert_allclose(
+        env.object_positions, object_positions + expected_time * object_velocities
+    )

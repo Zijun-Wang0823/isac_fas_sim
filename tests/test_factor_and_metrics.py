@@ -3,8 +3,13 @@ import dataclasses
 import numpy as np
 
 from core.config import load_config
-from core.metrics import aggregate_cycle_metrics, evaluate_fast_metrics
-from core.types import ChannelBatch, FDResult, ScheduleAction, SystemConfig
+from core.metrics import (
+    aggregate_cycle_metrics,
+    compute_fast_reward,
+    compute_top_reward,
+    evaluate_fast_metrics,
+)
+from core.types import ChannelBatch, CycleResult, FDResult, ScheduleAction, SystemConfig
 from solvers.covariance_factor import (
     factorize_fd_covariances,
     reconstruct_covariance,
@@ -62,6 +67,34 @@ def small_fd_case():
     return config, channel, schedule, fd_result
 
 
+def reward_cycle(
+    config: SystemConfig,
+    *,
+    sensing_avg: float = 1.0,
+    rate_avg: float = 1.0,
+    queue_bits: float = 0.0,
+    tau_sw: float = 0.0,
+    e_sw: float = 0.0,
+    cycle_time: float | None = None,
+) -> tuple[CycleResult, np.ndarray, np.ndarray]:
+    cycle = CycleResult(
+        reward=0.0,
+        duration=1,
+        tau_sw=tau_sw,
+        e_sw=e_sw,
+        cycle_time=config.pilot_time + config.data_time
+        if cycle_time is None
+        else cycle_time,
+        rate_avg=np.full(config.num_users, rate_avg, dtype=float),
+        sensing_avg=sensing_avg,
+        energy_total=0.0,
+        fast_metrics=[],
+    )
+    rate_min = np.full(config.num_users, rate_avg, dtype=float)
+    queue_lengths = np.full(config.num_users, queue_bits, dtype=float)
+    return cycle, rate_min, queue_lengths
+
+
 def test_factorization_reconstructs_covariances():
     config, _, _, fd_result = small_fd_case()
 
@@ -108,13 +141,162 @@ def test_wall_clock_average_rate_decreases_when_switching_delay_increases():
     assert np.all(long.rate_avg < short.rate_avg)
 
 
+def test_top_reward_decreases_with_movement_energy_penalty():
+    config = make_config(
+        reward_move_energy_weight=0.5,
+        reward_move_energy_ref=1.0,
+        reward_move_time_weight=0.0,
+    )
+    low_energy, rate_min, queue_lengths = reward_cycle(config, e_sw=0.1)
+    high_energy, _, _ = reward_cycle(config, e_sw=0.4)
+
+    low_reward, low_breakdown = compute_top_reward(
+        low_energy, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+    high_reward, high_breakdown = compute_top_reward(
+        high_energy, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+
+    assert high_reward < low_reward
+    assert high_breakdown["movement_energy_penalty"] > low_breakdown[
+        "movement_energy_penalty"
+    ]
+
+
+def test_top_reward_decreases_with_explicit_movement_time_penalty():
+    config = make_config(reward_move_time_weight=0.5, reward_move_energy_weight=0.0)
+    short_switch, rate_min, queue_lengths = reward_cycle(
+        config, tau_sw=0.1, cycle_time=2.0
+    )
+    long_switch, _, _ = reward_cycle(config, tau_sw=0.5, cycle_time=2.0)
+
+    short_reward, short_breakdown = compute_top_reward(
+        short_switch, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+    long_reward, long_breakdown = compute_top_reward(
+        long_switch, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+
+    assert long_reward < short_reward
+    assert long_breakdown["movement_time_penalty"] > short_breakdown[
+        "movement_time_penalty"
+    ]
+
+
+def test_top_reward_has_no_explicit_time_penalty_when_weight_is_zero():
+    config = make_config(reward_move_time_weight=0.0, reward_move_energy_weight=0.0)
+    short_switch, rate_min, queue_lengths = reward_cycle(
+        config, tau_sw=0.1, cycle_time=2.0
+    )
+    long_switch, _, _ = reward_cycle(config, tau_sw=0.5, cycle_time=2.0)
+
+    short_reward, short_breakdown = compute_top_reward(
+        short_switch, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+    long_reward, long_breakdown = compute_top_reward(
+        long_switch, rate_min=rate_min, queue_lengths=queue_lengths, config=config
+    )
+
+    assert long_reward == short_reward
+    assert short_breakdown["movement_time_penalty"] == 0.0
+    assert long_breakdown["movement_time_penalty"] == 0.0
+
+
+def test_fast_reward_increases_with_sensing_score():
+    config, channel, schedule, fd_result = small_fd_case()
+    fast = evaluate_fast_metrics(channel, fd_result, schedule, config)
+    low = dataclasses.replace(fast, sensing_score=0.5)
+    high = dataclasses.replace(fast, sensing_score=2.0)
+    rate_min = np.zeros(config.num_users)
+    queues = np.zeros(config.num_users)
+
+    low_reward, _ = compute_fast_reward(
+        low,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=fd_result,
+        schedule=schedule,
+        config=config,
+    )
+    high_reward, _ = compute_fast_reward(
+        high,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=fd_result,
+        schedule=schedule,
+        config=config,
+    )
+
+    assert high_reward > low_reward
+
+
+def test_fast_reward_decreases_with_rate_violation_and_slack():
+    config, channel, schedule, fd_result = small_fd_case()
+    fast = evaluate_fast_metrics(channel, fd_result, schedule, config)
+    high_rate = dataclasses.replace(fast, rate_per_user=np.full(config.num_users, 2.0))
+    low_rate = dataclasses.replace(fast, rate_per_user=np.zeros(config.num_users))
+    rate_min = np.ones(config.num_users)
+    queues = np.zeros(config.num_users)
+
+    high_reward, _ = compute_fast_reward(
+        high_rate,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=fd_result,
+        schedule=schedule,
+        config=config,
+    )
+    low_reward, _ = compute_fast_reward(
+        low_rate,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=fd_result,
+        schedule=schedule,
+        config=config,
+    )
+    slacky_fd = dataclasses.replace(fd_result, xi=np.ones_like(fd_result.xi))
+    slack_reward, breakdown = compute_fast_reward(
+        high_rate,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=slacky_fd,
+        schedule=schedule,
+        config=config,
+    )
+
+    assert low_reward < high_reward
+    assert slack_reward < high_reward
+    assert breakdown["fast_slack_penalty"] > 0.0
+
+
+def test_fast_reward_is_independent_of_movement_variables():
+    config, channel, schedule, fd_result = small_fd_case()
+    fast = evaluate_fast_metrics(channel, fd_result, schedule, config)
+    rate_min = np.zeros(config.num_users)
+    queues = np.zeros(config.num_users)
+    reward, breakdown = compute_fast_reward(
+        fast,
+        rate_min=rate_min,
+        queue_lengths=queues,
+        fd_result=fd_result,
+        schedule=schedule,
+        config=config,
+    )
+
+    assert np.isfinite(reward)
+    assert "movement_cost" not in breakdown
+    assert "tau_sw" not in breakdown
+    assert "e_sw" not in breakdown
+
+
 def test_sensing_score_includes_communication_covariance():
     config, channel, schedule, fd_result = small_fd_case()
     fd_result.S[:] = 0.0
 
     fast = evaluate_fast_metrics(channel, fd_result, schedule, config)
 
-    expected = np.real(np.trace(fd_result.C[0, 0] + fd_result.C[1, 0]))
+    total_covariance = fd_result.C[0, 0] + fd_result.C[1, 0]
+    expected = np.real(np.vdot(channel.a[0, 0], total_covariance @ channel.a[0, 0]))
     assert fast.sensing_score == expected
 
 

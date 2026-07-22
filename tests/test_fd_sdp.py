@@ -152,3 +152,5 @@ def test_solver_source_has_real_wrapped_traces_and_no_protocol_terms():
     assert "cp.real(cp.trace" in source
     for forbidden in ("tau_sw", "E_sw", "eta_wall", "eta_eff", "cycle_time"):
         assert forbidden not in source
+    for forbidden in ("mu_P", "transmit_power_penalty", "reward_move"):
+        assert forbidden not in source

@@ -57,5 +57,6 @@ def test_plot_run_writes_svg_and_index(tmp_path):
     names = {path.name for path in outputs}
     assert "reward.svg" in names
     assert "queue.svg" in names
+    assert "layer1_exploration.svg" in names
     assert "index.html" in names
     assert (tmp_path / "plots" / "index.html").exists()

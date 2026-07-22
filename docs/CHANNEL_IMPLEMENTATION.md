@@ -26,6 +26,7 @@ Optional first-version inputs:
 scatterer_positions_comm [K, L_path-1, d_p]
 scatterer_positions_sensing [U, L_s_path-1, d_p]
 random_seed
+path_gain_mode
 ```
 
 ## 3. Output
@@ -61,47 +62,62 @@ Variables:
 
 ## 5. Communication channel
 
-For the first implementation, use LoS plus optional synthetic scatterer paths.
-
-LoS path delay:
-
-```text
-tau_los[k] = ||user_positions[k] - bs_reference||_2 / c
-```
-
-For scatterer path `ell`, compute total path length:
+For the first implementation, use LoS plus optional one-bounce scatterer paths.
+The LoS channel is the direct spherical response:
 
 ```text
-path_length = ||scatterer - bs_reference||_2 + ||user - scatterer||_2
+h_los[k,b,n] = response_n(f_b, user_positions[k])
 ```
 
-and delay:
+For scatterer path `ell`, the physical one-bounce response is:
 
 ```text
-tau_path[ell,k] = path_length / c
+h_scatter[ell,k,b,n] =
+    alpha[ell,k]
+    * response_n(f_b, scatterer_positions_comm[k,ell])
+    * scalar_response(f_b, scatterer_positions_comm[k,ell], user_positions[k])
 ```
 
-The channel is:
+Do not multiply either term by an additional reference-delay phase. The
+spherical responses already contain the direct and one-bounce path phases.
+
+The full communication channel is:
 
 ```text
-h[k,b,n] = sum_ell alpha[ell,k] * exp(-j*2*pi*f_b*tau_path[ell,k]) * response_ell[n]
+h[k,b,n] = h_los[k,b,n] + sum_ell h_scatter[ell,k,b,n]
 ```
-
-For the LoS path, `response_ell[n]` is the direct spherical response from port `n` to the user.
-
-For a scatterer path, `response_ell[n]` is the spherical response from port `n` to the scatterer, multiplied by a scalar scatterer-to-user phase/amplitude term.
 
 ## 6. Sensing vector
 
 Use the same structure for sensing objects:
 
 ```text
-a[u,b,n] = sum_ell beta[ell,u] * exp(-j*2*pi*f_b*tau_s[ell,u]) * response_s_ell[n]
+a_los[u,b,n] = response_n(f_b, object_positions[u])
 ```
 
-For the first implementation, the LoS sensing vector can use the direct spherical response from active ports to object position.
+```text
+a_scatter[ell,u,b,n] =
+    beta[ell,u]
+    * response_n(f_b, scatterer_positions_sensing[u,ell])
+    * scalar_response(f_b, scatterer_positions_sensing[u,ell], object_positions[u])
+```
 
-## 7. Reproducibility
+```text
+a[u,b,n] = a_los[u,b,n] + sum_ell a_scatter[ell,u,b,n]
+```
+
+## 7. Path gain mode
+
+Scatterer reflection coefficients use `SystemConfig.path_gain_mode`:
+
+```text
+deterministic: alpha and beta are real fixed coefficients
+random:        alpha and beta keep the old synthetic random complex phases
+```
+
+The default is `deterministic`.
+
+## 8. Reproducibility
 
 Path gains and synthetic scatterers must be deterministic under a config seed.
 

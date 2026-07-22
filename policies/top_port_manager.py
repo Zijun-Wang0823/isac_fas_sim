@@ -47,10 +47,22 @@ def top_state_to_tensor(state: dict[str, Any], config: SystemConfig) -> np.ndarr
     pieces = [
         np.asarray(state["user_positions"], dtype=float).ravel(),
         np.asarray(state["object_positions"], dtype=float).ravel(),
+        np.asarray(
+            state.get(
+                "user_velocities", np.zeros((config.num_users, 3), dtype=float)
+            ),
+            dtype=float,
+        ).ravel(),
+        np.asarray(
+            state.get(
+                "object_velocities", np.zeros((config.num_objects, 3), dtype=float)
+            ),
+            dtype=float,
+        ).ravel(),
         np.asarray(state["previous_port_indices"], dtype=float).ravel()
         / max(config.num_candidate_ports - 1, 1),
         np.asarray(state["rate_history"], dtype=float).ravel(),
-        np.asarray(state["sensing_history"], dtype=float).ravel(),
+        np.asarray(state["sensing_schedule_count_history"], dtype=float).ravel(),
         np.asarray(state["violation_history"], dtype=float).ravel(),
         np.asarray(state["queue_lengths"], dtype=float).ravel()
         / max(config.queue_max_bits, config.epsilon),
@@ -72,7 +84,8 @@ class DiscreteTopPortManager:
         self.config = config
         self.input_dim = int(input_dim)
         self.hidden_dim = int(hidden_dim)
-        self.num_durations = config.duration_max - config.duration_min + 1
+        self.duration_choices = tuple(int(x) for x in config.top_duration_choices)
+        self.num_durations = len(self.duration_choices)
         rng = np.random.default_rng(config.random_seed if random_seed is None else random_seed)
         scale = 1.0 / np.sqrt(max(self.input_dim, 1))
         self.W1 = rng.normal(0.0, scale, size=(self.input_dim, hidden_dim))
@@ -151,26 +164,57 @@ class DiscreteTopPortManager:
     def sample_action(
         self, output: TopPolicyOutput, rng: np.random.Generator | None = None
     ) -> TopAction:
+        return self.sample_action_with_info(output, rng)["action"]
+
+    def sample_action_with_info(
+        self, output: TopPolicyOutput, rng: np.random.Generator | None = None
+    ) -> dict[str, Any]:
         generator = np.random.default_rng() if rng is None else rng
         if output.port_logits.ndim != 3:
             raise ValueError("sample_action expects unbatched port logits")
         _, duration_dist = self.distributions(output)
         port_indices = _sample_unique_port_indices(output.port_logits, generator)
-        duration_offset = int(duration_dist.sample(generator))
-        return TopAction(
+        duration_index = int(duration_dist.sample(generator))
+        duration_probs = duration_dist.probs
+        duration_value = int(self.duration_choices[duration_index])
+        action = TopAction(
             port_indices=port_indices,
-            duration=self.config.duration_min + duration_offset,
+            duration=duration_value,
         )
+        return {
+            "action": action,
+            "duration_index": duration_index,
+            "duration_value": duration_value,
+            "duration_log_prob": float(np.log(max(duration_probs[duration_index], 1.0e-12))),
+            "duration_entropy": float(_categorical_entropy(duration_probs)),
+            "duration_valid_mask": np.isfinite(output.duration_logits).copy(),
+        }
 
     def greedy_action(self, output: TopPolicyOutput) -> TopAction:
+        return self.greedy_action_with_info(output)["action"]
+
+    def greedy_action_with_info(self, output: TopPolicyOutput) -> dict[str, Any]:
         if output.port_logits.ndim != 3:
             raise ValueError("greedy_action expects unbatched port logits")
         port_indices = _greedy_unique_port_indices(output.port_logits)
-        duration_offset = int(np.argmax(output.duration_logits))
-        return TopAction(
+        finite = np.isfinite(output.duration_logits)
+        if not np.any(finite):
+            raise ValueError("duration logits contain no valid duration")
+        duration_index = int(np.argmax(np.where(finite, output.duration_logits, -np.inf)))
+        duration_probs = CategoricalDistribution(output.duration_logits).probs
+        duration_value = int(self.duration_choices[duration_index])
+        action = TopAction(
             port_indices=port_indices,
-            duration=self.config.duration_min + duration_offset,
+            duration=duration_value,
         )
+        return {
+            "action": action,
+            "duration_index": duration_index,
+            "duration_value": duration_value,
+            "duration_log_prob": float(np.log(max(duration_probs[duration_index], 1.0e-12))),
+            "duration_entropy": float(_categorical_entropy(duration_probs)),
+            "duration_valid_mask": finite.copy(),
+        }
 
     def reinforce_update(
         self,
@@ -209,7 +253,10 @@ class DiscreteTopPortManager:
                 )
                 used_ports.append(selected)
 
-        duration_offset = int(action.duration - self.config.duration_min)
+        try:
+            duration_offset = self.duration_choices.index(int(action.duration))
+        except ValueError as exc:
+            raise ValueError("action duration is not in top_duration_choices") from exc
         grad_duration = _categorical_policy_gradient(
             duration_logits, duration_offset, advantage, entropy_coef
         )
@@ -388,3 +435,8 @@ def _softmax(logits: np.ndarray) -> np.ndarray:
     shifted[finite_mask] = logits[finite_mask] - np.max(logits[finite_mask])
     exp_value = np.exp(shifted)
     return exp_value / np.sum(exp_value)
+
+
+def _categorical_entropy(probs: np.ndarray) -> float:
+    safe = np.maximum(np.asarray(probs, dtype=float), 1.0e-12)
+    return float(-np.sum(safe * np.log(safe)))

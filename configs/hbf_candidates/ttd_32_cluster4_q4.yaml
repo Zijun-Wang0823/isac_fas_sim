@@ -1,0 +1,7 @@
+hbf_architecture: grouped_ttd
+hbf_fas_per_cluster: 4
+hbf_rf_chains_per_cluster: 1
+hbf_num_rf_chains: 32
+num_rf_chains: 32
+hbf_ttd_enabled: true
+hbf_elements_per_ttd: 4

@@ -1,8 +1,12 @@
+import dataclasses
+
 import numpy as np
 
+from channels.geometry import scalar_spherical_response, spherical_response
 from channels.wideband_nearfield import generate_wideband_nearfield_channel
 from core.config import load_config
 from core.ports import index_to_coordinate
+from core.types import SystemConfig
 
 
 def positions():
@@ -26,6 +30,12 @@ def default_ports(config):
         np.zeros((config.num_fa, config.num_active_ports_per_fa), dtype=int),
         config,
     )
+
+
+def config_with_path_gain_mode(mode: str) -> SystemConfig:
+    raw = dataclasses.asdict(load_config())
+    raw["path_gain_mode"] = mode
+    return SystemConfig.from_dict(raw)
 
 
 def test_channel_shapes_match_channel_batch_contract():
@@ -174,6 +184,102 @@ def test_fixed_seed_reproducibly_generates_identical_csi():
 
     np.testing.assert_allclose(first.h, second.h)
     np.testing.assert_allclose(first.H, second.H)
+
+
+def test_default_deterministic_path_gains_ignore_seed():
+    config = load_config()
+    assert config.path_gain_mode == "deterministic"
+    users, objects = positions()
+    comm_scatterers = np.array(
+        [
+            [[5.0, 4.0, 0.0]],
+            [[6.0, -4.0, 0.5]],
+        ]
+    )
+
+    first = generate_wideband_nearfield_channel(
+        default_ports(config),
+        users,
+        objects,
+        config,
+        scatterer_positions_comm=comm_scatterers,
+        random_seed=7,
+    )
+    second = generate_wideband_nearfield_channel(
+        default_ports(config),
+        users,
+        objects,
+        config,
+        scatterer_positions_comm=comm_scatterers,
+        random_seed=99,
+    )
+
+    np.testing.assert_allclose(first.h, second.h)
+
+
+def test_random_path_gains_change_with_seed():
+    config = config_with_path_gain_mode("random")
+    users, objects = positions()
+    comm_scatterers = np.array(
+        [
+            [[5.0, 4.0, 0.0]],
+            [[6.0, -4.0, 0.5]],
+        ]
+    )
+
+    first = generate_wideband_nearfield_channel(
+        default_ports(config),
+        users,
+        objects,
+        config,
+        scatterer_positions_comm=comm_scatterers,
+        random_seed=7,
+    )
+    second = generate_wideband_nearfield_channel(
+        default_ports(config),
+        users,
+        objects,
+        config,
+        scatterer_positions_comm=comm_scatterers,
+        random_seed=99,
+    )
+
+    assert not np.allclose(first.h, second.h)
+
+
+def test_scatterer_path_uses_single_physical_bounce_phase():
+    config = load_config()
+    ports = default_ports(config)
+    users, objects = positions()
+    scatterer = np.array([5.0, 4.0, 0.0])
+    comm_scatterers = np.array(
+        [
+            [scatterer],
+            [[6.0, -4.0, 0.5]],
+        ]
+    )
+
+    los_only = generate_wideband_nearfield_channel(ports, users, objects, config)
+    with_scatterer = generate_wideband_nearfield_channel(
+        ports,
+        users,
+        objects,
+        config,
+        scatterer_positions_comm=comm_scatterers,
+        random_seed=7,
+    )
+
+    frequency = float(config.rb_frequencies[0])
+    expected_scatterer_term = (
+        0.25
+        * spherical_response(ports, scatterer, frequency)
+        * scalar_spherical_response(scatterer, users[0], frequency)
+    )
+
+    np.testing.assert_allclose(
+        with_scatterer.h[0, 0] - los_only.h[0, 0],
+        expected_scatterer_term,
+    )
 
 
 def test_channel_outputs_have_no_nan_or_inf():

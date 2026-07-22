@@ -61,6 +61,7 @@ def plot_run(run_dir: Path, *, smooth_window: int = 5) -> list[Path]:
             ],
             smooth_window=smooth_window,
         ),
+        _write_baseline_svg(plot_dir / "baseline_comparison.svg", summary, rows),
         _write_line_svg(
             plot_dir / "rate_sensing.svg",
             rows,
@@ -89,9 +90,23 @@ def plot_run(run_dir: Path, *, smooth_window: int = 5) -> list[Path]:
             rows,
             title="Switching and duration",
             series=[
+                ("movement_total_distance", "total movement distance"),
+                ("movement_max_distance", "max single-FA movement"),
                 ("tau_sw", "switch delay"),
                 ("e_sw", "switch energy"),
                 ("duration", "duration"),
+            ],
+            smooth_window=smooth_window,
+        ),
+        _write_line_svg(
+            plot_dir / "layer1_exploration.svg",
+            rows,
+            title="Layer-1 exploration",
+            series=[
+                ("top_advantage", "selected minus stay reward"),
+                ("best_nonstay_advantage", "best non-stay minus stay"),
+                ("port_changed_rate_recent", "recent movement rate"),
+                ("p_move_explore", "move exploration probability"),
             ],
             smooth_window=smooth_window,
         ),
@@ -220,6 +235,86 @@ def _write_line_svg(
     pieces.append(
         f'<text x="{width / 2:.1f}" y="{height - 22}" text-anchor="middle" '
         'font-size="13" fill="#374151">episode</text>'
+    )
+    pieces.append("</svg>")
+    path.write_text("\n".join(pieces), encoding="utf-8")
+    return path
+
+
+def _write_baseline_svg(
+    path: Path, summary: dict, rows: list[dict[str, float | str]]
+) -> Path:
+    final = rows[-1]
+    candidates = [
+        ("Fixed heuristic", summary.get("fixed_heuristic_reward")),
+        ("Random top", summary.get("random_top_reward")),
+        ("Initial learned", summary.get("initial_learned_reward")),
+        ("Best validation", summary.get("best_validation_reward")),
+        ("Final validation", final.get("validation_reward")),
+    ]
+    labels: list[str] = []
+    values: list[float] = []
+    for label, raw_value in candidates:
+        value = _as_float(raw_value)
+        if value is not None:
+            labels.append(label)
+            values.append(value)
+
+    width, height = 860, 460
+    left, right, top, bottom = 94, 34, 60, 104
+    chart_width = width - left - right
+    chart_height = height - top - bottom
+    if not values:
+        path.write_text(_empty_svg(width, height, "Baseline comparison"), encoding="utf-8")
+        return path
+
+    y_min, y_max = min(values), max(values)
+    if y_min > 0.0:
+        y_min = 0.0
+    if y_max < 0.0:
+        y_max = 0.0
+    if math.isclose(y_min, y_max):
+        y_min -= 1.0
+        y_max += 1.0
+    pad = (y_max - y_min) * 0.12
+    y_min -= pad
+    y_max += pad
+
+    def sy(value: float) -> float:
+        return top + (y_max - value) / (y_max - y_min) * chart_height
+
+    baseline_y = sy(0.0)
+    bar_width = chart_width / max(len(values), 1) * 0.58
+    pieces = [_svg_header(width, height, "Baseline comparison")]
+    pieces.append(_grid_and_axes(width, height, left, top, chart_width, chart_height))
+    pieces.append(_tick_labels(1.0, float(len(values)), y_min, y_max, left, top, chart_width, chart_height))
+    pieces.append(
+        f'<line x1="{left}" y1="{baseline_y:.2f}" x2="{left + chart_width}" '
+        'y2="{baseline_y:.2f}" stroke="#111827" stroke-width="1.4" />'
+    )
+    for idx, (label, value) in enumerate(zip(labels, values)):
+        center = left + (idx + 0.5) * chart_width / max(len(values), 1)
+        y = min(sy(value), baseline_y)
+        bar_height = abs(sy(value) - baseline_y)
+        color = COLORS[idx % len(COLORS)]
+        pieces.append(
+            f'<rect x="{center - bar_width / 2.0:.2f}" y="{y:.2f}" '
+            f'width="{bar_width:.2f}" height="{bar_height:.2f}" fill="{color}" />'
+        )
+        pieces.append(
+            f'<text x="{center:.2f}" y="{height - 66}" text-anchor="middle" '
+            'font-size="12" fill="#374151">'
+            f'{html.escape(label)}</text>'
+        )
+        label_y = y - 8.0 if value >= 0.0 else y + bar_height + 18.0
+        pieces.append(
+            f'<text x="{center:.2f}" y="{label_y:.2f}" text-anchor="middle" '
+            'font-size="12" fill="#111827">'
+            f'{_format_number(value)}</text>'
+        )
+    pieces.append(
+        f'<text x="{width / 2:.1f}" y="{height - 24}" text-anchor="middle" '
+        'font-size="13" fill="#374151">reward</text>'
     )
     pieces.append("</svg>")
     path.write_text("\n".join(pieces), encoding="utf-8")

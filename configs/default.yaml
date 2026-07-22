@@ -3,6 +3,10 @@
 num_rb: 4
 num_users: 2
 num_objects: 2
+experiment_mode: scientific
+scientific_gamma_min: 0.02
+scientific_rate_min: 1000000.0
+accepted_fd_statuses: [optimal, optimal_inaccurate, large_array_power_optimized]
 num_fa: 4
 num_candidate_ports: 16
 num_active_ports_per_fa: 1
@@ -36,6 +40,34 @@ reward_lambda_switch_power: 0.1
 reward_lambda_switch_delay: 0.1
 reward_lambda_queue: 0.02
 
+reward_sensing_weight: 1.0
+reward_rate_weight: 5.0
+reward_queue_weight: 0.1
+reward_move_time_weight: 0.0
+reward_move_energy_weight: 0.1
+reward_sensing_ref: 1.0
+reward_queue_ref:
+reward_move_energy_ref: 1.0
+reward_eps: 1.0e-9
+
+top_explore_move_prob_initial: 0.5
+top_explore_move_prob_final: 0.05
+top_explore_decay: 0.995
+top_explore_warmup_steps: 1000
+top_entropy_weight_initial: 0.01
+top_entropy_weight_final: 0.001
+top_entropy_decay: 0.995
+top_use_stay_baseline_advantage: true
+top_allow_stay_as_winner_after_warmup: true
+
+fast_reward_sensing_weight: 1.0
+fast_reward_rate_weight: 5.0
+fast_reward_queue_weight: 0.1
+fast_reward_slack_weight: 1.0
+fast_reward_sensing_ref: 1.0
+fast_reward_slack_ref: 1.0
+fast_reward_eps: 1.0e-9
+
 traffic_arrival_lambda: [150.0, 150.0]
 packet_size_bits: 12000.0
 queue_max_bits: 10000000.0
@@ -43,3 +75,4 @@ initial_queue_bits: [0.0, 0.0]
 
 epsilon: 1.0e-12
 random_seed: 1
+path_gain_mode: deterministic

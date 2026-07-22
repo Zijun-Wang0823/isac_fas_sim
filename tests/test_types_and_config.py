@@ -33,6 +33,32 @@ def test_default_config_loads_and_validates_required_fields():
     assert config.initial_queue_bits.shape == (config.num_users,)
     assert config.packet_size_bits > 0.0
     assert config.queue_max_bits > 0.0
+    assert config.path_gain_mode == "deterministic"
+    assert config.reward_sensing_weight == 1.0
+    assert config.reward_rate_weight == 5.0
+    assert config.reward_queue_weight == 0.1
+    assert config.reward_move_time_weight == 0.0
+    assert config.reward_move_energy_weight == 0.1
+    assert config.reward_sensing_ref == 1.0
+    assert config.reward_queue_ref == config.queue_max_bits
+    assert config.reward_move_energy_ref == 1.0
+    assert config.reward_eps == 1.0e-9
+    assert config.top_explore_move_prob_initial == 0.5
+    assert config.top_explore_move_prob_final == 0.05
+    assert config.top_explore_decay == 0.995
+    assert config.top_explore_warmup_steps == 1000
+    assert config.top_entropy_weight_initial == 0.01
+    assert config.top_entropy_weight_final == 0.001
+    assert config.top_entropy_decay == 0.995
+    assert config.top_use_stay_baseline_advantage is True
+    assert config.top_allow_stay_as_winner_after_warmup is True
+    assert config.fast_reward_sensing_weight == 1.0
+    assert config.fast_reward_rate_weight == 5.0
+    assert config.fast_reward_queue_weight == 0.1
+    assert config.fast_reward_slack_weight == 1.0
+    assert config.fast_reward_sensing_ref == 1.0
+    assert config.fast_reward_slack_ref == 1.0
+    assert config.fast_reward_eps == 1.0e-9
 
 
 def test_system_config_rejects_bad_active_port_count():
@@ -41,6 +67,46 @@ def test_system_config_rejects_bad_active_port_count():
 
     with pytest.raises(ValueError, match="num_active_ports"):
         SystemConfig.from_dict(raw)
+
+
+def test_system_config_rejects_invalid_path_gain_mode():
+    raw = dataclasses.asdict(load_config())
+    raw["path_gain_mode"] = "stochastic-ish"
+
+    with pytest.raises(ValueError, match="path_gain_mode"):
+        SystemConfig.from_dict(raw)
+
+
+def test_top_duration_choices_must_stay_inside_training_range():
+    raw = dataclasses.asdict(load_config())
+    raw["duration_min"] = 1
+    raw["duration_max"] = 3
+    raw["top_duration_choices"] = [1, 4]
+
+    with pytest.raises(ValueError, match="top_duration_choices"):
+        SystemConfig.from_dict(raw)
+
+
+def test_legacy_reward_names_fill_missing_canonical_weights():
+    raw = dataclasses.asdict(load_config())
+    for key in (
+        "reward_rate_weight",
+        "reward_queue_weight",
+        "reward_move_time_weight",
+        "reward_move_energy_weight",
+    ):
+        raw.pop(key)
+    raw["reward_lambda_rate"] = 2.0
+    raw["reward_lambda_queue"] = 0.3
+    raw["reward_lambda_switch_delay"] = 0.4
+    raw["reward_lambda_switch_power"] = 0.5
+
+    config = SystemConfig.from_dict(raw)
+
+    assert config.reward_rate_weight == 2.0
+    assert config.reward_queue_weight == 0.3
+    assert config.reward_move_time_weight == 0.4
+    assert config.reward_move_energy_weight == 0.5
 
 
 def test_top_action_validates_shape_and_duration():

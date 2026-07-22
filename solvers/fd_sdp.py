@@ -95,14 +95,14 @@ def solve_fd_sdp(
     solver: str | None = "SCS",
     solver_kwargs: dict[str, Any] | None = None,
 ) -> FDResult:
-    channel.validate(config)
+    n_a = int(channel.h.shape[-1])
+    channel.validate(config, num_available_elements=n_a)
     schedule.validate(config)
     gamma = _gamma_matrix(gamma_min, config)
     weights = _sensing_weights(sensing_weights, config)
     if slack_penalty <= 0:
         raise ValueError("slack_penalty must be positive")
 
-    n_a = config.num_active_ports
     C = [
         [cp.Variable((n_a, n_a), hermitian=True) for _ in range(config.num_rb)]
         for _ in range(config.num_users)

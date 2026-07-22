@@ -25,6 +25,8 @@ def make_config(**overrides):
             "rb_frequencies": [28.0e9, 28.001e9],
             "duration_min": 1,
             "duration_max": 3,
+            "top_duration_choices": None,
+            "diagnostic_duration_choices": None,
             "g_max": 1,
             "u_max": 1,
             "movement_speed": 0.08,
@@ -62,9 +64,7 @@ def test_top_manager_outputs_discrete_port_and_duration_logits():
         config.num_active_ports_per_fa,
         config.num_candidate_ports,
     )
-    assert output.duration_logits.shape == (
-        config.duration_max - config.duration_min + 1,
-    )
+    assert output.duration_logits.shape == (len(config.top_duration_choices),)
 
 
 def test_top_state_encoder_includes_queue_lengths():
@@ -79,6 +79,23 @@ def test_top_state_encoder_includes_queue_lengths():
     np.testing.assert_allclose(congested[-4:-2], [0.4, 0.8])
 
 
+def test_top_state_encoder_includes_mobility_velocities():
+    config = make_config()
+    env = ProtocolEnv(
+        config=config,
+        user_velocities=np.array([[1.0, 0.0, 0.0], [0.0, -0.5, 0.0]]),
+        object_velocities=np.array([[0.25, 0.1, 0.0]]),
+    )
+    moving = top_state_to_tensor(env.get_top_state(), config)
+    state = env.get_top_state()
+    state["user_velocities"] = np.zeros((config.num_users, 3))
+    state["object_velocities"] = np.zeros((config.num_objects, 3))
+    static = top_state_to_tensor(state, config)
+
+    assert moving.size == static.size
+    assert not np.allclose(moving, static)
+
+
 def test_top_manager_applies_masks_and_returns_valid_greedy_action():
     config = make_config()
     env = ProtocolEnv(config=config)
@@ -89,7 +106,8 @@ def test_top_manager_applies_masks_and_returns_valid_greedy_action():
         dtype=bool,
     )
     port_mask[0, 0, 0] = False
-    duration_mask = np.array([False, True, True])
+    duration_mask = np.ones(len(config.top_duration_choices), dtype=bool)
+    duration_mask[0] = False
 
     output = policy(features, port_mask=port_mask, duration_mask=duration_mask)
     action = policy.greedy_action(output)
@@ -152,6 +170,79 @@ def test_neural_scheduler_outputs_logits_and_decodes_caps():
     assert np.all(np.sum(action.M_s, axis=1) <= config.u_max)
 
 
+def test_neural_scheduler_stochastic_api_returns_finite_valid_decision():
+    config = make_config(num_users=3, num_objects=2, g_max=2, u_max=1)
+    csi = blank_csi(config)
+    scheduler = NeuralScheduler(config, hidden_dim=8, random_seed=6, stochastic=True)
+
+    decision = scheduler.sample_action(
+        csi,
+        q_buf=np.array([1.0, 2.0, 3.0]),
+        rate_violation=np.zeros(config.num_users),
+        sensing_history=np.zeros(config.num_objects),
+        rng=np.random.default_rng(7),
+    )
+
+    decision.action.validate(config)
+    assert np.isfinite(decision.log_prob)
+    assert np.isfinite(decision.entropy)
+    assert decision.entropy > 0.0
+    assert decision.probs_c.shape == (config.num_rb, config.num_users)
+    assert decision.probs_s.shape == (config.num_rb, config.num_objects)
+    assert np.all(np.sum(decision.action.M_c, axis=1) == config.g_max)
+    assert np.all(np.sum(decision.action.M_s, axis=1) == config.u_max)
+
+
+def test_neural_scheduler_greedy_is_deterministic_and_log_prob_finite():
+    config = make_config(num_users=3, num_objects=2, g_max=2, u_max=1)
+    csi = blank_csi(config)
+    scheduler = NeuralScheduler(config, hidden_dim=8, random_seed=8)
+    args = {
+        "q_buf": np.ones(config.num_users),
+        "rate_violation": np.zeros(config.num_users),
+        "sensing_history": np.zeros(config.num_objects),
+    }
+
+    first = scheduler.greedy_action(csi, **args)
+    second = scheduler.greedy_action(csi, **args)
+    log_prob = scheduler.log_prob_of_action(csi, schedule=first.action, **args)
+    entropy = scheduler.entropy(csi, **args)
+
+    np.testing.assert_array_equal(first.action.M_c, second.action.M_c)
+    np.testing.assert_array_equal(first.action.M_s, second.action.M_s)
+    assert np.isfinite(log_prob)
+    assert np.isfinite(entropy)
+
+
+def test_neural_scheduler_actor_critic_update_changes_parameters():
+    config = make_config(num_users=3, num_objects=2, g_max=2, u_max=1)
+    csi = blank_csi(config)
+    scheduler = NeuralScheduler(config, hidden_dim=8, random_seed=9)
+    q_buf = np.ones(config.num_users)
+    rate_violation = np.zeros(config.num_users)
+    sensing_history = np.zeros(config.num_objects)
+    decision = scheduler.sample_action(
+        csi, q_buf, rate_violation, sensing_history, rng=np.random.default_rng(10)
+    )
+    before = scheduler.parameter_vector().copy()
+
+    update = scheduler.actor_critic_update(
+        csi,
+        q_buf,
+        rate_violation,
+        sensing_history,
+        decision.action,
+        reward=1.0,
+        learning_rate=0.01,
+        entropy_coef=0.001,
+    )
+
+    after = scheduler.parameter_vector()
+    assert not np.allclose(before, after)
+    assert np.isfinite(update["actor_loss"])
+    assert np.isfinite(update["value_loss"])
+
+
 def test_neural_scheduler_save_and_load_roundtrip(tmp_path):
     config = make_config()
     csi = blank_csi(config)
@@ -175,3 +266,4 @@ def test_neural_scheduler_save_and_load_roundtrip(tmp_path):
 
     np.testing.assert_allclose(logits_after[0], logits_before[0])
     np.testing.assert_allclose(logits_after[1], logits_before[1])
+    np.testing.assert_allclose(restored.parameter_vector(), scheduler.parameter_vector())

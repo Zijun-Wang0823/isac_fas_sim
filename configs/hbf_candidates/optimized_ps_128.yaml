@@ -1,0 +1,7 @@
+hbf_architecture: optimized_ps
+hbf_fas_per_cluster: 1
+hbf_rf_chains_per_cluster: 1
+hbf_num_rf_chains: 128
+num_rf_chains: 128
+hbf_ttd_enabled: false
+hbf_elements_per_ttd: 2

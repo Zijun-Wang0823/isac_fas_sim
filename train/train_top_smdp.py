@@ -11,13 +11,35 @@ from pathlib import Path
 import numpy as np
 
 from core.config import load_config
+from core.metrics import active_user_qos_metrics
+from core.scientific_validity import apply_qos_to_args
 from core.ports import default_port_indices, random_port_indices
 from core.types import SystemConfig, TopAction
 from envs.protocol_env import ProtocolEnv
 from policies.top_port_manager import DiscreteTopPortManager, top_state_to_tensor
+from solvers.hbf_communication_preservation import CANONICAL_HBF_MODES
+from train.train_full_model import (
+    build_training_config as build_full_training_config,
+    mutate_port_action,
+    port_indices_changed,
+    random_nonstay_port_indices,
+    sample_nonstay_top_action,
+    top_entropy_weight_for_step,
+    top_move_explore_probability_for_step,
+)
 
 
 LOGGER = logging.getLogger("train_top_smdp")
+
+REWARD_BREAKDOWN_FIELDS = [
+    "sensing_term",
+    "rate_violation_penalty",
+    "queue_penalty",
+    "movement_time_penalty",
+    "movement_energy_penalty",
+    "isac_utility",
+    "movement_cost",
+]
 
 
 def parse_args() -> argparse.Namespace:
@@ -27,28 +49,69 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--episodes", type=int, default=12)
     parser.add_argument("--steps-per-episode", type=int, default=1)
     parser.add_argument("--candidates-per-step", type=int, default=4)
+    parser.add_argument("--random-nonstay-candidates", type=int, default=4)
+    parser.add_argument("--local-candidates", type=int, default=4)
+    parser.add_argument("--nonstay-resample-attempts", type=int, default=8)
+    parser.add_argument("--local-max-mutated-fas", type=int, default=2)
+    parser.add_argument("--local-max-step", type=int, default=2)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--config", type=Path, default=None)
     parser.add_argument("--learning-rate", type=float, default=0.03)
-    parser.add_argument("--entropy-coef", type=float, default=0.01)
+    parser.add_argument("--entropy-coef", type=float, default=None)
+    parser.add_argument("--top-explore-move-prob-initial", type=float, default=None)
+    parser.add_argument("--top-explore-move-prob-final", type=float, default=None)
+    parser.add_argument("--top-explore-decay", type=float, default=None)
+    parser.add_argument("--top-explore-warmup-steps", type=int, default=None)
+    parser.add_argument("--top-entropy-weight-initial", type=float, default=None)
+    parser.add_argument("--top-entropy-weight-final", type=float, default=None)
+    parser.add_argument("--top-entropy-decay", type=float, default=None)
+    parser.add_argument(
+        "--top-use-stay-baseline-advantage",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+    )
+    parser.add_argument(
+        "--top-allow-stay-as-winner-after-warmup",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+    )
     parser.add_argument("--baseline-beta", type=float, default=0.9)
     parser.add_argument("--hidden-dim", type=int, default=48)
-    parser.add_argument("--gamma-min", type=float, default=0.01)
+    parser.add_argument("--gamma-min", type=float, default=None)
     parser.add_argument("--solver-max-iters", type=int, default=3000)
     parser.add_argument("--log-every", type=int, default=1)
     parser.add_argument("--eval-episodes", type=int, default=4)
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / "top_smdp")
-    parser.add_argument("--use-hbf", action="store_true")
-    parser.add_argument("--num-candidate-ports", type=int, default=8)
-    parser.add_argument("--active-ports-per-fa", type=int, default=1)
-    parser.add_argument("--num-rf-chains", type=int, default=2)
-    parser.add_argument("--duration-max", type=int, default=3)
-    parser.add_argument("--p-max", type=float, default=2.0)
-    parser.add_argument("--rate-min", type=float, default=2.0e5)
-    parser.add_argument("--traffic-arrival-lambda", type=float, default=150.0)
-    parser.add_argument("--packet-size-bits", type=float, default=12000.0)
-    parser.add_argument("--queue-max-bits", type=float, default=1.0e7)
-    parser.add_argument("--reward-lambda-rate", type=float, default=1.0e-7)
-    parser.add_argument("--reward-lambda-queue", type=float, default=0.02)
+    parser.add_argument("--use-hbf", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--hbf-mode", choices=CANONICAL_HBF_MODES, default=None)
+    parser.add_argument("--num-candidate-ports", type=int, default=None)
+    parser.add_argument("--active-ports-per-fa", type=int, default=None)
+    parser.add_argument("--num-rf-chains", type=int, default=None)
+    parser.add_argument("--duration-max", type=int, default=None)
+    parser.add_argument("--p-max", type=float, default=None)
+    parser.add_argument("--rate-min", type=float, default=None)
+    parser.add_argument("--traffic-arrival-lambda", type=float, default=None)
+    parser.add_argument("--packet-size-bits", type=float, default=None)
+    parser.add_argument("--queue-max-bits", type=float, default=None)
+    parser.add_argument("--port-movement-speed", type=float, default=None)
+    parser.add_argument("--port-movement-power", type=float, default=None)
+    parser.add_argument("--fd-backend", type=str, default=None)
+    parser.add_argument("--reward-lambda-rate", type=float, default=None)
+    parser.add_argument("--reward-lambda-queue", type=float, default=None)
+    parser.add_argument("--reward-sensing-weight", type=float, default=None)
+    parser.add_argument("--reward-rate-weight", type=float, default=None)
+    parser.add_argument("--reward-queue-weight", type=float, default=None)
+    parser.add_argument("--reward-move-time-weight", type=float, default=None)
+    parser.add_argument("--reward-move-energy-weight", type=float, default=None)
+    parser.add_argument("--reward-sensing-ref", type=float, default=None)
+    parser.add_argument("--reward-queue-ref", type=float, default=None)
+    parser.add_argument("--reward-move-energy-ref", type=float, default=None)
+    parser.add_argument("--reward-eps", type=float, default=None)
+    parser.add_argument(
+        "--path-gain-mode",
+        choices=["deterministic", "random"],
+        default="deterministic",
+    )
     return parser.parse_args()
 
 
@@ -74,7 +137,7 @@ def main() -> None:
         args.episodes,
         args.steps_per_episode,
         args.learning_rate,
-        args.entropy_coef,
+        config.top_entropy_weight_initial,
         args.gamma_min,
     )
     fixed_reward = evaluate_fixed_policy(config, args)
@@ -100,12 +163,25 @@ def main() -> None:
                 "reward",
                 "baseline",
                 "advantage",
+                "top_advantage",
+                "stay_reward",
+                "selected_candidate_reward",
+                "best_nonstay_reward",
+                "best_nonstay_advantage",
+                "best_nonstay_kind",
+                "candidate_count",
+                "nonstay_candidate_count",
+                "p_move_explore",
+                "top_entropy_weight",
                 "sensing_avg",
                 "rate_avg_mean",
                 "rate_violation_sum",
                 "tau_sw",
                 "e_sw",
                 "cycle_time",
+                *REWARD_BREAKDOWN_FIELDS,
+                "port_changed",
+                "port_changed_rate_recent",
                 "queue_mean",
                 "queue_max",
                 "arrivals_sum",
@@ -114,44 +190,82 @@ def main() -> None:
                 "duration",
                 "port_indices",
                 "candidate_kind",
+                "action_source",
             ],
         )
         writer.writeheader()
+        port_changed_history: list[float] = []
         for episode in range(1, args.episodes + 1):
             env = make_env(config, args)
             episode_rewards = []
             for step in range(1, args.steps_per_episode + 1):
+                global_step = (episode - 1) * args.steps_per_episode + (step - 1)
                 state = env.get_top_state()
                 features = top_state_to_tensor(state, config)
-                action, candidate_kind = select_training_action(
-                    policy, env, config, args, rng, features
+                action, candidate_kind, diagnostics = select_training_action(
+                    policy, env, config, args, rng, features, global_step=global_step
                 )
                 result = env.step_top(action)
                 reward = float(result.reward)
+                reward_breakdown = result.reward_breakdown or {}
                 baseline = args.baseline_beta * baseline + (
                     1.0 - args.baseline_beta
                 ) * reward
                 advantage = reward - baseline
+                top_advantage = float(diagnostics.get("top_advantage", np.nan))
+                if not np.isfinite(top_advantage) or not config.top_use_stay_baseline_advantage:
+                    top_advantage = advantage
+                top_entropy_weight = top_entropy_weight_for_step(config, global_step)
                 policy.reinforce_update(
                     features,
                     action,
-                    advantage,
+                    top_advantage,
                     learning_rate=args.learning_rate,
-                    entropy_coef=args.entropy_coef,
+                    entropy_coef=top_entropy_weight,
                 )
-                rate_violation = float(np.sum(np.maximum(args.rate_min - result.rate_avg, 0.0)))
+                rate_violation = active_user_qos_metrics(
+                    result.rate_avg, args.rate_min, result.active_users
+                )["qos_violation"]
+                port_changed = float((result.reward_breakdown or {}).get("port_changed", 0.0))
+                port_changed_history.append(port_changed)
                 row = {
                     "episode": episode,
                     "step": step,
                     "reward": reward,
                     "baseline": baseline,
                     "advantage": advantage,
+                    "top_advantage": top_advantage,
+                    "stay_reward": diagnostics.get("stay_reward", np.nan),
+                    "selected_candidate_reward": diagnostics.get(
+                        "selected_candidate_reward", np.nan
+                    ),
+                    "best_nonstay_reward": diagnostics.get(
+                        "best_nonstay_reward", np.nan
+                    ),
+                    "best_nonstay_advantage": diagnostics.get(
+                        "best_nonstay_advantage", np.nan
+                    ),
+                    "best_nonstay_kind": diagnostics.get("best_nonstay_kind", ""),
+                    "candidate_count": diagnostics.get("candidate_count", 0),
+                    "nonstay_candidate_count": diagnostics.get(
+                        "nonstay_candidate_count", 0
+                    ),
+                    "p_move_explore": diagnostics.get("p_move_explore", np.nan),
+                    "top_entropy_weight": top_entropy_weight,
                     "sensing_avg": result.sensing_avg,
                     "rate_avg_mean": float(np.mean(result.rate_avg)),
                     "rate_violation_sum": rate_violation,
                     "tau_sw": result.tau_sw,
                     "e_sw": result.e_sw,
                     "cycle_time": result.cycle_time,
+                    **{
+                        key: reward_breakdown.get(key, np.nan)
+                        for key in REWARD_BREAKDOWN_FIELDS
+                    },
+                    "port_changed": port_changed,
+                    "port_changed_rate_recent": float(
+                        np.mean(port_changed_history[-100:])
+                    ),
                     "queue_mean": float(np.mean(result.queue_lengths)),
                     "queue_max": float(np.max(result.queue_lengths)),
                     "arrivals_sum": float(np.sum(result.queue_arrivals)),
@@ -160,6 +274,7 @@ def main() -> None:
                     "duration": result.duration,
                     "port_indices": action.port_indices.tolist(),
                     "candidate_kind": candidate_kind,
+                    "action_source": diagnostics.get("action_source", candidate_kind),
                 }
                 writer.writerow(row)
                 rows.append(row)
@@ -173,8 +288,9 @@ def main() -> None:
                 last = rows[-1]
                 print(
                     "[train] ep={:03d} reward={:.6f} best={:.6f}@{} "
-                    "sense={:.6f} rate_mean={:.3f} q_mean={:.1f} tau={:.6f} e={:.6f} "
-                    "D={} ports={}".format(
+                    "sense={:.6f} rate_mean={:.3f} q_mean={:.1f} "
+                    "changed_recent={:.2f} top_adv={:.4f} tau={:.6f} e={:.6f} "
+                    "D={} ports={} source={}".format(
                         episode,
                         episode_reward,
                         best_reward,
@@ -182,10 +298,13 @@ def main() -> None:
                         last["sensing_avg"],
                         last["rate_avg_mean"],
                         last["queue_mean"],
+                        last["port_changed_rate_recent"],
+                        last["top_advantage"],
                         last["tau_sw"],
                         last["e_sw"],
                         last["duration"],
                         last["port_indices"],
+                        last["action_source"],
                     )
                 )
 
@@ -201,6 +320,27 @@ def main() -> None:
         "trained_greedy_reward": trained_reward,
         "best_train_reward": best_reward,
         "best_episode": best_episode,
+        "reward_sensing_weight": config.reward_sensing_weight,
+        "reward_rate_weight": config.reward_rate_weight,
+        "reward_queue_weight": config.reward_queue_weight,
+        "reward_move_time_weight": config.reward_move_time_weight,
+        "reward_move_energy_weight": config.reward_move_energy_weight,
+        "reward_sensing_ref": config.reward_sensing_ref,
+        "reward_queue_ref": config.reward_queue_ref,
+        "reward_move_energy_ref": config.reward_move_energy_ref,
+        "reward_eps": config.reward_eps,
+        "top_explore_move_prob_initial": config.top_explore_move_prob_initial,
+        "top_explore_move_prob_final": config.top_explore_move_prob_final,
+        "top_explore_decay": config.top_explore_decay,
+        "top_explore_warmup_steps": config.top_explore_warmup_steps,
+        "top_entropy_weight_initial": config.top_entropy_weight_initial,
+        "top_entropy_weight_final": config.top_entropy_weight_final,
+        "top_entropy_decay": config.top_entropy_decay,
+        "top_use_stay_baseline_advantage": config.top_use_stay_baseline_advantage,
+        "top_allow_stay_as_winner_after_warmup": (
+            config.top_allow_stay_as_winner_after_warmup
+        ),
+        "path_gain_mode": config.path_gain_mode,
         "metrics_csv": str(csv_path),
         "best_policy": str(run_dir / "best_policy.npz"),
         "last_policy": str(run_dir / "last_policy.npz"),
@@ -217,39 +357,91 @@ def main() -> None:
 
 
 def build_training_config(args: argparse.Namespace) -> SystemConfig:
+    if getattr(args, "config", None) is not None:
+        return build_full_training_config(args)
     raw = dataclasses.asdict(load_config())
     num_fa = 2
-    num_active_ports = num_fa * args.active_ports_per_fa
+    num_candidate_ports = args.num_candidate_ports or 8
+    active_ports_per_fa = args.active_ports_per_fa or 1
+    num_rf_chains = args.num_rf_chains or 2
+    duration_max = args.duration_max or 3
+    p_max = args.p_max if args.p_max is not None else 2.0
+    traffic_arrival_lambda = (
+        args.traffic_arrival_lambda
+        if args.traffic_arrival_lambda is not None
+        else 150.0
+    )
+    packet_size_bits = args.packet_size_bits or 12000.0
+    queue_max_bits = args.queue_max_bits or 1.0e7
+    num_active_ports = num_fa * active_ports_per_fa
     raw.update(
         {
             "num_rb": 1,
             "num_users": 2,
             "num_objects": 1,
             "num_fa": num_fa,
-            "num_candidate_ports": args.num_candidate_ports,
-            "num_active_ports_per_fa": args.active_ports_per_fa,
+            "num_candidate_ports": num_candidate_ports,
+            "num_active_ports_per_fa": active_ports_per_fa,
             "num_active_ports": num_active_ports,
-            "num_rf_chains": args.num_rf_chains,
+            "num_rf_chains": num_rf_chains,
             "rb_frequencies": [28.0e9],
             "duration_min": 1,
-            "duration_max": args.duration_max,
+            "duration_max": duration_max,
             "g_max": 2,
             "u_max": 1,
-            "p_max": args.p_max,
-            "movement_speed": 0.08,
-            "movement_power": 0.01,
+            "p_max": p_max,
+            "movement_speed": args.port_movement_speed
+            if args.port_movement_speed is not None
+            else 0.08,
+            "movement_power": args.port_movement_power
+            if args.port_movement_power is not None
+            else 0.01,
             "noise_power_comm": 1.0e-3,
             "noise_power_sensing": 1.0e-3,
-            "traffic_arrival_lambda": args.traffic_arrival_lambda,
-            "packet_size_bits": args.packet_size_bits,
-            "queue_max_bits": args.queue_max_bits,
+            "traffic_arrival_lambda": traffic_arrival_lambda,
+            "packet_size_bits": packet_size_bits,
+            "queue_max_bits": queue_max_bits,
+            "reward_queue_ref": queue_max_bits,
             "initial_queue_bits": 0.0,
-            "reward_lambda_rate": args.reward_lambda_rate,
-            "reward_lambda_queue": args.reward_lambda_queue,
+            "reward_lambda_rate": args.reward_lambda_rate
+            if args.reward_lambda_rate is not None
+            else 1.0e-7,
+            "reward_lambda_queue": args.reward_lambda_queue
+            if args.reward_lambda_queue is not None
+            else 0.02,
             "random_seed": args.seed,
+            "path_gain_mode": getattr(args, "path_gain_mode", "deterministic"),
         }
     )
-    return SystemConfig.from_dict(raw)
+    for key in (
+        "reward_sensing_weight",
+        "reward_rate_weight",
+        "reward_queue_weight",
+        "reward_move_time_weight",
+        "reward_move_energy_weight",
+        "reward_sensing_ref",
+        "reward_queue_ref",
+        "reward_move_energy_ref",
+        "reward_eps",
+        "top_explore_move_prob_initial",
+        "top_explore_move_prob_final",
+        "top_explore_decay",
+        "top_explore_warmup_steps",
+        "top_entropy_weight_initial",
+        "top_entropy_weight_final",
+        "top_entropy_decay",
+        "top_use_stay_baseline_advantage",
+        "top_allow_stay_as_winner_after_warmup",
+    ):
+        value = getattr(args, key, None)
+        if value is not None:
+            raw[key] = value
+    if getattr(args, "entropy_coef", None) is not None:
+        raw["top_entropy_weight_initial"] = args.entropy_coef
+        raw["top_entropy_weight_final"] = args.entropy_coef
+    config = SystemConfig.from_dict(raw)
+    apply_qos_to_args(args, config)
+    return config
 
 
 def make_env(config: SystemConfig, args: argparse.Namespace) -> ProtocolEnv:
@@ -259,6 +451,7 @@ def make_env(config: SystemConfig, args: argparse.Namespace) -> ProtocolEnv:
         rate_min=np.full(config.num_users, args.rate_min, dtype=float),
         solver_kwargs={"eps": 1.0e-4, "max_iters": args.solver_max_iters},
         use_hbf=args.use_hbf,
+        hbf_algorithm_mode=getattr(args, "hbf_mode", None),
     )
 
 
@@ -281,7 +474,7 @@ def evaluate_random_policy(
         for _ in range(args.steps_per_episode):
             action = TopAction(
                 port_indices=random_port_indices(config, rng),
-                duration=int(rng.integers(config.duration_min, config.duration_max + 1)),
+                duration=int(rng.choice(config.top_duration_choices)),
             )
             rewards.append(env.step_top(action).reward)
     return float(np.mean(rewards))
@@ -307,37 +500,150 @@ def select_training_action(
     args: argparse.Namespace,
     rng: np.random.Generator,
     features: np.ndarray,
-) -> tuple[TopAction, str]:
+    *,
+    global_step: int = 0,
+) -> tuple[TopAction, str, dict[str, float | str]]:
     candidates: list[tuple[str, TopAction]] = []
     output = policy(features)
+    p_move_explore = top_move_explore_probability_for_step(config, global_step)
     candidates.append(("greedy", policy.greedy_action(output)))
     candidates.append(("stay", TopAction(env.previous_indices.copy(), config.duration_max)))
     for idx in range(max(args.candidates_per_step, 1)):
         candidates.append((f"sample_{idx}", policy.sample_action(output, rng)))
+    force_move = bool(rng.random() < p_move_explore)
+    forced_kind = ""
+    if force_move:
+        forced_action, forced_kind = sample_nonstay_top_action(
+            policy,
+            output,
+            env.previous_indices,
+            config,
+            rng,
+            max_attempts=getattr(args, "nonstay_resample_attempts", 8),
+            max_mutated_fas=getattr(args, "local_max_mutated_fas", 2),
+            max_step=getattr(args, "local_max_step", 2),
+        )
+        candidates.append((forced_kind, forced_action))
+    for idx in range(max(getattr(args, "random_nonstay_candidates", 0), 0)):
+        candidates.append(
+            (
+                f"random_nonstay_{idx}",
+                TopAction(
+                    random_nonstay_port_indices(
+                        env.previous_indices,
+                        config,
+                        rng,
+                        max_attempts=getattr(args, "nonstay_resample_attempts", 8),
+                        max_mutated_fas=getattr(args, "local_max_mutated_fas", 2),
+                        max_step=getattr(args, "local_max_step", 2),
+                    ),
+                    duration=int(rng.choice(config.top_duration_choices)),
+                ),
+            )
+        )
+    for idx in range(max(getattr(args, "local_candidates", 0), 0)):
+        candidates.append(
+            (
+                f"local_{idx}",
+                TopAction(
+                    mutate_port_action(
+                        env.previous_indices,
+                        config,
+                        rng,
+                        max_mutated_fas=getattr(args, "local_max_mutated_fas", 2),
+                        max_step=getattr(args, "local_max_step", 2),
+                    ),
+                    duration=int(rng.choice(config.top_duration_choices)),
+                ),
+            )
+        )
 
-    best_reward = -np.inf
-    best_action = candidates[0][1]
-    best_kind = candidates[0][0]
+    evaluated: list[dict] = []
     for kind, candidate in candidates:
         eval_env = clone_env(env, config, args)
         result = eval_env.step_top(candidate)
-        if result.reward > best_reward:
-            best_reward = result.reward
-            best_action = candidate
-            best_kind = kind
-    return best_action, best_kind
+        evaluated.append(
+            {
+                "kind": kind,
+                "action": candidate,
+                "reward": float(result.reward),
+                "changed": port_indices_changed(
+                    env.previous_indices, candidate.port_indices
+                ),
+            }
+        )
+
+    best = max(evaluated, key=lambda item: item["reward"])
+    stay_entries = [
+        item
+        for item in evaluated
+        if not port_indices_changed(env.previous_indices, item["action"].port_indices)
+    ]
+    stay = max(stay_entries, key=lambda item: item["reward"])
+    nonstay_entries = [item for item in evaluated if item["changed"]]
+    best_nonstay = (
+        max(nonstay_entries, key=lambda item: item["reward"])
+        if nonstay_entries
+        else None
+    )
+    forced_entry = next(
+        (item for item in evaluated if forced_kind and item["kind"] == forced_kind),
+        None,
+    )
+    warmup_active = global_step < config.top_explore_warmup_steps
+    if forced_entry is not None and forced_entry["changed"]:
+        selected = forced_entry
+        action_source = (
+            "local_mutation" if forced_kind == "local_mutation" else "random_nonstay"
+        )
+    elif (
+        warmup_active
+        and config.top_use_stay_baseline_advantage
+        and best_nonstay is not None
+    ):
+        selected = best_nonstay
+        action_source = "stay_baseline_advantage"
+    elif (
+        not config.top_allow_stay_as_winner_after_warmup
+        and best_nonstay is not None
+    ):
+        selected = best_nonstay
+        action_source = "stay_baseline_advantage"
+    else:
+        selected = best
+        if selected["kind"] == "stay":
+            action_source = "stay"
+        elif selected["kind"].startswith("sample"):
+            action_source = "sampled"
+        elif selected["kind"].startswith("local"):
+            action_source = "local_mutation"
+        elif selected["kind"].startswith("random_nonstay"):
+            action_source = "random_nonstay"
+        else:
+            action_source = "candidate_best"
+
+    stay_reward = float(stay["reward"])
+    best_nonstay_reward = (
+        np.nan if best_nonstay is None else float(best_nonstay["reward"])
+    )
+    diagnostics = {
+        "action_source": action_source,
+        "stay_reward": stay_reward,
+        "selected_candidate_reward": float(selected["reward"]),
+        "top_advantage": float(selected["reward"]) - stay_reward,
+        "best_nonstay_reward": best_nonstay_reward,
+        "best_nonstay_advantage": best_nonstay_reward - stay_reward,
+        "best_nonstay_kind": "" if best_nonstay is None else best_nonstay["kind"],
+        "candidate_count": len(evaluated),
+        "nonstay_candidate_count": len(nonstay_entries),
+        "p_move_explore": p_move_explore,
+    }
+    return selected["action"], selected["kind"], diagnostics
 
 
 def clone_env(env: ProtocolEnv, config: SystemConfig, args: argparse.Namespace) -> ProtocolEnv:
     cloned = make_env(config, args)
-    cloned.previous_indices = env.previous_indices.copy()
-    cloned.queue_lengths = env.queue_lengths.copy()
-    cloned.rate_history = env.rate_history.copy()
-    cloned.sensing_history = env.sensing_history.copy()
-    cloned.violation_history = env.violation_history.copy()
-    cloned.last_e_sw = float(env.last_e_sw)
-    cloned.last_tau_sw = float(env.last_tau_sw)
-    cloned.traffic_rng.bit_generator.state = env.traffic_rng.bit_generator.state
+    cloned.restore_full_snapshot(env.get_full_snapshot())
     return cloned
 
 

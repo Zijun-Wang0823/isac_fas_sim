@@ -38,7 +38,7 @@ def random_port_indices(
             size=config.num_active_ports_per_fa,
             replace=False,
         )
-    return indices
+    return np.sort(indices, axis=1)
 
 
 def validate_port_indices(port_indices: Any, config: SystemConfig) -> None:
@@ -59,7 +59,7 @@ def validate_port_indices(port_indices: Any, config: SystemConfig) -> None:
 
 def repair_or_raise_invalid_ports(port_indices: Any, config: SystemConfig) -> np.ndarray:
     validate_port_indices(port_indices, config)
-    return np.asarray(port_indices, dtype=np.int64).copy()
+    return np.sort(np.asarray(port_indices, dtype=np.int64), axis=1)
 
 
 def index_to_coordinate(port_indices: Any, config: SystemConfig) -> np.ndarray:
@@ -68,7 +68,7 @@ def index_to_coordinate(port_indices: Any, config: SystemConfig) -> np.ndarray:
     coords = np.zeros((config.num_active_ports, 3), dtype=float)
     row = 0
     for fa_idx in range(config.num_fa):
-        fa_y = fa_idx * config.wavelength
+        fa_y = fa_idx * config.fa_spacing_wavelengths * config.wavelength
         for active_idx in range(config.num_active_ports_per_fa):
             coords[row] = [indices[fa_idx, active_idx] * spacing, fa_y, 0.0]
             row += 1
@@ -125,15 +125,49 @@ def compute_matching_movement(
 def compute_switching_cost(
     previous_indices: Any, current_indices: Any, config: SystemConfig
 ) -> dict[str, Any]:
+    """Compute protocol-level FAS switching cost from matched port movement.
+
+    The formulation treats movement speed and movement power as per-FA actuator
+    parameters. The realized delay and energy are not fixed constants: they are
+    induced by the FAS port displacement after minimum-movement matching.
+    """
     movement = compute_matching_movement(previous_indices, current_indices, config)
     sum_distance = movement["sum_distance_per_fa"]
     max_distance = movement["max_distance_per_fa"]
 
-    e_sw = float(np.sum((config.movement_power / config.movement_speed) * sum_distance))
-    tau_sw = float(np.max(max_distance / config.movement_speed, initial=0.0))
+    time_per_fa = max_distance / config.movement_speed
+    energy_per_fa = (config.movement_power / config.movement_speed) * sum_distance
+    e_sw = float(np.sum(energy_per_fa))
+    tau_sw = float(np.max(time_per_fa, initial=0.0))
+    moved_active_per_fa = np.zeros(config.num_fa, dtype=np.int64)
+    spacing = candidate_spacing(config)
+    for fa_idx, assignment in enumerate(movement["assignments"]):
+        previous = repair_or_raise_invalid_ports(previous_indices, config)[fa_idx]
+        current = repair_or_raise_invalid_ports(current_indices, config)[fa_idx]
+        if assignment.size == 0:
+            continue
+        matched_steps = np.abs(
+            previous[assignment[:, 0]] - current[assignment[:, 1]]
+        )
+        moved_active_per_fa[fa_idx] = int(np.count_nonzero(matched_steps > 0))
+    moved_active_port_count = int(np.sum(moved_active_per_fa))
 
     return {
         **movement,
+        "time_per_fa": time_per_fa,
+        "energy_per_fa": energy_per_fa,
+        "moved_fa_count": int(np.count_nonzero(sum_distance > 0.0)),
+        "moved_fa_fraction": float(
+            np.count_nonzero(sum_distance > 0.0) / max(config.num_fa, 1)
+        ),
+        "moved_active_ports_per_fa": moved_active_per_fa,
+        "moved_active_port_count": moved_active_port_count,
+        "moved_active_port_fraction": float(
+            moved_active_port_count / max(config.num_active_ports, 1)
+        ),
+        "move_distance_sum": float(np.sum(sum_distance)),
+        "move_distance_max": float(np.max(max_distance, initial=0.0)),
+        "candidate_spacing": float(spacing),
         "e_sw": e_sw,
         "tau_sw": tau_sw,
     }

@@ -25,3 +25,23 @@ Core rules:
 3. The CSI-aware scheduler uses compressed CSI summary features, not full complex CSI vectors.
 4. The FD SDP solver and evaluator still use full complex CSI.
 5. Switching delay and switching energy are protocol-level quantities only. They never enter active SINR, active SCNR, active rate, FD objective, or FD SINR threshold.
+
+## Practical full-model training
+
+`train/train_full_model.py` now defaults to a moving near-field setup: 16 RBs,
+8 users, 4 sensing targets, 128 active FAs, 16 RF chains, a 4-wavelength FAS
+candidate aperture, 1.2 m/s users, and 0.5 m/s targets. It uses
+`--fd-backend large_array` by default, which builds PSD FD covariance matrices
+from full complex CSI without running a CVXPY SDP at every step. It keeps fixed
+large-array beam directions but optimizes the scalar communication/sensing power
+allocation with a linear program, including SINR slack variables, instead of
+using a fixed communication/sensing split. The top-action search includes local
+port mutations so training can explore lower-delay relocations instead of only
+all-random port jumps. Use `--fd-backend sdp` only for small validation cases
+such as `--num-fa 8 --num-rb 1`.
+
+Example:
+
+```powershell
+python -m train.train_full_model --episodes 200 --steps-per-episode 4 --num-fa 128 --num-rb 16 --fd-backend large_array --top-local-candidates 4
+```

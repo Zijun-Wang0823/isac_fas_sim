@@ -1,0 +1,128 @@
+# Full large-aperture near-field wideband ISAC/FAS configuration.
+
+carrier_frequency: 28.0e9
+total_bandwidth: 2.4e9
+num_rb: 24
+
+num_users: 10
+num_objects: 6
+
+experiment_mode: scientific
+scientific_gamma_min: 0.02
+scientific_rate_min: 1000000.0
+accepted_fd_statuses: [optimal, optimal_inaccurate, large_array_power_optimized]
+
+num_fa: 128
+num_candidate_ports: 96
+num_active_ports_per_fa: 8
+num_active_ports: 1024
+num_rf_chains: 128
+
+p_max: 1.0
+duration_min: 2
+duration_max: 128
+top_duration_choices: [2, 4, 8, 16, 32, 64, 128]
+diagnostic_duration_choices: [2, 4, 8, 16, 32, 64, 128, 256, 512]
+duration_validity_mode: hard_system_constraints_only
+
+fas_track_length_wavelengths: 48.0
+fa_spacing_wavelengths: 0.5
+movement_speed: 10.0
+movement_power: 0.001
+
+data_time: 0.001
+pilot_time: 0.0001
+
+noise_power_comm: 1.0e-9
+noise_power_sensing: 1.0e-9
+max_comm_users_per_rb: 2
+max_sensing_objects_per_rb: 2
+reference_power: 1.0
+
+user_range_min_m: 8.0
+user_range_max_m: 80.0
+object_range_min_m: 6.0
+object_range_max_m: 65.0
+cross_range_min_m: -25.0
+cross_range_max_m: 25.0
+height_min_m: 1.0
+height_max_m: 5.0
+
+num_scene_scatterers: 32
+comm_paths_per_link: 6
+sensing_paths_per_link: 6
+path_gain_mode: deterministic
+
+fd_backend: large_array_reduced_sdp
+reduced_fd_max_dimension: 24
+reduced_fd_solver: CLARABEL
+reduced_fd_warm_start: true
+reduced_fd_allow_power_lp_fallback: false
+dense_gram_max_active_ports: 256
+
+switching_service_mode: partial_service_survivors
+switching_phase_scheduler_mode: current_layer2_policy
+switching_phase_data_fraction:
+switching_phase_reoptimize_fd: true
+switching_phase_use_survivor_array: true
+progressive_activation_enabled: false
+make_before_break_enabled: false
+temporary_extra_active_ports_per_fa: 0
+top_reward_from_raw_wallclock_metrics: true
+top_reward_sensing_weight: 1.0
+top_reward_rate_weight: 5.0
+top_reward_queue_weight: 0.1
+top_reward_slack_weight: 1.0
+top_sensing_ref: 1.0
+top_slack_ref: 1.0
+duration_channel_corr_min: 0.80
+duration_max_displacement_range_fraction: 0.05
+hbf_architecture: per_fa_subarray
+fd_codeword_energy_threshold: 0.99
+layer2_gap_input_mode: predecision
+layer2_gap_feature_version: fd_hbf_gap_v1
+gain_loss_db_max: 60.0
+
+max_moved_fas_per_epoch: 32
+max_moved_active_ports_per_fa: 4
+top_move_deltas: [-8, -4, -2, -1, 1, 2, 4, 8]
+
+reward_lambda_rate: 0.0000001
+reward_lambda_switch_power: 0.1
+reward_lambda_switch_delay: 0.0
+reward_lambda_queue: 0.02
+reward_sensing_weight: 1.0
+reward_rate_weight: 5.0
+reward_queue_weight: 0.1
+reward_move_time_weight: 0.0
+reward_move_energy_weight: 0.1
+reward_sensing_ref: 1.0
+reward_queue_ref:
+reward_move_energy_ref: 1.0
+reward_eps: 1.0e-9
+
+top_explore_move_prob_initial: 0.30
+top_explore_move_prob_final: 0.01
+top_explore_decay: 0.995
+top_explore_warmup_steps: 1000
+top_entropy_weight_initial: 0.01
+top_entropy_weight_final: 0.001
+top_entropy_decay: 0.995
+top_use_stay_baseline_advantage: true
+top_allow_stay_as_winner_after_warmup: true
+
+fast_reward_sensing_weight: 1.0
+fast_reward_rate_weight: 5.0
+fast_reward_queue_weight: 0.1
+fast_reward_slack_weight: 1.0
+fast_reward_sensing_ref: 1.0
+fast_reward_slack_ref: 1.0
+fast_reward_eps: 1.0e-9
+
+traffic_arrival_lambda: 150.0
+packet_size_bits: 12000.0
+queue_max_bits: 10000000.0
+initial_queue_bits: 0.0
+
+epsilon: 1.0e-12
+random_seed: 1
