@@ -1,0 +1,74 @@
+{
+  "schema_version": "layer1_updates_003_004_release_summary_v1",
+  "final_classification": "FAIL_NUMERICAL_OR_SAFETY",
+  "stop_reason": "RuntimeError: null HBF utility cannot enter on-policy rollout",
+  "baseline_commit_hash": "198f7ac3c8c898e59a085d6f2fff05b624e1174e",
+  "branch": "codex/scaled-phase1-updates-3-4",
+  "historical_completed_updates": 2,
+  "new_completed_updates": [
+    3
+  ],
+  "total_completed_updates": 3,
+  "update_3": {
+    "fresh_transitions": 4,
+    "fast_intervals": 8,
+    "actor_loss": 0.08550240714913797,
+    "critic_loss": 0.14319855344161941,
+    "actor_optimizer_counter": 3,
+    "critic_optimizer_counter": 3,
+    "position_head_gradient_norm": 0.7143292019793187,
+    "position_log_std_gradient_norm": 0.026102831955052558,
+    "position_trunk_gradient_norm": 0.001210708615250235,
+    "position_trunk_parameter_delta_l2": 0.010697389760138147,
+    "phase1_invocation_fraction": 1.0,
+    "phase1_zero_slack_fraction": 1.0,
+    "phase1_recovery_fraction": 1.0,
+    "direct_phase2_success_fraction": 1.0,
+    "cold_retry_fraction": 0.0,
+    "fallback_fraction": 0.0,
+    "degradation_guard_failed": false,
+    "checkpoint_reload_verified": true,
+    "actor_parameter_hash": "d4dc939526f502d9e2a2238f7c5918e8fc605aea29f727519735a65945c75eeb",
+    "critic_parameter_hash": "3ac87c7c0ad9d4617c6ec9d68a5dea09d5d34b8051ad4bb92a7539f8c06ff765"
+  },
+  "update_4": {
+    "completed": false,
+    "failed_transition_count": 1,
+    "failed_global_step": 12,
+    "executed_fast_intervals": 2,
+    "first_failed_invariant": "relative_fairness",
+    "optimizer_step_forbidden": true,
+    "checkpoint_created": false
+  },
+  "matched_update_3": [
+    {
+      "state_id": 2,
+      "top_reward": 0.23059225606883285,
+      "sensing_utility": 0.24016580588363307,
+      "reward_fraction_change_from_checkpoint_002": 0.37863858389239624
+    },
+    {
+      "state_id": 1,
+      "top_reward": 0.26484851903339096,
+      "sensing_utility": 0.27364128030031576,
+      "reward_fraction_change_from_checkpoint_002": 0.21442392322951107
+    }
+  ],
+  "frozen_identities": {
+    "physical_hash": "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f",
+    "M3_hash": "c29891ff6ebd43c9c7391d9d7c00b3bff39216244df2c4c54609b1a8c9b35ba3",
+    "frozen_A2_hash": "50d0b1eb0673fc2966d43db3ac3f102aeae736aaf01e83324a7d75c3638febb9",
+    "M4_effective_hash": "02f4c75dac6497756407530d3758d8c746589ede29f158a19621f5b5dd88a17d",
+    "M4_hash_schema": "mode_specific_v6",
+    "training_source_tree_hash": "ed04d20bca1fdac8df35fcaf1a03377929922eb0aeb703667a7761a0c6bc7692"
+  },
+  "tests": {
+    "compilation_passed": true,
+    "focused_passed": 132,
+    "legacy_subset_passed": 62
+  },
+  "off_policy_replay": false,
+  "convergence_claimed": false,
+  "policy_improvement_claimed": false,
+  "updates_5_to_10_authorized": false
+}

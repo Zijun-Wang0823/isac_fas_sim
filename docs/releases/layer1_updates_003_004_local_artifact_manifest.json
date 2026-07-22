@@ -1,0 +1,122 @@
+{
+  "schema_version": "local_artifact_manifest_v1",
+  "run_root": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation",
+  "git_exclusion_reason": "checkpoints, binary state, replay packages, and raw generated run evidence remain local",
+  "artifacts": [
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/checkpoint_003/continuous_layer1_g00000012_e0001_s00004.actor.npz",
+      "size_bytes": 7003204,
+      "sha256": "a9b8d7cc8697b2ca78c35d055ae3d533e53647f79c9235373a81d3d8bcbd8122"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/checkpoint_003/continuous_layer1_g00000012_e0001_s00004.critic.npz",
+      "size_bytes": 6016852,
+      "sha256": "0621391d6ebcdda9fa86718c285d19e6c89295c87eca96b0997b50c7ff3357ed"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/checkpoint_003/continuous_layer1_g00000012_e0001_s00004.json",
+      "size_bytes": 13748,
+      "sha256": "39af8188dd5b20e8fe396b7f52a09970bf4b43bd8a9091a1d86bd874c9191e9c"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/checkpoint_003/continuous_layer1_g00000012_e0001_s00004.state.pkl",
+      "size_bytes": 59413062,
+      "sha256": "7342a875c9ca839ca3ee3c35aeef78935551de6957fac552e743ad7a4adda40d"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/checkpoint_verification.json",
+      "size_bytes": 3301,
+      "sha256": "1e699b9cb611f85a843dd0dc5b1055e52993cb17225e71c4a5c8483f8694bbe5"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transition_manifest.json",
+      "size_bytes": 1388,
+      "sha256": "c5b256ad2f58d2b7c8ac2fcc92129c2b24af46f2e62ada9d3be89d589d70ebb1"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/failure_summary.json",
+      "size_bytes": 1196,
+      "sha256": "f425db42e562b675f69397a6d551620c49cb4ca7bff9ac7e35155a15e3508212"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/full_replay_package.pkl",
+      "size_bytes": 128180568,
+      "sha256": "54fc32687d981b27e97bb9bd2fb3ae0fa7d5283400b2f230b52295b2f55abbab"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/phase1_solver_usage.csv",
+      "size_bytes": 1590,
+      "sha256": "f1f0131bb6727c774191be548152664c3bb91f73b7bb14ec59b89edc1628f815"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/psd_diagnostics_by_block.csv",
+      "size_bytes": 8497,
+      "sha256": "6ed1536d14ca4a74c8f2bbc32c20edd7faa573c045491fcb1b047160f86372ba"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/rate_domain_diagnostics.csv",
+      "size_bytes": 8720,
+      "sha256": "fea54eb50edba2d8922c590a19bbff53dffc3eb873026f8c0f6a7c68d055605a"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/failed_transitions/failure_000/solver_attempts.json",
+      "size_bytes": 360925,
+      "sha256": "3e88f8e43168446e82ee10ef83367063f6a7442a0f2cfa7526bfc171504d985f"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/matched_evaluation_update_003.csv",
+      "size_bytes": 3829,
+      "sha256": "fc59db9dd6c60371873e40695cb1feccc6516de0ee6a8e22753f39cbd9d5850b"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/parameter_change_metrics.csv",
+      "size_bytes": 3848,
+      "sha256": "3183c454e3815d557cabe136c2aea4784a49d20b9238b267f66e34237bed2799"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/phase1_solver_usage.csv",
+      "size_bytes": 12308,
+      "sha256": "86a1832a581ca75d861da6d1f483360895360ec89b517b58a10b7ababa0d5614"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/policy_action_diagnostics.csv",
+      "size_bytes": 2028,
+      "sha256": "cfaa21daa4a95bd498cbabb9f0b4d21f82e559bab9423e6953785e9efc869ff5"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/position_gradient_metrics.csv",
+      "size_bytes": 1086,
+      "sha256": "11e0f9c467e1520e175b889cbbd81dad36aab6ce6ea11adca944e0d68131475c"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/provenance_verification.json",
+      "size_bytes": 1714,
+      "sha256": "142713645fc85e0aba2fedf9c6f7192ce51da08907913ab77e3dce82a2d05a72"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/rollout_transitions_update_003.csv",
+      "size_bytes": 128796,
+      "sha256": "2de0cd5235bae1c897d1c43e40758c745fa367a9e34ab40c5265e288eacc24ce"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/runtime_breakdown_per_update.csv",
+      "size_bytes": 1129,
+      "sha256": "1feba96e440bf6205a9eaefb7d075589789b5ead66ea8e150d30e66316ef026c"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/runtime_breakdown_summary.json",
+      "size_bytes": 2827,
+      "sha256": "005afa274b0aba27181e91cf1dec891fa97ebb673ec3c3dfa81d85c4e3ac57ca"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/source_implementation_hashes.json",
+      "size_bytes": 3195,
+      "sha256": "a12541b8d705e1feb48096b3b399c800273190e3d6eda9fefed88c8eaf68ecec"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_layer1_updates_003_004_continuation/update_metrics.csv",
+      "size_bytes": 3469,
+      "sha256": "2867a33cb9d848ef2f02623b8e102aeeec941cf35e7231af7941b91147a545d6"
+    }
+  ]
+}
