@@ -1,0 +1,48 @@
+{
+  "schema_version": "pass_update2_local_artifact_manifest_v1",
+  "classification": "PASS_UPDATE2",
+  "source_commit_before_manifest": "b86af6c913f11df528162dd6ca2b9d446eb76d58",
+  "local_only_reason": "Checkpoint and run artifacts are generated, binary, or too large for ordinary Git.",
+  "artifacts": [
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_001_scaled_epigraph_migrated/continuous_layer1_g00000004_e0000_s00004.actor.npz",
+      "size_bytes": 7003204,
+      "sha256": "c59d0367fbe17d699351a3e35148a6994e003b8727c95024c008d9db8a9ebbc9"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_001_scaled_epigraph_migrated/continuous_layer1_g00000004_e0000_s00004.critic.npz",
+      "size_bytes": 6016852,
+      "sha256": "13c35b6a0741f6cb3a80425e9e39baa3ff5ac79b9c077fe38a9539fffbfe9cbc"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_001_scaled_epigraph_migrated/continuous_layer1_g00000004_e0000_s00004.json",
+      "size_bytes": 15556,
+      "sha256": "afc44034ed9e891cb4185093c5e7a31ab4ead7039e49935562cec9816cefa1a2"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_001_scaled_epigraph_migrated/continuous_layer1_g00000004_e0000_s00004.state.pkl",
+      "size_bytes": 98902880,
+      "sha256": "ba0a95e4998ebbc15c9302a57d9c417db67bf197d950ea7607917f21849f70ad"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_002/continuous_layer1_g00000008_e0001_s00000.actor.npz",
+      "size_bytes": 7003204,
+      "sha256": "926d16b99e28258e8123c0459fcfa11ba4219946545379f1de48a5d0d2808c85"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_002/continuous_layer1_g00000008_e0001_s00000.critic.npz",
+      "size_bytes": 6016852,
+      "sha256": "39495ed35f125df6fa0e3492a9e675d483272f112e13f8620d99e51e6fab3b13"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_002/continuous_layer1_g00000008_e0001_s00000.json",
+      "size_bytes": 10656,
+      "sha256": "df464b169f8c84e92db80454afd125f66fc206c35218c868386a2d97e257e16c"
+    },
+    {
+      "path": "runs/layer1_continuous_16rf/20260720_scaled_epigraph_phase1_recovery_update2/checkpoint_002/continuous_layer1_g00000008_e0001_s00000.state.pkl",
+      "size_bytes": 59532251,
+      "sha256": "8a94f7642825edccf0883dd6066a22849271bf153848e45718535bc3d6590e67"
+    }
+  ]
+}
