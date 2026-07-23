@@ -163,7 +163,7 @@ def test_sensing_modes_change_only_m4_effective_identity():
     m4 = full_covariance_sensing_first_hbf_config()
 
     assert config_hash(config) == (
-        "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f"
+        "0504ebdef5e57e2a4f22e964ccc4371ac817de76d11bf79dc9ae8d8512b2232d"
     )
     assert m3.normalized_hash == (
         "c29891ff6ebd43c9c7391d9d7c00b3bff39216244df2c4c54609b1a8c9b35ba3"
@@ -176,17 +176,17 @@ def test_sensing_modes_change_only_m4_effective_identity():
     ) == "e4963e4a55135bbf08ba66253faf75b202b1c16fec5219a077d3ad4c99878e5d"
     assert effective_hbf_algorithm_hash(
         m4, system_config=config, realized_gap_schema_version="v2"
-    ) == "02f4c75dac6497756407530d3758d8c746589ede29f158a19621f5b5dd88a17d"
+    ) == "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
     assert hbf_algorithm_metadata(
         m4, system_config=config, realized_gap_schema_version="v2"
-    )["hbf_algorithm_hash_schema"] == "mode_specific_v6"
+    )["hbf_algorithm_hash_schema"] == "mode_specific_v7"
     assert resolve_hbf_algorithm_provenance(
         m4, system_config=config, realized_gap_schema_version="v2"
     ) == {
         "effective_hbf_algorithm_hash": (
-            "02f4c75dac6497756407530d3758d8c746589ede29f158a19621f5b5dd88a17d"
+            "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
         ),
-        "hbf_algorithm_hash_schema": "mode_specific_v6",
+        "hbf_algorithm_hash_schema": "mode_specific_v7",
     }
     assert resolve_hbf_algorithm_provenance(
         m4, system_config=weighted, realized_gap_schema_version="v2"

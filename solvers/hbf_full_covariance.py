@@ -69,6 +69,25 @@ def _candidate_recovery_plan(
     return tuple(plan)
 
 
+def _stage2_candidate_requires_recovery(candidate: dict[str, Any]) -> bool:
+    """Return whether an evaluated candidate may enter an existing retry path."""
+
+    return not bool(candidate.get("passed", False))
+
+
+def _raw_candidate_hard_postcheck_failures(
+    checks: dict[str, bool],
+) -> tuple[dict[str, bool], list[str]]:
+    hard_checks = {
+        name: bool(valid)
+        for name, valid in checks.items()
+        if name != "relative_fairness"
+    }
+    return hard_checks, [
+        name for name, valid in hard_checks.items() if not valid
+    ]
+
+
 def _solver_only_attempt_record(
     *,
     name: str,
@@ -2603,7 +2622,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
     )
 
     if (
-        not candidate["passed"]
+        _stage2_candidate_requires_recovery(candidate)
         and not fallback_used
         and not cold_retry_after_primary_exception
         and "cold_primary_candidate_retry" in candidate_recovery_plan
@@ -2651,7 +2670,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
             primary_stage2_status = retry_status
 
     candidate_fallback_allowed = bool(
-        not candidate["passed"]
+        _stage2_candidate_requires_recovery(candidate)
         and not fallback_used
         and "fallback_after_candidate_postcheck_failure"
         in candidate_recovery_plan
@@ -2860,10 +2879,23 @@ def solve_fixed_analog_full_covariance_sensing_first(
         preservation=preservation,
     )
     power_error = float(power_audit["covariance_factor_power_absolute_difference_w"])
-    covariance_sensing = float(covariance_metrics["sensing_utility"])
-    factor_sensing = float(factor_metrics["sensing_utility"])
-    sensing_error = abs(factor_sensing - covariance_sensing) / max(
-        abs(covariance_sensing), config.epsilon
+    covariance_sensing_value = covariance_metrics.get("sensing_utility")
+    factor_sensing_value = factor_metrics.get("sensing_utility")
+    covariance_sensing = (
+        float(covariance_sensing_value)
+        if covariance_sensing_value is not None
+        else float("nan")
+    )
+    factor_sensing = (
+        float(factor_sensing_value)
+        if factor_sensing_value is not None
+        else float("nan")
+    )
+    sensing_error = (
+        abs(factor_sensing - covariance_sensing)
+        / max(abs(covariance_sensing), config.epsilon)
+        if np.isfinite(covariance_sensing) and np.isfinite(factor_sensing)
+        else float("inf")
     )
     scheduled = schedule.M_c
     covariance_desired = np.asarray(covariance_metrics["desired_w"], dtype=float)
@@ -2968,6 +3000,9 @@ def solve_fixed_analog_full_covariance_sensing_first(
         and np.isfinite(factor_sensing)
         and np.isfinite(final_power)
         and np.all(np.isfinite(xi_value))
+        and factor_metrics.get(
+            "relative_fairness_diagnostics_finite", False
+        )
     )
     solver_status_valid = raw_status in {cp.OPTIMAL, cp.OPTIMAL_INACCURATE}
     m3_certificate_consistent = bool(
@@ -3008,7 +3043,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
             and factor_sensing <= fd_upper_value + fd_upper_tolerance
         )
     )
-    if (
+    if not factor_metrics.get(
+        "relative_fairness_diagnostics_finite", False
+    ):
+        status = "post_factorization_relative_sensing_nonfinite"
+    elif (
         not m3_certificate_consistent
         or not m3_sensing_lower_bound_valid
         or not post_m3_sensing_lower_bound_valid
@@ -3173,6 +3212,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "actual_hbf_metric_available": True,
         "actual_hbf_reward_authority_confirmed": bool(
             status
+            in {"full_covariance_optimal", "full_covariance_optimal_inaccurate"}
+        ),
+        "hard_postchecks_all_passed": bool(
+            raw_candidate_postcheck.get(
+                "hard_postchecks_all_passed", False
+            )
+            and status
             in {"full_covariance_optimal", "full_covariance_optimal_inaccurate"}
         ),
         "final_status": status,
@@ -4947,6 +4993,14 @@ def _raw_stage2_candidate_postcheck(
         or relative_fairness is None
         or all(bool(value) for value in relative_fairness)
     )
+    relative_sensing_finite = bool(
+        raw_metrics.get("relative_fairness_diagnostics_finite", False)
+    )
+    raw_sensing_utility = raw_metrics.get("sensing_utility")
+    raw_sensing_utility_finite = bool(
+        raw_sensing_utility is not None
+        and np.isfinite(float(raw_sensing_utility))
+    )
     raw_power_ownership_valid = True
     raw_illumination_ownership_valid = True
     raw_power_ownership_error = 0.0
@@ -5003,7 +5057,7 @@ def _raw_stage2_candidate_postcheck(
             and np.all(np.isfinite(raw_sinr))
             and np.all(np.isfinite(raw_rates))
             and np.all(np.isfinite(normalized_sensing))
-            and np.isfinite(raw_metrics["sensing_utility"])
+            and raw_sensing_utility_finite
         ),
         "hermitian": bool(
             max(hermitian_residuals, default=0.0)
@@ -5047,20 +5101,28 @@ def _raw_stage2_candidate_postcheck(
             raw_metrics.get("sensing_metric_valid", False)
             and np.all(np.isfinite(normalized_sensing))
         ),
+        "relative_sensing_finite": relative_sensing_finite,
         "relative_fairness": relative_fairness_valid,
         "communication_sensing_power_ownership": raw_power_ownership_valid,
         "communication_sensing_illumination_ownership": (
             raw_illumination_ownership_valid
         ),
     }
-    failures = [name for name, valid in checks.items() if not valid]
+    hard_checks, failures = _raw_candidate_hard_postcheck_failures(checks)
     return {
         "raw_stage2_candidate_postcheck_checks": checks,
+        "raw_stage2_candidate_hard_postcheck_checks": hard_checks,
         "raw_stage2_candidate_postcheck_failures": failures,
         "raw_stage2_candidate_failure_reason": (
             "" if not failures else ",".join(failures)
         ),
         "raw_stage2_candidate_passed_all_postchecks": not failures,
+        "hard_postchecks_all_passed": not failures,
+        "relative_fairness_is_fatal": False,
+        "relative_fairness_satisfied": relative_fairness_valid,
+        "relative_fairness_soft_miss": bool(
+            relative_sensing_finite and not relative_fairness_valid
+        ),
         "raw_stage2_candidate_minimum_eigenvalue": min(
             minimum_eigenvalues, default=0.0
         ),
@@ -5584,7 +5646,20 @@ def _resolved_sensing_metrics(
         "q_rel_by_object": [None] * illumination.size,
         "q_rel_mean": None,
         "relative_fairness_ratio": None,
+        "relative_fairness_target": None,
+        "relative_fairness_required_by_object": [None] * illumination.size,
+        "relative_fairness_margin_by_object": [None] * illumination.size,
+        "minimum_relative_fairness_margin": None,
+        "first_failed_relative_fairness_object": None,
+        "relative_fairness_satisfied": None,
         "relative_fairness_satisfied_by_object": None,
+        "fairness_deficit": None,
+        "lambda_fair": None,
+        "fairness_penalty": None,
+        "base_sensing_utility_before_fairness_penalty": weighted_sum,
+        "penalized_sensing_utility_after_fairness_penalty": weighted_sum,
+        "relative_fairness_is_fatal": False,
+        "relative_fairness_diagnostics_finite": False,
         "absolute_floor_slack_by_object": [None] * illumination.size,
         "absolute_floor_total_slack": None,
         "absolute_floor_satisfied_by_object": None,
@@ -5644,6 +5719,23 @@ def _sensing_metric_audit(
         "relative_fairness_ratio_raw": raw_metrics[
             "relative_fairness_ratio"
         ],
+        "relative_fairness_required_raw_by_object": raw_metrics[
+            "relative_fairness_required_by_object"
+        ],
+        "relative_fairness_margin_raw_by_object": raw_metrics[
+            "relative_fairness_margin_by_object"
+        ],
+        "minimum_relative_fairness_margin_raw": raw_metrics[
+            "minimum_relative_fairness_margin"
+        ],
+        "first_failed_relative_fairness_object_raw": raw_metrics[
+            "first_failed_relative_fairness_object"
+        ],
+        "relative_fairness_satisfied_raw": raw_metrics[
+            "relative_fairness_satisfied"
+        ],
+        "fairness_deficit_raw": raw_metrics["fairness_deficit"],
+        "fairness_penalty_raw": raw_metrics["fairness_penalty"],
         "absolute_floor_slack_raw_by_object": raw_metrics[
             "absolute_floor_slack_by_object"
         ],
@@ -5665,6 +5757,36 @@ def _sensing_metric_audit(
         "relative_fairness_satisfied_hbf_by_object": hbf_metrics[
             "relative_fairness_satisfied_by_object"
         ],
+        "relative_fairness_target": hbf_metrics[
+            "relative_fairness_target"
+        ],
+        "q_rel_by_object": hbf_metrics["q_rel_by_object"],
+        "q_rel_mean": hbf_metrics["q_rel_mean"],
+        "relative_fairness_required_by_object": hbf_metrics[
+            "relative_fairness_required_by_object"
+        ],
+        "relative_fairness_margin_by_object": hbf_metrics[
+            "relative_fairness_margin_by_object"
+        ],
+        "minimum_relative_fairness_margin": hbf_metrics[
+            "minimum_relative_fairness_margin"
+        ],
+        "first_failed_relative_fairness_object": hbf_metrics[
+            "first_failed_relative_fairness_object"
+        ],
+        "relative_fairness_satisfied": hbf_metrics[
+            "relative_fairness_satisfied"
+        ],
+        "fairness_deficit": hbf_metrics["fairness_deficit"],
+        "lambda_fair": hbf_metrics["lambda_fair"],
+        "fairness_penalty": hbf_metrics["fairness_penalty"],
+        "base_sensing_utility_before_fairness_penalty": hbf_metrics[
+            "base_sensing_utility_before_fairness_penalty"
+        ],
+        "penalized_sensing_utility_after_fairness_penalty": hbf_metrics[
+            "penalized_sensing_utility_after_fairness_penalty"
+        ],
+        "relative_fairness_is_fatal": False,
         "absolute_floor_slack_hbf_by_object": hbf_metrics[
             "absolute_floor_slack_by_object"
         ],
@@ -6279,6 +6401,29 @@ def _failed_result(
     detailed_audit.setdefault("q_abs_capped_hbf_mean", None)
     detailed_audit.setdefault("q_rel_hbf_by_object", None)
     detailed_audit.setdefault("relative_fairness_ratio_hbf", None)
+    detailed_audit.setdefault("relative_fairness_target", None)
+    detailed_audit.setdefault("q_rel_by_object", None)
+    detailed_audit.setdefault("q_rel_mean", None)
+    detailed_audit.setdefault(
+        "relative_fairness_required_by_object", None
+    )
+    detailed_audit.setdefault("relative_fairness_margin_by_object", None)
+    detailed_audit.setdefault("minimum_relative_fairness_margin", None)
+    detailed_audit.setdefault(
+        "first_failed_relative_fairness_object", None
+    )
+    detailed_audit.setdefault("relative_fairness_satisfied", None)
+    detailed_audit.setdefault("fairness_deficit", None)
+    detailed_audit.setdefault("lambda_fair", None)
+    detailed_audit.setdefault("fairness_penalty", None)
+    detailed_audit.setdefault(
+        "base_sensing_utility_before_fairness_penalty", None
+    )
+    detailed_audit.setdefault(
+        "penalized_sensing_utility_after_fairness_penalty", None
+    )
+    detailed_audit.setdefault("relative_fairness_is_fatal", False)
+    detailed_audit.setdefault("hard_postchecks_all_passed", False)
     detailed_audit.setdefault("absolute_floor_slack_hbf_by_object", None)
     detailed_audit.setdefault("absolute_floor_total_slack_hbf", None)
     detailed_audit.setdefault("raw_metric_not_used_as_reward", True)

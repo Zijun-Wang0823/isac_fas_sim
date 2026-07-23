@@ -57,6 +57,7 @@ HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v2"
 NORMALIZED_SENSING_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v3"
 FIXED_REFERENCE_SENSING_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v5"
 SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v6"
+SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v7"
 STRICT_REALIZED_GAP_SCHEMA_VERSION = "v1"
 REOPTIMIZED_REALIZED_GAP_SCHEMA_VERSION = "v2"
 LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION = "legacy_rf_covariance"
@@ -912,6 +913,15 @@ def effective_hbf_algorithm_hash(
                     "sensing_relative_fairness_ratio": float(
                         system_config.sensing_relative_fairness_ratio
                     ),
+                    "sensing_relative_fairness_penalty_weight": float(
+                        system_config.sensing_relative_fairness_penalty_weight
+                    ),
+                    "relative_fairness_candidate_acceptance": (
+                        "nonfatal_when_finite_and_all_hard_checks_pass"
+                    ),
+                    "relative_fairness_reward_authority": (
+                        "realized_factorized_hbf"
+                    ),
                     "sensing_absolute_floor_enabled": bool(
                         system_config.sensing_absolute_floor_enabled
                     ),
@@ -948,7 +958,7 @@ def _hbf_algorithm_hash_schema(
             config.m4_sensing_epigraph_mode
             == SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH
         ):
-            return SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA
+            return SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA
         return FIXED_REFERENCE_SENSING_HBF_ALGORITHM_HASH_SCHEMA
     if (
         system_config is not None

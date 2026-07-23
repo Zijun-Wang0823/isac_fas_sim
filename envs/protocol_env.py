@@ -1108,6 +1108,14 @@ class ProtocolEnv:
                 rate_violation=rate_violation,
                 sensing_history=sensing_schedule_count_history,
             )
+            diagnostic_schedule_override = getattr(
+                self, "_diagnostic_active_schedule_override", None
+            )
+            if callable(diagnostic_schedule_override):
+                schedule = diagnostic_schedule_override(
+                    len(self.last_fast_records), schedule
+                )
+                schedule.validate(self.config)
             runtime["layer2_scheduler_seconds"] += (
                 time.perf_counter() - scheduler_started
             )

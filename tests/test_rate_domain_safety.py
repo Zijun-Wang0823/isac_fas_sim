@@ -8,6 +8,9 @@ import numpy as np
 import pytest
 
 from core.rate_domain import RateDomainTolerances, evaluate_rate_domain
+from core.sensing_objective import (
+    LEGACY_FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION,
+)
 from diagnostics.failed_transition_rate_domain_repair_update2 import (
     CHECKPOINT_DIRECTORY,
     SEED,
@@ -23,6 +26,7 @@ from diagnostics.layer1_five_update_smoke import (
 from policies.top_state_encoder import PermutationAwareTopStateEncoder
 from train.continuous_stage1_common import (
     DEFAULT_CONTINUOUS_CONFIG,
+    legacy_fixed_reference_reward_contract,
     load_continuous_checkpoint,
     load_continuous_stage1_config,
     migrate_continuous_checkpoint_hbf_implementation,
@@ -160,9 +164,26 @@ def test_exact_checkpoint_rng_reproduces_same_sampled_action(tmp_path: Path) -> 
         rollout,
         expected_source_hbf_hash=HISTORICAL_M4_HASH,
         expected_source_hbf_schema=HISTORICAL_M4_SCHEMA,
+        expected_source_config_hash=(
+            "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f"
+        ),
+        expected_source_sensing_schema=(
+            LEGACY_FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION
+        ),
+        expected_source_reward_contract=(
+            legacy_fixed_reference_reward_contract(config)
+        ),
+        migration_classification=(
+            "soft_fairness_and_hbf_metadata_migration_only"
+        ),
         checkpoint_provenance={"test": "scaled_epigraph_migration"},
+        preserve_scheduler_calibration_on_identity_only_change=True,
     )
     assert report["identity_preserved"] is True
+    assert report["environment_snapshot_identity_only_migration"] is True
+    assert report["environment_snapshot_migration"][
+        "scheduler_calibration_values_preserved"
+    ] is True
     assert report["ordinary_reload_verified"] is True
     load_continuous_checkpoint(
         paths.actor,

@@ -15,8 +15,8 @@ from core.sensing_objective import (
 from core.types import ScheduleAction, SystemConfig
 from solvers.hbf_communication_preservation import (
     LEGACY_NORMALIZED_MATRIX_SENSING_EPIGRAPH,
-    SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA,
     SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH,
+    SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA,
     effective_hbf_algorithm_hash,
     full_covariance_sensing_first_hbf_config,
     resolve_hbf_algorithm_provenance,
@@ -60,6 +60,7 @@ def _context(
         fixed_reference_hash="test_reference_hash",
         fixed_reference_valid=True,
         relative_fairness_ratio=fairness_ratio,
+        relative_fairness_penalty_weight=0.05,
         absolute_floor_enabled=False,
         absolute_floor=None,
         absolute_floor_lock_tolerance=1.0e-8,
@@ -340,5 +341,5 @@ def test_scaled_epigraph_changes_only_m4_formulation_provenance():
         scaled, system_config=config, realized_gap_schema_version="v2"
     )
     assert provenance["hbf_algorithm_hash_schema"] == (
-        SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA
+        SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA
     )

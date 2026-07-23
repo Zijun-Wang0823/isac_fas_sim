@@ -919,6 +919,44 @@ def hbf_interval_audit_rows(
                     "q_abs_capped_hbf_mean"
                 ),
                 "q_abs_secondary_cap": audit.get("q_abs_secondary_cap"),
+                "relative_fairness_target": audit.get(
+                    "relative_fairness_target"
+                ),
+                "q_rel_by_object": audit.get("q_rel_by_object"),
+                "q_rel_mean": audit.get("q_rel_mean"),
+                "relative_fairness_required_by_object": audit.get(
+                    "relative_fairness_required_by_object"
+                ),
+                "relative_fairness_margin_by_object": audit.get(
+                    "relative_fairness_margin_by_object"
+                ),
+                "minimum_relative_fairness_margin": audit.get(
+                    "minimum_relative_fairness_margin"
+                ),
+                "first_failed_relative_fairness_object": audit.get(
+                    "first_failed_relative_fairness_object"
+                ),
+                "relative_fairness_satisfied": audit.get(
+                    "relative_fairness_satisfied"
+                ),
+                "fairness_deficit": audit.get("fairness_deficit"),
+                "lambda_fair": audit.get("lambda_fair"),
+                "fairness_penalty": audit.get("fairness_penalty"),
+                "base_sensing_utility_before_fairness_penalty": audit.get(
+                    "base_sensing_utility_before_fairness_penalty"
+                ),
+                "penalized_sensing_utility_after_fairness_penalty": audit.get(
+                    "penalized_sensing_utility_after_fairness_penalty"
+                ),
+                "relative_fairness_is_fatal": audit.get(
+                    "relative_fairness_is_fatal"
+                ),
+                "hard_postchecks_all_passed": audit.get(
+                    "hard_postchecks_all_passed"
+                ),
+                "actual_hbf_reward_authority_confirmed": audit.get(
+                    "actual_hbf_reward_authority_confirmed"
+                ),
                 "worst_sensing_object_hbf": audit.get(
                     "worst_sensing_object_hbf"
                 ),

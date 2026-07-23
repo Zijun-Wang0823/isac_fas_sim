@@ -727,6 +727,13 @@ def transition_provenance(config, env) -> dict[str, Any]:
             config
         ),
         "sensing_absolute_secondary_cap": config.sensing_absolute_secondary_cap,
+        "sensing_relative_fairness_ratio": (
+            config.sensing_relative_fairness_ratio
+        ),
+        "sensing_relative_fairness_penalty_weight": (
+            config.sensing_relative_fairness_penalty_weight
+        ),
+        "relative_fairness_is_fatal": False,
         "sensing_absolute_floor_enabled": config.sensing_absolute_floor_enabled,
         "reward_authority": "realized_factorized_hbf",
     }

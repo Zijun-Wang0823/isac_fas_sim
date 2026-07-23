@@ -35,10 +35,10 @@ from solvers.hbf_full_covariance import (
 from train.stage1_common import config_hash
 
 
-PHYSICAL_HASH = "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f"
+PHYSICAL_HASH = "0504ebdef5e57e2a4f22e964ccc4371ac817de76d11bf79dc9ae8d8512b2232d"
 M3_HASH = "c29891ff6ebd43c9c7391d9d7c00b3bff39216244df2c4c54609b1a8c9b35ba3"
 A2_HASH = "50d0b1eb0673fc2966d43db3ac3f102aeae736aaf01e83324a7d75c3638febb9"
-NEW_M4_HASH = "24e40f47a78c6f88cfe8d242ffe5685094fbc37ba00fcd11950cf077a531e142"
+NEW_M4_HASH = "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
 
 
 def _config(**overrides):
@@ -222,8 +222,14 @@ def test_floor_utility_and_disabled_semantics_share_one_formula():
         [0.1, 0.0],
         atol=1.0e-10,
     )
-    assert metrics["sensing_utility"] == pytest.approx(
+    assert metrics[
+        "base_sensing_utility_before_fairness_penalty"
+    ] == pytest.approx(
         0.3 + 0.05 * 0.4 - 0.1
+    )
+    assert metrics["sensing_utility"] == pytest.approx(
+        metrics["base_sensing_utility_before_fairness_penalty"]
+        - metrics["fairness_penalty"]
     )
 
     disabled = dataclasses.replace(
@@ -239,8 +245,14 @@ def test_floor_utility_and_disabled_semantics_share_one_formula():
         pair, disabled_context
     )
     assert disabled_metrics["absolute_floor_total_slack"] == 0.0
-    assert disabled_metrics["sensing_utility"] == pytest.approx(
+    assert disabled_metrics[
+        "base_sensing_utility_before_fairness_penalty"
+    ] == pytest.approx(
         0.3 + 0.05 * 0.4
+    )
+    assert disabled_metrics["sensing_utility"] == pytest.approx(
+        disabled_metrics["base_sensing_utility_before_fairness_penalty"]
+        - disabled_metrics["fairness_penalty"]
     )
 
 

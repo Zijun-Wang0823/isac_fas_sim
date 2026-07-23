@@ -20,8 +20,8 @@ from train.train_continuous_layer1 import canonical_reward_breakdown, hbf_interv
 
 M4_MODE = "fixed_analog_full_covariance_sensing_first"
 EXPECTED = {
-    "effective_hbf_algorithm_hash": "24f6da67720a720471378fdf48eab1287a8e24dec7bb5f3eeef4a7b03294eaf2",
-    "hbf_algorithm_hash_schema": "mode_specific_v3",
+    "effective_hbf_algorithm_hash": "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae",
+    "hbf_algorithm_hash_schema": "mode_specific_v7",
 }
 
 
@@ -60,7 +60,7 @@ def _mini_config():
     )
 
 
-def test_actual_grouped_ttd_interval_and_checkpoint_share_normalized_v3(tmp_path):
+def test_actual_grouped_ttd_interval_and_checkpoint_share_current_identity(tmp_path):
     config = _mini_config()
     env = make_stage1_env(config, make_stage1_scenario(config, 20202), hbf_mode=M4_MODE)
     action = ContinuousPlacementTopAction(

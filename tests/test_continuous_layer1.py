@@ -74,8 +74,8 @@ from diagnostics.continuous_initial_placement_probe import (
 from diagnostics.continuous_heldout_evaluator import _run_branch
 
 
-EXPECTED_OLD_HASH = "af2cf5fe1b69111c6b31e293fd751aaf7d9a070c51cd99c8729130d64d3bb184"
-EXPECTED_CONTINUOUS_HASH = "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f"
+EXPECTED_OLD_HASH = "9532a57abc388b01fe834b23cbadd9635bf857e21a0792134bb96d9251eaa1c0"
+EXPECTED_CONTINUOUS_HASH = "0504ebdef5e57e2a4f22e964ccc4371ac817de76d11bf79dc9ae8d8512b2232d"
 
 
 def test_continuous_config_exact_values_and_old_hash_compatibility():

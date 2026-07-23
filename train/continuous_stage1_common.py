@@ -23,6 +23,7 @@ from core.continuous_ports import (
     validate_continuous_positions,
 )
 from core.sensing_objective import (
+    LEGACY_FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION,
     NORMALIZED_SENSING_OBJECTIVE_SCHEMA_VERSION,
     resolve_sensing_objective_schema_version,
 )
@@ -1156,9 +1157,16 @@ def migrate_continuous_checkpoint_hbf_implementation(
     *,
     expected_source_hbf_hash: str,
     expected_source_hbf_schema: str,
+    expected_source_config_hash: str | None = None,
+    expected_source_sensing_schema: str | None = None,
+    expected_source_reward_contract: dict[str, Any] | None = None,
+    migration_classification: str = (
+        "hbf_implementation_metadata_migration_only"
+    ),
     checkpoint_provenance: dict[str, Any] | None = None,
+    preserve_scheduler_calibration_on_identity_only_change: bool = False,
 ) -> tuple[ContinuousCheckpointPaths, dict[str, Any]]:
-    """Migrate only an audited HBF numerical-implementation identity change."""
+    """Migrate an audited HBF/reward contract without changing learner state."""
 
     destination = Path(destination)
     if destination.exists():
@@ -1201,25 +1209,35 @@ def migrate_continuous_checkpoint_hbf_implementation(
     }
     if target_runtime["effective_hbf_algorithm_hash"] == expected_source_hbf_hash:
         raise ValueError("HBF migration target implementation is unchanged")
-    expected_unchanged = {
-        "config_hash": config_hash(config),
+    expected_source_contract = {
+        "config_hash": (
+            config_hash(config)
+            if expected_source_config_hash is None
+            else str(expected_source_config_hash)
+        ),
         "sensing_objective_mode": str(config.sensing_objective_mode),
         "sensing_objective_schema_version": (
             resolve_sensing_objective_schema_version(config)
+            if expected_source_sensing_schema is None
+            else str(expected_source_sensing_schema)
         ),
-        "reward_contract": _continuous_reward_contract(config),
+        "reward_contract": (
+            _continuous_reward_contract(config)
+            if expected_source_reward_contract is None
+            else copy.deepcopy(expected_source_reward_contract)
+        ),
         "normalization_state": _continuous_normalization_state(config),
         "realized_gap_schema_version": target_runtime["realized_gap_schema_version"],
     }
     for owner, document in (("metadata", metadata), ("sidecar", state)):
         mismatches = {
             key: (document.get(key), value)
-            for key, value in expected_unchanged.items()
+            for key, value in expected_source_contract.items()
             if document.get(key) != value
         }
         if mismatches:
             raise ValueError(
-                f"HBF migration {owner} changed non-HBF contract: {mismatches}"
+                f"HBF migration {owner} source contract mismatch: {mismatches}"
             )
 
     policy.load(source.actor)
@@ -1272,21 +1290,51 @@ def migrate_continuous_checkpoint_hbf_implementation(
     shutil.copyfile(source.actor, actor_path)
     shutil.copyfile(source.critic, critic_path)
     migration = {
-        "classification": "hbf_implementation_metadata_migration_only",
+        "classification": str(migration_classification),
         "source_checkpoint": str(source.metadata.resolve()),
         "source_hbf": expected_source,
         "target_hbf": target_runtime,
+        "source_contract": expected_source_contract,
+        "target_contract": {
+            "config_hash": config_hash(config),
+            "sensing_objective_mode": str(config.sensing_objective_mode),
+            "sensing_objective_schema_version": (
+                resolve_sensing_objective_schema_version(config)
+            ),
+            "reward_contract": _continuous_reward_contract(config),
+            "normalization_state": _continuous_normalization_state(config),
+            "realized_gap_schema_version": (
+                target_runtime["realized_gap_schema_version"]
+            ),
+        },
         "source_file_hashes": {
             key: actual for key, (actual, _) in source_files.items()
         },
         "verified_source_identity": source_identity,
     }
+    migrated_environment_snapshot = None
+    if preserve_scheduler_calibration_on_identity_only_change:
+        migrated_environment_snapshot, environment_migration = (
+            migrate_environment_snapshot_hbf_identity(
+                state["environment_snapshot"],
+                env,
+                config,
+            )
+        )
+        migration["environment_snapshot_migration"] = environment_migration
     migrated_provenance = copy.deepcopy(checkpoint_provenance or {})
     migrated_provenance["checkpoint_hbf_implementation_migration"] = copy.deepcopy(
         migration
     )
     migrated_state = copy.deepcopy(state)
     migrated_state.update(target_runtime)
+    migrated_state["config_hash"] = config_hash(config)
+    migrated_state["sensing_objective_schema_version"] = (
+        resolve_sensing_objective_schema_version(config)
+    )
+    migrated_state["reward_contract"] = _continuous_reward_contract(config)
+    if migrated_environment_snapshot is not None:
+        migrated_state["environment_snapshot"] = migrated_environment_snapshot
     if isinstance(migrated_state.get("hbf_runtime_metadata"), dict):
         migrated_state["hbf_runtime_metadata"].update(target_runtime)
     migrated_state["checkpoint_provenance"] = copy.deepcopy(migrated_provenance)
@@ -1295,6 +1343,16 @@ def migrate_continuous_checkpoint_hbf_implementation(
 
     migrated_metadata = copy.deepcopy(metadata)
     migrated_metadata.update(target_runtime)
+    migrated_metadata["config_hash"] = config_hash(config)
+    migrated_metadata["sensing_objective_schema_version"] = (
+        resolve_sensing_objective_schema_version(config)
+    )
+    migrated_metadata["reward_contract"] = _continuous_reward_contract(config)
+    migrated_metadata["heuristic_layer2_identity_hash"] = (
+        heuristic_layer2_checksum(env.scheduler, config)
+    )
+    if isinstance(migrated_metadata.get("hbf_runtime_metadata"), dict):
+        migrated_metadata["hbf_runtime_metadata"].update(target_runtime)
     migrated_metadata["actor_file"] = actor_path.name
     migrated_metadata["critic_file"] = critic_path.name
     migrated_metadata["environment_state_file"] = state_path.name
@@ -1335,7 +1393,36 @@ def migrate_continuous_checkpoint_hbf_implementation(
             loaded_state.get("environment_snapshot")
         ),
     }
-    if migrated_identity != source_identity:
+    identity_fields = set(source_identity) - {"environment_snapshot_hash"}
+    identity_mismatches = {
+        key: (source_identity[key], migrated_identity[key])
+        for key in identity_fields
+        if source_identity[key] != migrated_identity[key]
+    }
+    expected_environment_hash = (
+        source_identity["environment_snapshot_hash"]
+        if migrated_environment_snapshot is None
+        else migration["environment_snapshot_migration"][
+            "target_environment_snapshot_hash"
+        ]
+    )
+    environment_semantic_match = True
+    if migrated_environment_snapshot is not None:
+        environment_semantic_match = (
+            _semantic_value_sha256(loaded_state.get("environment_snapshot"))
+            == migration["environment_snapshot_migration"][
+                "target_environment_snapshot_semantic_hash"
+            ]
+        )
+    if (
+        identity_mismatches
+        or (
+            migrated_environment_snapshot is None
+            and migrated_identity["environment_snapshot_hash"]
+            != expected_environment_hash
+        )
+        or not environment_semantic_match
+    ):
         raise ValueError(
             "HBF migration changed learner, RNG, counter, rollout, or environment state"
         )
@@ -1344,6 +1431,12 @@ def migrate_continuous_checkpoint_hbf_implementation(
         "source_identity": source_identity,
         "migrated_identity": migrated_identity,
         "identity_preserved": True,
+        "environment_snapshot_identity_only_migration": bool(
+            migrated_environment_snapshot is not None
+        ),
+        "environment_snapshot_semantic_reload_match": (
+            environment_semantic_match
+        ),
         "ordinary_reload_verified": True,
         "migrated_checkpoint_files": {
             "actor": _file_sha256(actor_path),
@@ -1358,11 +1451,145 @@ def migrate_continuous_checkpoint_hbf_implementation(
     return migrated_paths, report
 
 
+def migrate_environment_snapshot_hbf_identity(
+    snapshot: dict[str, Any],
+    env: ProtocolEnv,
+    config: SystemConfig,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Translate acceptance-only HBF identity without resetting calibration."""
+
+    migrated = copy.deepcopy(snapshot)
+    scheduler_state = migrated.get("scheduler_state")
+    if not isinstance(scheduler_state, dict):
+        raise ValueError("environment snapshot is missing scheduler state")
+    calibration_fields = (
+        "hbf_realizability_factor",
+        "hbf_calibration_sample_counts",
+        "safe_factor_prior",
+        "safe_residual_samples",
+        "safe_residual_sample_counts",
+        "safe_residual_total_counts",
+    )
+    source_calibration_hash = _value_sha256(
+        {
+            key: scheduler_state.get(key)
+            for key in calibration_fields
+        }
+    )
+    source_environment_hash = _value_sha256(snapshot)
+    source_environment_semantic_hash = _semantic_value_sha256(snapshot)
+
+    for key in env._HBF_RUNTIME_FIELDS:
+        if hasattr(env, key):
+            migrated[key] = copy.deepcopy(getattr(env, key))
+    scheduler_state["config"] = config
+    scheduler_state["hbf_algorithm_hash"] = str(env.hbf_algorithm_hash)
+    scheduler_state["realized_gap_schema_version"] = str(
+        env.realized_gap_schema_version
+    )
+    _translate_scheduler_calibration_identity(
+        scheduler_state,
+        hbf_hash=env.hbf_algorithm_hash,
+        gap_schema=env.realized_gap_schema_version,
+    )
+    target_calibration_hash = _value_sha256(
+        {
+            key: scheduler_state.get(key)
+            for key in calibration_fields
+        }
+    )
+    if target_calibration_hash != source_calibration_hash:
+        raise ValueError("HBF identity migration changed scheduler calibration values")
+    return migrated, {
+        "classification": "acceptance_only_hbf_identity_translation",
+        "source_environment_snapshot_hash": source_environment_hash,
+        "target_environment_snapshot_hash": _value_sha256(migrated),
+        "source_environment_snapshot_semantic_hash": (
+            source_environment_semantic_hash
+        ),
+        "target_environment_snapshot_semantic_hash": (
+            _semantic_value_sha256(migrated)
+        ),
+        "scheduler_calibration_values_preserved": True,
+        "source_scheduler_calibration_hash": source_calibration_hash,
+        "target_scheduler_calibration_hash": target_calibration_hash,
+        "target_hbf_algorithm_hash": str(env.hbf_algorithm_hash),
+        "target_realized_gap_schema_version": str(
+            env.realized_gap_schema_version
+        ),
+    }
+
+
+def _translate_scheduler_calibration_identity(
+    scheduler_state: dict[str, Any],
+    *,
+    hbf_hash: str,
+    gap_schema: str,
+) -> None:
+    for container in (
+        scheduler_state,
+        scheduler_state.get("_audit_prior_state"),
+        scheduler_state.get("audit_prior_state"),
+    ):
+        if not isinstance(container, dict):
+            continue
+        container["hbf_algorithm_hash"] = str(hbf_hash)
+        container["realized_gap_schema_version"] = str(gap_schema)
+        calibration_source = container.get("calibration_source")
+        if isinstance(calibration_source, dict):
+            calibration_source["hbf_algorithm_hash"] = str(hbf_hash)
+            calibration_source["active_hbf_hash"] = str(hbf_hash)
+            calibration_source["active_gap_schema"] = str(gap_schema)
+
+
 def _continuous_reward_contract(config: SystemConfig) -> dict[str, Any]:
     return {
         "sensing_objective_mode": str(config.sensing_objective_mode),
         "sensing_objective_schema_version": (
             resolve_sensing_objective_schema_version(config)
+        ),
+        "sensing_absolute_min_weight": float(
+            config.sensing_absolute_min_weight
+        ),
+        "sensing_absolute_mean_weight": float(
+            config.sensing_absolute_mean_weight
+        ),
+        "sensing_absolute_secondary_cap": float(
+            config.sensing_absolute_secondary_cap
+        ),
+        "sensing_relative_fairness_ratio": float(
+            config.sensing_relative_fairness_ratio
+        ),
+        "sensing_relative_fairness_penalty_weight": float(
+            config.sensing_relative_fairness_penalty_weight
+        ),
+        "relative_fairness_acceptance": (
+            "nonfatal_when_finite_and_all_hard_checks_pass"
+        ),
+        "relative_fairness_penalty": (
+            "lambda_times_capped_max_normalized_shortfall"
+        ),
+        "sensing_absolute_floor_enabled": bool(
+            config.sensing_absolute_floor_enabled
+        ),
+        "sensing_absolute_floor": config.sensing_absolute_floor,
+        "reward_authority": "realized_factorized_hbf",
+        "base_sensing_utility_preserved": True,
+        "final_sensing_utility": (
+            "base_sensing_utility_minus_bounded_relative_fairness_penalty"
+        ),
+    }
+
+
+def legacy_fixed_reference_reward_contract(
+    config: SystemConfig,
+) -> dict[str, Any]:
+    """Return the exact pre-soft-fairness checkpoint reward contract."""
+
+    return {
+        "sensing_objective_mode": str(config.sensing_objective_mode),
+        "sensing_objective_schema_version": (
+            LEGACY_FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION
         ),
         "sensing_absolute_min_weight": float(
             config.sensing_absolute_min_weight
@@ -1457,3 +1684,77 @@ def _value_sha256(value: Any) -> str:
     return hashlib.sha256(
         pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL)
     ).hexdigest()
+
+
+def _semantic_value_sha256(value: Any) -> str:
+    digest = hashlib.sha256()
+    _update_semantic_digest(digest, value)
+    return digest.hexdigest()
+
+
+def _update_semantic_digest(digest: Any, value: Any) -> None:
+    if value is None:
+        digest.update(b"none")
+        return
+    if isinstance(value, np.ndarray):
+        array = np.ascontiguousarray(value)
+        digest.update(b"array")
+        digest.update(str(array.dtype).encode("ascii"))
+        digest.update(str(array.shape).encode("ascii"))
+        digest.update(array.tobytes())
+        return
+    if isinstance(value, np.generic):
+        _update_semantic_digest(digest, value.item())
+        return
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        digest.update(
+            f"dataclass:{type(value).__module__}.{type(value).__qualname__}".encode(
+                "utf-8"
+            )
+        )
+        for field in dataclasses.fields(value):
+            digest.update(field.name.encode("utf-8"))
+            _update_semantic_digest(digest, getattr(value, field.name))
+        return
+    if isinstance(value, dict):
+        digest.update(b"dict")
+        for key in sorted(value, key=lambda item: str(item)):
+            _update_semantic_digest(digest, key)
+            _update_semantic_digest(digest, value[key])
+        return
+    if isinstance(value, (list, tuple)):
+        digest.update(b"list" if isinstance(value, list) else b"tuple")
+        for item in value:
+            _update_semantic_digest(digest, item)
+        return
+    if isinstance(value, (set, frozenset)):
+        digest.update(b"set")
+        for item in sorted(value, key=repr):
+            _update_semantic_digest(digest, item)
+        return
+    if isinstance(value, Path):
+        digest.update(b"path")
+        digest.update(str(value).encode("utf-8"))
+        return
+    if isinstance(value, bytes):
+        digest.update(b"bytes")
+        digest.update(value)
+        return
+    if isinstance(value, (str, bool, int, float, complex)):
+        digest.update(type(value).__name__.encode("ascii"))
+        digest.update(repr(value).encode("ascii"))
+        return
+    if hasattr(value, "__dict__"):
+        digest.update(
+            f"object:{type(value).__module__}.{type(value).__qualname__}".encode(
+                "utf-8"
+            )
+        )
+        _update_semantic_digest(digest, vars(value))
+        return
+    digest.update(
+        f"fallback:{type(value).__module__}.{type(value).__qualname__}:".encode(
+            "utf-8"
+        )
+    )
+    digest.update(repr(value).encode("utf-8"))

@@ -598,6 +598,76 @@ def realized_hbf_gap_and_metrics(
                 if actual_hbf_metric_available
                 else None
             ),
+            "relative_fairness_target": (
+                sensing_metrics.get("relative_fairness_target")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "q_rel_by_object": (
+                sensing_metrics.get("q_rel_by_object")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "q_rel_mean": (
+                sensing_metrics.get("q_rel_mean")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "relative_fairness_required_by_object": (
+                sensing_metrics.get("relative_fairness_required_by_object")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "relative_fairness_margin_by_object": (
+                sensing_metrics.get("relative_fairness_margin_by_object")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "minimum_relative_fairness_margin": (
+                sensing_metrics.get("minimum_relative_fairness_margin")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "first_failed_relative_fairness_object": (
+                sensing_metrics.get("first_failed_relative_fairness_object")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "relative_fairness_satisfied": (
+                sensing_metrics.get("relative_fairness_satisfied")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "fairness_deficit": (
+                sensing_metrics.get("fairness_deficit")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "lambda_fair": (
+                sensing_metrics.get("lambda_fair")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "fairness_penalty": (
+                sensing_metrics.get("fairness_penalty")
+                if actual_hbf_metric_available
+                else None
+            ),
+            "base_sensing_utility_before_fairness_penalty": (
+                sensing_metrics.get(
+                    "base_sensing_utility_before_fairness_penalty"
+                )
+                if actual_hbf_metric_available
+                else None
+            ),
+            "penalized_sensing_utility_after_fairness_penalty": (
+                sensing_metrics.get(
+                    "penalized_sensing_utility_after_fairness_penalty"
+                )
+                if actual_hbf_metric_available
+                else None
+            ),
+            "relative_fairness_is_fatal": False,
             "sensing_absolute_floor_slack_hbf_by_object": (
                 sensing_metrics.get("absolute_floor_slack_by_object")
                 if actual_hbf_metric_available

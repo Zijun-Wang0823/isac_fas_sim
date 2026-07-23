@@ -145,6 +145,7 @@ sensing_absolute_min_weight: 1.0
 sensing_absolute_mean_weight: 0.05
 sensing_absolute_secondary_cap: 1.0
 sensing_relative_fairness_ratio: 0.95
+sensing_relative_fairness_penalty_weight: 0.05
 sensing_absolute_floor_enabled: false
 sensing_absolute_floor: null
 sensing_absolute_floor_lock_tolerance: 1.0e-8

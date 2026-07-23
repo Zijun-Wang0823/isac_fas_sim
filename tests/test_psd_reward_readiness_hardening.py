@@ -28,10 +28,10 @@ from solvers.hbf_full_covariance import (
 from train.stage1_common import config_hash
 
 
-PHYSICAL_HASH = "1f1bdc1b2d3b6d929154c2d52173dff4fa8d01805d86388dd78d01b463ca368f"
+PHYSICAL_HASH = "0504ebdef5e57e2a4f22e964ccc4371ac817de76d11bf79dc9ae8d8512b2232d"
 M3_HASH = "c29891ff6ebd43c9c7391d9d7c00b3bff39216244df2c4c54609b1a8c9b35ba3"
 A2_HASH = "50d0b1eb0673fc2966d43db3ac3f102aeae736aaf01e83324a7d75c3638febb9"
-M4_HASH = "02f4c75dac6497756407530d3758d8c746589ede29f158a19621f5b5dd88a17d"
+M4_HASH = "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
 
 
 def _fixed_metrics(q_abs, *, cap=1.0):
@@ -139,7 +139,9 @@ def test_capped_secondary_equals_uncapped_below_cap():
     assert metrics["q_abs_capped_by_object"] == pytest.approx(
         metrics["q_abs_by_object"]
     )
-    assert metrics["sensing_utility"] == pytest.approx(
+    assert metrics[
+        "base_sensing_utility_before_fairness_penalty"
+    ] == pytest.approx(
         context.min_weight * 0.3 + context.mean_weight * 0.4
     )
 
@@ -149,7 +151,9 @@ def test_single_object_outlier_cannot_dominate_capped_mean():
     assert metrics["q_abs_by_object"][1] == pytest.approx(50.0)
     assert metrics["q_abs_capped_by_object"] == pytest.approx([0.25, 1.0])
     assert metrics["q_abs_capped_mean"] == pytest.approx(0.625)
-    assert metrics["sensing_utility"] == pytest.approx(
+    assert metrics[
+        "base_sensing_utility_before_fairness_penalty"
+    ] == pytest.approx(
         0.25 + context.mean_weight * 0.625
     )
 
@@ -157,7 +161,9 @@ def test_single_object_outlier_cannot_dominate_capped_mean():
 def test_primary_minimum_term_remains_uncapped():
     _, context, metrics = _fixed_metrics([2.0, 3.0])
     assert metrics["q_abs_min"] == pytest.approx(2.0)
-    assert metrics["sensing_utility"] == pytest.approx(
+    assert metrics[
+        "base_sensing_utility_before_fairness_penalty"
+    ] == pytest.approx(
         context.min_weight * 2.0 + context.mean_weight * 1.0
     )
 
@@ -172,7 +178,10 @@ def test_solver_auxiliary_and_realized_reward_share_cap_formula():
     )
     problem.solve(solver="CLARABEL")
     _, _, metrics = _fixed_metrics(quality)
-    assert problem.value == pytest.approx(metrics["sensing_utility"], abs=1.0e-7)
+    assert problem.value == pytest.approx(
+        metrics["base_sensing_utility_before_fairness_penalty"],
+        abs=1.0e-7,
+    )
 
 
 def test_raw_q_abs_diagnostics_are_not_clipped():
@@ -322,5 +331,5 @@ def test_physical_m3_a2_and_new_m4_provenance_are_coherent():
     assert FROZEN_A2_ANALOG_ALGORITHM_HASH == A2_HASH
     assert provenance == {
         "effective_hbf_algorithm_hash": M4_HASH,
-        "hbf_algorithm_hash_schema": "mode_specific_v6",
+        "hbf_algorithm_hash_schema": "mode_specific_v7",
     }

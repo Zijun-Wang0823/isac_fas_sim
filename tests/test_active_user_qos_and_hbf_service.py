@@ -24,7 +24,7 @@ from train.stage1_common import (
 )
 
 
-FIXED_CONFIG_HASH = "af2cf5fe1b69111c6b31e293fd751aaf7d9a070c51cd99c8729130d64d3bb184"
+FIXED_CONFIG_HASH = "9532a57abc388b01fe834b23cbadd9635bf857e21a0792134bb96d9251eaa1c0"
 
 
 def config():

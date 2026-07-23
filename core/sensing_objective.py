@@ -21,8 +21,12 @@ WEIGHTED_SUM_SENSING_OBJECTIVE_SCHEMA_VERSION = "weighted_sum_illumination_v1"
 NORMALIZED_SENSING_OBJECTIVE_SCHEMA_VERSION = "normalized_object_min_mean_v1"
 # Backward-compatible alias for callers that explicitly mean the normalized mode.
 SENSING_OBJECTIVE_SCHEMA_VERSION = NORMALIZED_SENSING_OBJECTIVE_SCHEMA_VERSION
-FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION = (
+LEGACY_FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION = (
     "fixed_reference_fair_absolute_capped_secondary_v2"
+)
+FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION = (
+    "fixed_reference_absolute_capped_secondary_nonfatal_relative_fairness_"
+    "lambda_0p05_actual_hbf_v3"
 )
 
 
@@ -99,6 +103,7 @@ class SensingObjectiveContext:
     fixed_reference_hash: str
     fixed_reference_valid: bool
     relative_fairness_ratio: float
+    relative_fairness_penalty_weight: float
     absolute_floor_enabled: bool
     absolute_floor: float | None
     absolute_floor_lock_tolerance: float
@@ -179,6 +184,9 @@ class SensingObjectiveContext:
             ],
             "sensing_fixed_reference_valid": self.fixed_reference_valid,
             "sensing_relative_fairness_ratio": self.relative_fairness_ratio,
+            "sensing_relative_fairness_penalty_weight": (
+                self.relative_fairness_penalty_weight
+            ),
             "sensing_absolute_floor_enabled": self.absolute_floor_enabled,
             "sensing_absolute_floor_active": self.absolute_floor_active,
             "sensing_absolute_floor": self.absolute_floor,
@@ -358,6 +366,9 @@ def build_sensing_objective_context(
         fixed_reference_hash=fixed_hash,
         fixed_reference_valid=fixed_valid,
         relative_fairness_ratio=config.sensing_relative_fairness_ratio,
+        relative_fairness_penalty_weight=(
+            config.sensing_relative_fairness_penalty_weight
+        ),
         absolute_floor_enabled=config.sensing_absolute_floor_enabled,
         absolute_floor=config.sensing_absolute_floor,
         absolute_floor_lock_tolerance=(
@@ -585,6 +596,49 @@ def sensing_metrics_from_pair_illumination(
         if rel_valid and rel_mean is not None
         else None
     )
+    fairness_required = np.full(illumination.shape, np.nan, dtype=float)
+    fairness_margin = np.full(illumination.shape, np.nan, dtype=float)
+    fairness_shortfall = np.full(illumination.shape, np.nan, dtype=float)
+    fairness_normalized_shortfall = np.full(
+        illumination.shape, np.nan, dtype=float
+    )
+    if rel_valid and rel_mean is not None:
+        required_value = context.relative_fairness_ratio * rel_mean
+        normalizer = max(required_value, 1.0e-12)
+        for u in context.required_object_indices:
+            fairness_required[u] = required_value
+            fairness_margin[u] = q_rel[u] - required_value
+            fairness_shortfall[u] = max(required_value - q_rel[u], 0.0)
+            fairness_normalized_shortfall[u] = (
+                fairness_shortfall[u] / normalizer
+            )
+        required_margins = np.asarray(
+            [fairness_margin[u] for u in context.required_object_indices],
+            dtype=float,
+        )
+        required_shortfalls = np.asarray(
+            [
+                fairness_normalized_shortfall[u]
+                for u in context.required_object_indices
+            ],
+            dtype=float,
+        )
+        minimum_fairness_margin = float(np.min(required_margins))
+        failed = np.flatnonzero(required_margins < 0.0)
+        first_failed_fairness_object = (
+            int(context.required_object_indices[int(failed[0])])
+            if failed.size
+            else None
+        )
+        fairness_deficit = min(
+            float(np.max(required_shortfalls, initial=0.0)), 1.0
+        )
+        relative_fairness_satisfied_all = bool(not failed.size)
+    else:
+        minimum_fairness_margin = None
+        first_failed_fairness_object = None
+        fairness_deficit = None
+        relative_fairness_satisfied_all = False
 
     abs_required = np.asarray(
         [q_abs[u] for u in context.required_object_indices], dtype=float
@@ -644,6 +698,21 @@ def sensing_metrics_from_pair_illumination(
         selected_utility = normalized_utility
     elif context.uses_fixed_reference:
         selected_utility = absolute_utility
+    base_sensing_utility = selected_utility
+    fairness_penalty = (
+        context.relative_fairness_penalty_weight * fairness_deficit
+        if context.uses_fixed_reference and fairness_deficit is not None
+        else 0.0
+        if not context.uses_fixed_reference
+        else None
+    )
+    penalized_sensing_utility = (
+        float(base_sensing_utility) - float(fairness_penalty)
+        if base_sensing_utility is not None and fairness_penalty is not None
+        else None
+    )
+    if context.uses_fixed_reference:
+        selected_utility = penalized_sensing_utility
     worst = (
         int(
             context.required_object_indices[int(np.argmin(required_values))]
@@ -674,8 +743,33 @@ def sensing_metrics_from_pair_illumination(
         "q_abs_secondary_cap": context.absolute_secondary_cap,
         "q_rel_by_object": [_finite_or_none(value) for value in q_rel],
         "q_rel_mean": rel_mean,
+        "relative_fairness_target": context.relative_fairness_ratio,
+        "relative_fairness_required_by_object": [
+            _finite_or_none(value) for value in fairness_required
+        ],
+        "relative_fairness_margin_by_object": [
+            _finite_or_none(value) for value in fairness_margin
+        ],
+        "minimum_relative_fairness_margin": minimum_fairness_margin,
+        "first_failed_relative_fairness_object": (
+            first_failed_fairness_object
+        ),
+        "relative_fairness_satisfied": relative_fairness_satisfied_all,
         "relative_fairness_ratio": relative_fairness_ratio,
         "relative_fairness_satisfied_by_object": relative_fairness_satisfied,
+        "fairness_deficit": fairness_deficit,
+        "lambda_fair": context.relative_fairness_penalty_weight,
+        "fairness_penalty": fairness_penalty,
+        "base_sensing_utility_before_fairness_penalty": (
+            None
+            if base_sensing_utility is None
+            else float(base_sensing_utility)
+        ),
+        "penalized_sensing_utility_after_fairness_penalty": (
+            penalized_sensing_utility
+        ),
+        "relative_fairness_is_fatal": False,
+        "relative_fairness_diagnostics_finite": rel_valid,
         "absolute_floor_slack_by_object": [
             _finite_or_none(value) for value in floor_slack
         ],

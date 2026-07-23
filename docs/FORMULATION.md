@@ -1579,8 +1579,8 @@ The old current-placement quantity is retained as
 q_rel[u] = G_u / (G_current_ref[u] + epsilon_fixed).
 ```
 
-It is not maximized and does not enter either reward. It appears only in the
-affine fairness constraints
+It is not maximized. The Stage-2 formulation remains unchanged and continues
+to include the affine fairness constraints
 
 ```text
 q_rel[u] >= beta_fair mean_v(q_rel[v]),  beta_fair = 0.95.
@@ -1588,7 +1588,9 @@ q_rel[u] >= beta_fair mean_v(q_rel[v]),  beta_fair = 0.95.
 
 All denominators are constants inside one Stage-2 solve. Assignment masks,
 required-object coverage, communication gamma, active-user rate targets, PSD
-constraints, and exact Gram-weighted physical power remain unchanged.
+constraints, and exact Gram-weighted physical power remain unchanged. After
+the solve, finite relative-fairness deficits are nonfatal and enter only the
+bounded actual-HBF reward penalty in Section 22.6.5.
 
 ### 22.6.1 Absolute floor and Stage 2A/2B
 
@@ -1614,31 +1616,33 @@ factorization, the shared context recomputes the realized utility used by both
 fast and top rewards:
 
 ```text
-U_s_HBF = lambda_min min_u(q_abs_HBF[u])
-        + lambda_mean mean_u(min(q_abs_HBF[u], q_cap))
-        - lambda_floor sum_u xi_floor_HBF[u].
+U_s_base_HBF = lambda_min min_u(q_abs_HBF[u])
+             + lambda_mean mean_u(min(q_abs_HBF[u], q_cap))
+             - lambda_floor sum_u xi_floor_HBF[u].
 ```
 
 The fixed reference, object set, assignment weights, floor, minimum, and mean
-are identical in Stage 2 and reward evaluation. `q_rel` remains diagnostic and
-fairness-only. Switching time, movement energy, queue terms, communication QoS,
-and every communication reward term are unchanged; no communication-power
-penalty is added.
+are identical in Stage 2 and reward evaluation. Section 22.6.5 subtracts the
+bounded relative-fairness penalty from this preserved base utility. Switching
+time, movement energy, queue terms, communication QoS, and every communication
+reward term are unchanged; no communication-power penalty is added.
 
 ### 22.6.2 Candidate recovery and reward authority
 
-Every Stage-2 candidate follows this deterministic sequence:
+Every Stage-2 candidate has the following existing recovery sequence:
 
 ```text
-primary solve and transformed/original postchecks
-cold primary retry and the same postchecks, if the candidate failed
-configured fallback on the same Gram-whitened problem and the same postchecks
+primary solve and transformed/original hard postchecks
+cold primary retry and the same postchecks, if a hard postcheck failed
+configured fallback on the same Gram-whitened problem, if recovery is enabled
 ```
 
 No candidate proceeds to factorization unless all transformed and original
-checks pass. Solver, warm-start state, status, runtime, iterations, objective,
-postchecks, and failure reason are stored separately for every attempt. Solver
-tolerances are not globally loosened.
+hard checks pass. A finite relative-fairness miss is exported as a soft
+diagnostic and does not trigger the cold retry or fallback. Solver, warm-start
+state, status, runtime, iterations, objective, postchecks, and failure reason
+are stored separately for every attempt. Solver tolerances are not globally
+loosened.
 
 Only actual factorized HBF metrics are reward-authoritative. If factorization
 is not reached, `sensing_utility_hbf`, `q_abs_hbf_by_object`, and
@@ -1689,13 +1693,53 @@ lambda_min tau_abs + lambda_mean mean_u(z_abs[u]).
 meaningful. They simply receive no additional secondary-mean credit above the
 reference level. After factorization, reward evaluation applies the identical
 cap, object set, fixed reference, and weights. The current-placement `q_rel`
-quantity remains fairness-only and never enters reward.
+quantity remains absent from the base utility and enters only the bounded
+penalty in Section 22.6.5.
 
 The absolute-floor implementation is retained for experiments, but the
 canonical practical configuration keeps it disabled with a null floor. It is
 not used by readiness diagnostics in the current stage.
 
-### 22.6.5 Tiny PSD repair and readiness semantics
+### 22.6.5 Bounded nonfatal relative-fairness penalty
+
+Candidate acceptance separates the finite relative-fairness diagnostic from
+the hard numerical and physical postchecks. A finite miss never sets the raw
+candidate invalid by itself, never nulls actual-HBF utility, and never causes
+an additional CLARABEL or SCS invocation. Nonfinite `q_rel` remains a hard
+numerical failure. Factorization, actual-HBF finite values, PSD reconstruction,
+physical power, scheduled gamma, active-user rate, and reward authority remain
+fatal checks.
+
+The authoritative factorized-HBF values define
+
+```text
+q_rel_mean = mean_u(q_rel[u])
+required[u] = beta_fair q_rel_mean
+margin[u] = q_rel[u] - required[u]
+shortfall[u] = max(required[u] - q_rel[u], 0)
+normalizer = max(beta_fair q_rel_mean, 1e-12)
+normalized_shortfall[u] = shortfall[u] / normalizer
+fairness_deficit = min(max_u normalized_shortfall[u], 1)
+lambda_fair = 0.05
+fairness_penalty = lambda_fair fairness_deficit
+U_s_HBF = U_s_base_HBF - fairness_penalty.
+```
+
+The denominator guard defines a finite near-zero-mean case only; it does not
+replace or repair nonfinite values. Thus the penalty lies in `[0,0.05]`, and a
+fairness-satisfied interval has exactly zero penalty and preserves the previous
+base reward. The canonical reward schema is
+`fixed_reference_absolute_capped_secondary_nonfatal_relative_fairness_lambda_0p05_actual_hbf_v3`.
+The M4 effective hash schema is `mode_specific_v7`, and checkpoint continuation
+requires an explicit metadata-only migration from the previous contract.
+Because this schema change alters candidate acceptance and reward semantics but
+not the realized HBF map for previously valid candidates, the migration
+translates the stored HBF identity while preserving the scheduler calibration
+arrays exactly. Reload verifies a canonical semantic snapshot hash and the
+calibration-array hash; it must not silently reset the frozen Layer-2
+continuation state.
+
+### 22.6.6 Tiny PSD repair and readiness semantics
 
 PSD acceptance tolerances and repair eligibility limits have different roles.
 Acceptance uses the existing absolute, relative, and machine-precision
@@ -1717,11 +1761,11 @@ A material PSD violation is rejected.
 Projection is never acceptance by itself. The projected candidate reruns all
 transformed and original checks: finite and Hermitian values, original PSD
 acceptance, physical power, schedule zeros, hard communication margin,
-scheduled gamma, active-user rate, relative fairness, finite fixed-reference
-sensing metrics, Gram power identity, communication and sensing trace
-equivalence, and ownership reconciliation. Factorization and actual-HBF checks
-run only after those predicates pass. Non-PSD failures cannot trigger the tiny
-PSD repair.
+scheduled gamma, active-user rate, finite relative and fixed-reference sensing
+metrics, Gram power identity, communication and sensing trace equivalence, and
+ownership reconciliation. Relative fairness is rerun and exported as a
+nonfatal diagnostic. Factorization and actual-HBF checks run only after the
+hard predicates pass. Non-PSD failures cannot trigger the tiny PSD repair.
 
 Readiness distinguishes fast intervals from top actions. A top action is valid
 only when every required fast interval is valid. Four-placement statistics use
@@ -1738,7 +1782,7 @@ These changes do not alter channel generation, scheduling coverage,
 communication SINR or rate targets, communication reward, physical power, M3,
 or frozen A2.
 
-### 22.6.6 Scaled sensing epigraph and Phase I
+### 22.6.7 Scaled sensing epigraph and Phase I
 
 The canonical fixed-reference M4 implementation uses the hash-active
 `scaled_scalar_phase1_v1` epigraph. For each required object, let

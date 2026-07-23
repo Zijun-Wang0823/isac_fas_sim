@@ -145,6 +145,7 @@ class SystemConfig:
     sensing_absolute_mean_weight: float = 0.05
     sensing_absolute_secondary_cap: float = 1.0
     sensing_relative_fairness_ratio: float = 0.95
+    sensing_relative_fairness_penalty_weight: float = 0.05
     sensing_absolute_floor_enabled: bool = True
     sensing_absolute_floor: float | None = None
     sensing_absolute_floor_lock_tolerance: float = 1.0e-8
@@ -556,6 +557,21 @@ class SystemConfig:
                 "sensing_relative_fairness_ratio must lie in (0, 1]"
             )
         object.__setattr__(self, "sensing_relative_fairness_ratio", fairness)
+        fairness_penalty = float(
+            self.sensing_relative_fairness_penalty_weight
+        )
+        if (
+            not np.isfinite(fairness_penalty)
+            or fairness_penalty != 0.05
+        ):
+            raise ValueError(
+                "sensing_relative_fairness_penalty_weight must equal 0.05"
+            )
+        object.__setattr__(
+            self,
+            "sensing_relative_fairness_penalty_weight",
+            fairness_penalty,
+        )
         floor = self.sensing_absolute_floor
         if floor is not None:
             floor = float(floor)
