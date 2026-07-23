@@ -40,6 +40,7 @@ from core.sensing_objective import (
     FixedSensingReference,
     build_fixed_sensing_reference,
 )
+from core.solver_advisory import set_solver_advisory_context
 from core.ports import (
     compute_switching_cost,
     default_port_indices,
@@ -857,7 +858,13 @@ class ProtocolEnv:
         cached = self.fixed_sensing_reference_cache.get(cache_key)
         if cached is not None:
             self.last_fixed_sensing_references.append(
-                {**cached.audit(), "cache_key": cache_key, "cache_hit": True}
+                {
+                    **cached.audit(),
+                    "cache_key": cache_key,
+                    "cache_hit": True,
+                    "reference_fd_status": "cache_reuse_no_solve",
+                    "reference_fd_audit": None,
+                }
             )
             return cached
 
@@ -952,7 +959,13 @@ class ProtocolEnv:
             )
         self.fixed_sensing_reference_cache[cache_key] = fixed
         self.last_fixed_sensing_references.append(
-            {**fixed.audit(), "cache_key": cache_key, "cache_hit": False}
+            {
+                **fixed.audit(),
+                "cache_key": cache_key,
+                "cache_hit": False,
+                "reference_fd_status": str(reference_fd.status),
+                "reference_fd_audit": copy.deepcopy(reference_fd.audit or {}),
+            }
         )
         return fixed
 
@@ -980,6 +993,10 @@ class ProtocolEnv:
         queue_started = time.perf_counter()
         top_action.validate(self.config)
         self.last_fixed_sensing_references = []
+        set_solver_advisory_context(
+            fast_interval=-1,
+            solver_scope="predecision_qos_fd",
+        )
         self._freeze_predecision_qos_reference()
         if self.config.port_position_mode == "continuous":
             if not isinstance(top_action, ContinuousPlacementTopAction):
@@ -1043,6 +1060,10 @@ class ProtocolEnv:
         total_dropped += self._last_switch_dropped
         self._advance_mobility(switching["tau_sw"])
         for _ in range(top_action.duration):
+            set_solver_advisory_context(
+                fast_interval=len(self.last_fast_records),
+                solver_scope="",
+            )
             queue_started = time.perf_counter()
             pilot_arrivals = sample_poisson_arrivals(
                 self.config.traffic_arrival_lambda,
@@ -1120,7 +1141,9 @@ class ProtocolEnv:
                 time.perf_counter() - scheduler_started
             )
             scheduler_diagnostics = self._scheduler_diagnostics_dict()
+            set_solver_advisory_context(solver_scope="reduced_fd")
             fd_result = self._solve_fd(channel, schedule)
+            set_solver_advisory_context(solver_scope="fixed_reference_fd")
             fixed_sensing_reference = self._fixed_sensing_reference_for_interval(
                 schedule,
                 physical_state_hash=physical_state_hash,
@@ -1147,6 +1170,7 @@ class ProtocolEnv:
             self.last_factor_result = None
             self.last_hbf_result = None
             if self.use_hbf or self.config.layer2_gap_input_mode == "predecision_and_history":
+                set_solver_advisory_context(solver_scope="")
                 realized_gap = realized_hbf_gap_and_metrics(
                     channel,
                     fd_result,
@@ -1281,6 +1305,11 @@ class ProtocolEnv:
                     "qos_metrics": copy.deepcopy(qos_metrics),
                     "predecision_qos_reference": copy.deepcopy(
                         self.last_predecision_reference_audit
+                    ),
+                    "fixed_sensing_reference": copy.deepcopy(
+                        self.last_fixed_sensing_references[-1]
+                        if self.last_fixed_sensing_references
+                        else None
                     ),
                     "queue_ledger": data_ledger,
                     "queue_after": self.queue_lengths.copy(),

@@ -33,6 +33,7 @@ from core.implementation_identity import (
     collect_source_implementation_hashes,
 )
 from core.sensing_objective import resolve_sensing_objective_schema_version
+from core.solver_advisory import SolverAdvisoryCollector
 from core.types import ContinuousPlacementTopAction
 from diagnostics.failed_transition_rate_domain_repair_update2 import (
     checkpoint_paths,
@@ -937,9 +938,15 @@ def collect_forced_duration_transition_atomic(
                 "stay_probability": stay_probability,
             }
         )
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always")
-            result = env.step_top(action)
+        with SolverAdvisoryCollector(
+            update=update_index,
+            transition=transition_offset,
+            source="rollout",
+            global_step=global_step,
+        ) as solver_advisory_collector:
+            with warnings.catch_warnings(record=True) as recorded:
+                warnings.simplefilter("always")
+                result = env.step_top(action)
         caught.extend(recorded)
         next_encoded = encoder.encode(env.get_top_state())
         next_value_estimate = critic.value(next_encoded)
@@ -1057,6 +1064,29 @@ def collect_forced_duration_transition_atomic(
                 row.get("hbf_reward_authority_confirmed") is True for row in intervals
             ),
             "invalid_log2_warning_count": invalid_log2_count,
+            "warning_records": warning_rows(caught),
+            "solver_advisory_records": copy.deepcopy(
+                solver_advisory_collector.records
+            ),
+            "pre_action_environment_snapshot_hash": value_hash(
+                context["pre_action_environment_snapshot"]
+            ),
+            "policy_rng_state_hash": value_hash(context["policy_rng_state"]),
+            "numpy_rng_state_hash": value_hash(context["numpy_rng_state"]),
+            "python_rng_state_hash": value_hash(context["python_rng_state"]),
+            "state_observation_hash": context["state_observation_hash"],
+            "physical_state_hashes": [
+                row.get("physical_state_hash") for row in env.last_fast_records
+            ],
+            "placement_hashes": [
+                row.get("placement_hash") for row in env.last_fast_records
+            ],
+            "channel_hashes": [
+                row.get("channel_hash") for row in env.last_fast_records
+            ],
+            "schedule_hashes": [
+                row.get("schedule_hash") for row in env.last_fast_records
+            ],
             "minimum_absolute_sensing_quality": finite_min(
                 row.get("q_abs_hbf_min") for row in intervals
             ),
@@ -1082,6 +1112,10 @@ def collect_forced_duration_transition_atomic(
         )
         return transition, exported, phase_rows, action_row
     except Exception as exc:
+        if "solver_advisory_collector" in locals():
+            context["solver_advisory_records"] = copy.deepcopy(
+                solver_advisory_collector.records
+            )
         persist_failed_transition(
             run_dir,
             failure_manifest,

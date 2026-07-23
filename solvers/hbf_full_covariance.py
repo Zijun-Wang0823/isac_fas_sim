@@ -10,6 +10,7 @@ import cvxpy as cp
 import numpy as np
 
 from core.rate_domain import evaluate_rate_domain, evaluate_sinr_rate_domain
+from core.solver_advisory import solve_problem_with_advisory_capture
 from core.sensing_objective import (
     FIXED_REFERENCE_FAIR_ABSOLUTE_ILLUMINATION,
     FixedSensingReference,
@@ -678,12 +679,15 @@ def solve_fixed_analog_full_covariance_sensing_first(
                 raise RuntimeError(
                     f"solver {primary_stage1_solver!r} is not installed"
                 )
-            stage1_problem.solve(
+            solve_problem_with_advisory_capture(
+                stage1_problem,
                 solver=primary_stage1_solver,
                 warm_start=bool(
                     certificate["valid"] and warm_start_values_accepted
                 ),
-                **primary_stage1_options,
+                phase="m4_stage1",
+                attempt_identifier="primary_stage1",
+                solve_kwargs=primary_stage1_options,
             )
         except BaseException as exc:
             _reraise_control_flow_exception(exc)
@@ -766,12 +770,15 @@ def solve_fixed_analog_full_covariance_sensing_first(
             )
             fallback_started_at = time.perf_counter()
             try:
-                stage1_problem.solve(
+                solve_problem_with_advisory_capture(
+                    stage1_problem,
                     solver=stage1_fallback_solver,
                     warm_start=bool(
                         certificate["valid"] and warm_start_values_accepted
                     ),
-                    **fallback_options,
+                    phase="m4_stage1",
+                    attempt_identifier="fallback_stage1",
+                    solve_kwargs=fallback_options,
                 )
             except BaseException as fallback_exc:
                 _reraise_control_flow_exception(fallback_exc)
@@ -1312,10 +1319,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
         stage2a_started = time.perf_counter()
         stage2a_fallback_used = False
         try:
-            stage2a_problem.solve(
+            solve_problem_with_advisory_capture(
+                stage2a_problem,
                 solver=stage2a_solver,
                 warm_start=False,
-                **stage2a_options,
+                phase="stage2a",
+                attempt_identifier="stage2a_primary",
+                solve_kwargs=stage2a_options,
             )
         except BaseException as exc:
             _reraise_control_flow_exception(exc)
@@ -1334,10 +1344,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
                 stage2a_solver = fallback
                 stage2a_options = _solver_options(preservation, fallback)
                 try:
-                    stage2a_problem.solve(
+                    solve_problem_with_advisory_capture(
+                        stage2a_problem,
                         solver=fallback,
                         warm_start=False,
-                        **stage2a_options,
+                        phase="stage2a",
+                        attempt_identifier="stage2a_fallback",
+                        solve_kwargs=stage2a_options,
                     )
                 except BaseException as exc:
                     _reraise_control_flow_exception(exc)
@@ -1836,10 +1849,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
     cold_primary_stage2_status = "not_run"
     stage2_started_at = time.perf_counter()
     try:
-        problem.solve(
+        solve_problem_with_advisory_capture(
+            problem,
             solver=primary_stage2_solver,
             warm_start=stage2_primary_warm_start,
-            **stage2_solver_options,
+            phase="stage2",
+            attempt_identifier="primary",
+            solve_kwargs=stage2_solver_options,
         )
     except BaseException as exc:
         _reraise_control_flow_exception(exc)
@@ -1886,10 +1902,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
                 variable.value = None
             cold_retry_started_at = time.perf_counter()
             try:
-                problem.solve(
+                solve_problem_with_advisory_capture(
+                    problem,
                     solver=primary_stage2_solver,
                     warm_start=False,
-                    **stage2_solver_options,
+                    phase="stage2",
+                    attempt_identifier="cold_primary_after_primary_exception",
+                    solve_kwargs=stage2_solver_options,
                 )
             except BaseException as cold_exc:
                 _reraise_control_flow_exception(cold_exc)
@@ -1995,10 +2014,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
             stage2_solver_options = _solver_options(preservation, fallback_solver)
             fallback_started_at = time.perf_counter()
             try:
-                problem.solve(
+                solve_problem_with_advisory_capture(
+                    problem,
                     solver=fallback_solver,
                     warm_start=False,
-                    **stage2_solver_options,
+                    phase="stage2",
+                    attempt_identifier="fallback_after_primary_exception",
+                    solve_kwargs=stage2_solver_options,
                 )
             except BaseException as fallback_exc:
                 _reraise_control_flow_exception(fallback_exc)
@@ -2633,10 +2655,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
         retry_started_at = time.perf_counter()
         retry_exception = ""
         try:
-            problem.solve(
+            solve_problem_with_advisory_capture(
+                problem,
                 solver=primary_stage2_solver,
                 warm_start=False,
-                **stage2_solver_options,
+                phase="stage2",
+                attempt_identifier="cold_primary_candidate_retry",
+                solve_kwargs=stage2_solver_options,
             )
         except BaseException as exc:
             _reraise_control_flow_exception(exc)
@@ -2685,10 +2710,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
         fallback_started_at = time.perf_counter()
         fallback_exception = ""
         try:
-            problem.solve(
+            solve_problem_with_advisory_capture(
+                problem,
                 solver=fallback_solver,
                 warm_start=False,
-                **fallback_options,
+                phase="stage2",
+                attempt_identifier="fallback_after_candidate_postcheck_failure",
+                solve_kwargs=fallback_options,
             )
         except BaseException as exc:
             _reraise_control_flow_exception(exc)
@@ -3657,10 +3685,13 @@ def _solve_phase1_with_recovery(
         started = time.perf_counter()
         exception = ""
         try:
-            problem.solve(
+            solve_problem_with_advisory_capture(
+                problem,
                 solver=solver,
                 warm_start=warm_start,
-                **_solver_options(preservation, solver),
+                phase=phase,
+                attempt_identifier=attempt_name,
+                solve_kwargs=_solver_options(preservation, solver),
             )
         except BaseException as exc:
             _reraise_control_flow_exception(exc)

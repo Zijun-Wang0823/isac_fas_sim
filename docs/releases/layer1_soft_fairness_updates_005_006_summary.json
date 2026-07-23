@@ -1,0 +1,73 @@
+{
+  "schema_version": "layer1_soft_fairness_updates_005_006_closeout_v1",
+  "primary_classification": "FAIL_NUMERICAL_OR_SAFETY",
+  "source_commit": "1c7b42301eee905a4be15af5f7615cad0707cdd8",
+  "implementation_hash": "f65f655cc232ced76b5f75b71b748d9e514b099bf8483f1d49273049fe3f497f",
+  "branch": "codex/soft-fairness-updates-5-6",
+  "latest_valid_checkpoint": "checkpoint_004",
+  "actor_counter": 4,
+  "critic_counter": 4,
+  "update_5": {
+    "attempted": true,
+    "generated_fresh_transitions": 2,
+    "consumed_transitions": 0,
+    "optimizer_step_performed": false,
+    "checkpoint_005_created": false,
+    "stop_global_step": 18,
+    "stop_reason": "null HBF utility after CLARABEL SVD panic and failed SCS PSD/power postchecks"
+  },
+  "update_6": {
+    "attempted": false,
+    "consumed_transitions": 0,
+    "optimizer_step_performed": false,
+    "checkpoint_006_created": false
+  },
+  "update_7_attempted": false,
+  "position_trunk_gradient_update_5": null,
+  "position_trunk_delta_update_5": null,
+  "position_trunk_gradient_update_6": null,
+  "position_trunk_delta_update_6": null,
+  "matched_evaluations": {
+    "count": 2,
+    "all_passed": true,
+    "mean_reward": 0.18960753958772625
+  },
+  "fairness": {
+    "valid_interval_count": 9,
+    "nonzero_deficit_fraction": 0.0,
+    "deficit_min_median_mean_max": [0.0, 0.0, 0.0, 0.0],
+    "penalty_min_median_mean_max": [0.0, 0.0, 0.0, 0.0],
+    "total_reward_reduction": 0.0,
+    "fairness_only_solver_calls": 0,
+    "fairness_changed_retry_or_fallback": false
+  },
+  "solver_audit": {
+    "attempt_count_through_stop": 73,
+    "phase1_interval_invocation_count": 10,
+    "phase1_solve_attempt_count": 20,
+    "retry_fallback_count": 1,
+    "advisory_count": 12,
+    "advisory_categories": {
+      "cvxpy_solution_may_be_inaccurate": 12
+    },
+    "invalid_numerical_warning_count": 0,
+    "mapping_failure_count": 0,
+    "hard_solver_exception_count": 1
+  },
+  "runtime_seconds": {
+    "total": 2592.342992699938,
+    "pre_update_matched": 884.6587245999835,
+    "update_5_attempt_through_stop": 1707.6842680999546,
+    "stage2_fallback": 477.81365969998296
+  },
+  "replay_package_sha256": "58f4ae2247ff70478eaf104b511820d2724a9f8f70c439220433fad8eed9c0cf",
+  "tests": {
+    "focused": "221 passed",
+    "legacy": "62 passed",
+    "additional_module_rerun": "20 passed",
+    "skipped": 0,
+    "expected_failures": 0
+  },
+  "convergence_claimed": false,
+  "policy_improvement_claimed": false
+}

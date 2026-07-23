@@ -6,6 +6,7 @@ from typing import Any
 import cvxpy as cp
 import numpy as np
 
+from core.solver_advisory import solve_problem_with_advisory_capture
 from core.types import ChannelBatch, FDResult, ScheduleAction, SystemConfig
 from solvers.fd_sdp import _gamma_matrix, _sensing_weights
 
@@ -154,16 +155,26 @@ def solve_fd_reduced_sdp(
     fallback_reason = ""
     try:
         if solver_name in cp.installed_solvers():
-            problem.solve(
+            solve_problem_with_advisory_capture(
+                problem,
                 solver=solver_name,
                 warm_start=use_warm_start,
-                **solve_kwargs,
+                phase="reduced_fd",
+                attempt_identifier="reduced_fd_primary",
+                solve_kwargs=solve_kwargs,
             )
         else:
             fallback_reason = f"solver_not_installed:{solver_name}"
             if not config.reduced_fd_allow_power_lp_fallback:
                 raise RuntimeError(f"solver {solver_name!r} is not installed")
-            problem.solve(warm_start=use_warm_start, **solve_kwargs)
+            solve_problem_with_advisory_capture(
+                problem,
+                solver=None,
+                warm_start=use_warm_start,
+                phase="reduced_fd",
+                attempt_identifier="reduced_fd_default_solver",
+                solve_kwargs=solve_kwargs,
+            )
     except Exception as exc:
         if not config.reduced_fd_allow_power_lp_fallback:
             audit = _audit(
@@ -179,7 +190,14 @@ def solve_fd_reduced_sdp(
             )
             return _zero_reduced_result(channel, config, bases, audit)
         fallback_reason = str(exc)
-        problem.solve(warm_start=use_warm_start, **solve_kwargs)
+        solve_problem_with_advisory_capture(
+            problem,
+            solver=None,
+            warm_start=use_warm_start,
+            phase="reduced_fd",
+            attempt_identifier="reduced_fd_exception_fallback",
+            solve_kwargs=solve_kwargs,
+        )
     solve_time = time.perf_counter() - started_at
 
     C_tilde: list[list[np.ndarray]] = []

@@ -9,6 +9,7 @@ import cvxpy as cp
 import numpy as np
 
 from core.rate_domain import evaluate_rate_domain
+from core.solver_advisory import solve_problem_with_advisory_capture
 from core.sensing_objective import (
     FIXED_REFERENCE_FAIR_ABSOLUTE_ILLUMINATION,
     FIXED_REFERENCE_SENSING_OBJECTIVE_SCHEMA_VERSION,
@@ -1678,7 +1679,14 @@ def fixed_analog_digital_qos_repair(
         solve_kwargs: dict[str, Any] = {"verbose": False}
         if preservation.repair_solver == "CLARABEL":
             solve_kwargs["max_iter"] = preservation.maximum_repair_iterations
-        problem.solve(solver=preservation.repair_solver, **solve_kwargs)
+        solve_problem_with_advisory_capture(
+            problem,
+            solver=preservation.repair_solver,
+            warm_start=None,
+            phase="m3_communication_repair",
+            attempt_identifier="m3_communication_repair_primary",
+            solve_kwargs=solve_kwargs,
+        )
     except Exception as exc:
         return _failed_repair(
             fitted,

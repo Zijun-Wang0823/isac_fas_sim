@@ -5,6 +5,7 @@ from typing import Any
 import cvxpy as cp
 import numpy as np
 
+from core.solver_advisory import solve_problem_with_advisory_capture
 from core.types import ChannelBatch, FDResult, ScheduleAction, SystemConfig
 
 
@@ -159,9 +160,23 @@ def solve_fd_sdp(
     if solver_kwargs:
         kwargs.update(solver_kwargs)
     if solver is not None and solver in cp.installed_solvers():
-        problem.solve(solver=solver, **kwargs)
+        solve_problem_with_advisory_capture(
+            problem,
+            solver=solver,
+            warm_start=None,
+            phase="fd_sdp",
+            attempt_identifier="fd_sdp_primary",
+            solve_kwargs=kwargs,
+        )
     else:
-        problem.solve(**kwargs)
+        solve_problem_with_advisory_capture(
+            problem,
+            solver=None,
+            warm_start=None,
+            phase="fd_sdp",
+            attempt_identifier="fd_sdp_default_solver",
+            solve_kwargs=kwargs,
+        )
 
     C_value = np.zeros(
         (config.num_users, config.num_rb, n_a, n_a), dtype=complex
