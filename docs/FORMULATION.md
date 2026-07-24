@@ -1212,21 +1212,22 @@ applied. Final M4 acceptance uses factorized HBF gamma, power, sensing, and
 rate metrics; per-RB gamma satisfaction and aggregate user rate-target
 satisfaction are reported independently.
 
-### 22.1.1 Certified Gram-whitened Stage 2
+### 22.1.1 Certified positive-Gram-subspace Stage 2
 
-M4 exposes two hash-active Stage-2 parameterizations:
+M4 exposes three hash-active Stage-2 parameterizations:
 
 ```text
 legacy_rf_covariance
 gram_whitened_zero_slack
+gram_orthonormal_zero_slack
 ```
 
 The legacy path retains the RF-coordinate covariance variables, Stage-2
 `zeta`, total-slack lock, and optional pairwise locks described above. Small
 positive lock tolerances are scientifically valid but can create a poorly
 conditioned cone boundary when Stage 1 has already certified numerical-zero
-slack. The Gram-whitened path removes that redundant boundary only when all of
-the following hold:
+slack. Both positive-Gram-subspace paths remove that redundant boundary only
+when all of the following hold:
 
 ```text
 Stage-1 status == certified_numerical_zero_slack_from_m3
@@ -1253,41 +1254,58 @@ G_RF[b] = U[b] Lambda[b] U[b]^H.
 
 Only eigenvalues strictly greater than
 `lambda_max*m4_gram_eigenvalue_floor_relative` are retained. With retained
-eigenvectors `U_+`, positive eigenvalues `Lambda_+`, and
+eigenvectors `U_+` and positive eigenvalues `Lambda_+`, the historical
+whitened parameterization uses
 
 ```text
 W_G[b] = U_+[b] Lambda_+[b]^(-1/2),
 ```
 
-each communication and sensing covariance is parameterized as
+while the diagnostic orthonormal parameterization uses
 
 ```text
-C_BB[k,b] = W_G[b] X_C[k,b] W_G[b]^H,  X_C[k,b] >= 0
-S_BB[b]   = W_G[b] X_S[b]   W_G[b]^H,  X_S[b]   >= 0.
+B_G[b] = U_+[b].
 ```
 
-This is a positive-eigenspace parameterization, not a full Gram inverse. No
-diagonal loading is added. Rank-deficient analog Grams therefore produce PSD
-cones of their positive ranks. Since `W_G^H G_RF W_G = I`, exact physical
-power is
+For either basis `B`, each communication and sensing covariance is
+parameterized as
 
 ```text
-tr(G_RF[b] R_BB[b]) = tr(X_R[b]),
+C_BB[k,b] = B[b] X_C[k,b] B[b]^H,  X_C[k,b] >= 0
+S_BB[b]   = B[b] X_S[b]   B[b]^H,  X_S[b]   >= 0.
+```
+
+These are positive-eigenspace parameterizations, not full Gram inverses. No
+diagonal loading is added. Rank-deficient analog Grams therefore produce PSD
+cones of their positive ranks. The orthonormal mode does not apply
+`Lambda_+^(-1/2)` and carries the exact reduced physical-power metric:
+
+```text
+G_+[b] = B[b]^H G_RF[b] B[b] = Lambda_+[b]
+tr(G_RF[b] R_BB[b]) = tr(G_+[b] X_R[b]),
 X_R[b] = sum_k X_C[k,b] + X_S[b].
 ```
 
-Every RF-coordinate Hermitian coefficient `Q` is transformed consistently:
+For the historical whitened mode, `G_+ = I`, recovering its original
+`tr(X_R)` expression. Every RF-coordinate Hermitian coefficient `Q` is
+transformed consistently in both modes:
 
 ```text
-Q_tilde[b] = W_G[b]^H Q[b] W_G[b]
+Q_tilde[b] = B[b]^H Q[b] B[b]
 tr(Q[b] R_BB[b]) = tr(Q_tilde[b] X_R[b]).
 ```
 
-The identity is used for useful communication power, inter-user interference,
-sensing interference, sensing illumination, and total physical power.
+The transformed trace identity is used for useful communication power,
+inter-user interference, sensing interference, sensing illumination, and
+total physical power.
 Unscheduled communication covariances remain structurally absent. M3 warm
-starts are projected into the same positive eigenspace, which is physically
-equivalent because the nullspace of `G_RF` is also null under `F_RF`.
+starts are mapped through the selected basis left inverse into the same
+positive eigenspace, which is physically equivalent because the nullspace of
+`G_RF` is also null under `F_RF`.
+
+The production default remains `gram_whitened_zero_slack`. The orthonormal
+mode is retained for controlled coordinate forensics; selecting it is
+hash-active and is not an automatic retry or fallback.
 
 Stage 2 still maximizes exactly the configured sensing objective. Historical
 weighted-sum and current-placement-normalized modes retain their original
@@ -1295,10 +1313,11 @@ formulas. The canonical fixed-reference mode and its lexicographic sensing
 floor are specified in Section 22.6.
 
 Before use, M4 validates PSD, physical power, hard gamma, implied active-user
-rate, sensing finiteness, whitening residual, power identity, and transformed
-communication/sensing trace identities in whitened coordinates. It then
-reconstructs `C_BB` and `S_BB` and runs the existing authoritative PSD, power,
-gamma, rate, sensing, and factorization checks in original RF coordinates.
+rate, sensing finiteness, basis-metric residual, power identity, and
+transformed communication/sensing trace identities in reduced coordinates. It
+then reconstructs `C_BB` and `S_BB` and runs the existing authoritative PSD,
+power, gamma, rate, sensing, and factorization checks in original RF
+coordinates.
 Passing transformed checks never overrides an original-coordinate failure.
 Only the actual factorized grouped-TTD HBF metric can enter reward or queue
 accounting. If factorization is not reached, `sensing_utility_hbf` is null,

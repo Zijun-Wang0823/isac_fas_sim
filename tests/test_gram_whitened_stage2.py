@@ -7,6 +7,7 @@ import pytest
 from core.config import load_config
 from core.types import ScheduleAction, SystemConfig
 from solvers.hbf_communication_preservation import (
+    GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
     effective_hbf_algorithm_hash,
@@ -15,6 +16,7 @@ from solvers.hbf_communication_preservation import (
 )
 from solvers.hbf_full_covariance import (
     _failed_result,
+    _gram_orthonormal_transform,
     _gram_whitening_transform,
     _hermitian,
     solve_fixed_analog_full_covariance_sensing_first,
@@ -138,6 +140,56 @@ def test_gram_whitening_preserves_physical_power():
     )
 
 
+def test_orthonormal_subspace_uses_exact_gram_power_metric():
+    gram, _ = _full_rank_transform()
+    transform = _gram_orthonormal_transform(
+        gram, relative_eigenvalue_floor=1.0e-10
+    )
+    identity = transform.basis.conjugate().T @ transform.basis
+    exact_metric = transform.basis.conjugate().T @ gram @ transform.basis
+    assert np.allclose(identity, np.eye(2), rtol=0.0, atol=1.0e-12)
+    assert np.allclose(
+        transform.power_metric, exact_metric, rtol=0.0, atol=1.0e-12
+    )
+    assert transform.parameterization == (
+        GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
+
+
+def test_whitened_and_orthonormal_variables_map_to_same_covariance():
+    gram, whitened = _full_rank_transform()
+    orthonormal = _gram_orthonormal_transform(
+        gram, relative_eigenvalue_floor=1.0e-10
+    )
+    factor = np.array([[0.5, 0.1j], [0.2, -0.3j]])
+    X_whitened = factor @ factor.conjugate().T
+    inverse_sqrt = np.diag(
+        1.0 / np.sqrt(whitened.positive_eigenvalues)
+    )
+    X_orthonormal = inverse_sqrt @ X_whitened @ inverse_sqrt
+    covariance_whitened = (
+        whitened.basis @ X_whitened @ whitened.basis.conjugate().T
+    )
+    covariance_orthonormal = (
+        orthonormal.basis
+        @ X_orthonormal
+        @ orthonormal.basis.conjugate().T
+    )
+    inverse_map = (
+        np.diag(np.sqrt(whitened.positive_eigenvalues))
+        @ X_orthonormal
+        @ np.diag(np.sqrt(whitened.positive_eigenvalues))
+    )
+    assert np.allclose(
+        covariance_whitened, covariance_orthonormal, rtol=0.0, atol=1.0e-12
+    )
+    assert np.allclose(inverse_map, X_whitened, rtol=0.0, atol=1.0e-12)
+    assert np.real(np.trace(gram @ covariance_orthonormal)) == pytest.approx(
+        np.real(np.trace(orthonormal.power_metric @ X_orthonormal)),
+        abs=1.0e-12,
+    )
+
+
 def test_gram_whitening_preserves_communication_trace():
     _, transform = _full_rank_transform()
     h = np.array([1.0 + 0.2j, -0.3j])
@@ -183,6 +235,31 @@ def test_certified_zero_slack_path_has_no_stage2_slack_variables():
     assert result.audit["stage2_zero_slack_elimination_used"] is True
     assert result.audit["stage2_slack_variable_count"] == 0
     assert result.audit["gram_whitening_valid_every_rb"] is True
+
+
+def test_certified_orthonormal_path_uses_metric_power_and_no_slack():
+    _, _, result = _certified_case(
+        GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
+    assert result.status in {
+        "full_covariance_optimal",
+        "full_covariance_optimal_inaccurate",
+    }
+    assert result.audit["m4_stage2_parameterization_used"] == (
+        GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
+    assert result.audit["stage2_zero_slack_elimination_used"] is True
+    assert result.audit["stage2_slack_variable_count"] == 0
+    assert result.audit["gram_orthonormal_basis_used_by_rb"] == [True]
+    assert result.audit["gram_inverse_square_root_used_by_rb"] == [False]
+    assert result.audit["raw_covariance_power_valid"] is True
+    assert result.audit["factorization_valid"] is True
+
+
+def test_full_covariance_default_remains_gram_whitened():
+    assert full_covariance_sensing_first_hbf_config().m4_stage2_parameterization == (
+        GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
 
 
 def test_noncertified_stage2_request_retains_legacy_variables():
@@ -283,9 +360,18 @@ def test_parameterization_is_hash_active_without_schema_change():
     whitened_hash = effective_hbf_algorithm_hash(
         whitened, system_config=config, realized_gap_schema_version="v2"
     )
+    orthonormal = dataclasses.replace(
+        legacy,
+        m4_stage2_parameterization=(
+            GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ),
+    )
+    orthonormal_hash = effective_hbf_algorithm_hash(
+        orthonormal, system_config=config, realized_gap_schema_version="v2"
+    )
     provenance = resolve_hbf_algorithm_provenance(
         whitened, system_config=config, realized_gap_schema_version="v2"
     )
     assert legacy_hash != whitened_hash
+    assert orthonormal_hash not in {legacy_hash, whitened_hash}
     assert provenance["hbf_algorithm_hash_schema"] == "mode_specific_v3"
-

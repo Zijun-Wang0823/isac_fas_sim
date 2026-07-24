@@ -29,7 +29,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stage2-profile")
     parser.add_argument(
         "--stage2-parameterization",
-        choices=("legacy_rf_covariance", "gram_whitened_zero_slack"),
+        choices=(
+            "legacy_rf_covariance",
+            "gram_whitened_zero_slack",
+            "gram_orthonormal_zero_slack",
+        ),
     )
     parser.add_argument("--disable-fallback", action="store_true")
     return parser.parse_args()

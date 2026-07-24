@@ -23,6 +23,7 @@ from core.types import FDFactorResult, ScheduleAction, SystemConfig
 from solvers.fd_sdp import _gamma_matrix, _sensing_weights
 from solvers.hbf_communication_preservation import (
     FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE,
+    GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     HBFCommunicationPreservationConfig,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
@@ -148,6 +149,8 @@ class FullCovarianceDigitalResult:
 @dataclass(frozen=True)
 class GramWhiteningTransform:
     whitening: np.ndarray
+    power_metric: np.ndarray
+    parameterization: str
     positive_eigenvectors: np.ndarray
     positive_eigenvalues: np.ndarray
     rank: int
@@ -156,6 +159,10 @@ class GramWhiteningTransform:
     positive_subspace_condition_number: float
     residual: float
     eigenvalue_threshold: float
+
+    @property
+    def basis(self) -> np.ndarray:
+        return self.whitening
 
 
 def deterministic_sensing_object_scales(
@@ -996,11 +1003,14 @@ def solve_fixed_analog_full_covariance_sensing_first(
     }
     stage2_zero_slack_elimination_used = bool(
         requested_stage2_parameterization
-        == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        in {
+            GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+            GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        }
         and all(zero_slack_elimination_conditions.values())
     )
     stage2_parameterization_used = (
-        GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        requested_stage2_parameterization
         if stage2_zero_slack_elimination_used
         else LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION
     )
@@ -1031,8 +1041,14 @@ def solve_fixed_analog_full_covariance_sensing_first(
     gram_whitening_transforms: list[GramWhiteningTransform] = []
     if stage2_zero_slack_elimination_used:
         try:
+            transform_factory = (
+                _gram_orthonormal_transform
+                if requested_stage2_parameterization
+                == GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+                else _gram_whitening_transform
+            )
             gram_whitening_transforms = [
-                _gram_whitening_transform(
+                transform_factory(
                     gram[b],
                     relative_eigenvalue_floor=(
                         preservation.m4_gram_eigenvalue_floor_relative
@@ -3330,6 +3346,8 @@ def _gram_whitening_transform(
     minimum_positive = float(np.min(positive_values))
     return GramWhiteningTransform(
         whitening=whitening,
+        power_metric=identity,
+        parameterization=GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         positive_eigenvectors=positive_vectors,
         positive_eigenvalues=positive_values,
         rank=int(positive_values.size),
@@ -3341,17 +3359,73 @@ def _gram_whitening_transform(
     )
 
 
+def _gram_orthonormal_transform(
+    gram: np.ndarray,
+    *,
+    relative_eigenvalue_floor: float,
+) -> GramWhiteningTransform:
+    whitened = _gram_whitening_transform(
+        gram,
+        relative_eigenvalue_floor=relative_eigenvalue_floor,
+    )
+    basis = whitened.positive_eigenvectors
+    power_metric = np.diag(whitened.positive_eigenvalues).astype(complex)
+    matrix = _hermitian(np.asarray(gram, dtype=complex))
+    residual = float(
+        np.linalg.norm(
+            basis.conjugate().T @ matrix @ basis - power_metric,
+            "fro",
+        )
+    )
+    return GramWhiteningTransform(
+        whitening=basis,
+        power_metric=power_metric,
+        parameterization=GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        positive_eigenvectors=whitened.positive_eigenvectors,
+        positive_eigenvalues=whitened.positive_eigenvalues,
+        rank=whitened.rank,
+        minimum_positive_eigenvalue=whitened.minimum_positive_eigenvalue,
+        maximum_eigenvalue=whitened.maximum_eigenvalue,
+        positive_subspace_condition_number=(
+            whitened.positive_subspace_condition_number
+        ),
+        residual=residual,
+        eigenvalue_threshold=whitened.eigenvalue_threshold,
+    )
+
+
+def _rf_covariance_to_reduced(
+    covariance: np.ndarray,
+    transform: GramWhiteningTransform,
+) -> np.ndarray:
+    if (
+        transform.parameterization
+        == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    ):
+        left_inverse = (
+            np.sqrt(transform.positive_eigenvalues)[:, None]
+            * transform.positive_eigenvectors.conjugate().T
+        )
+        return _hermitian(
+            left_inverse
+            @ np.asarray(covariance, dtype=complex)
+            @ left_inverse.conjugate().T
+        )
+    basis = transform.basis
+    basis_gram = _hermitian(basis.conjugate().T @ basis)
+    left_inverse = np.linalg.solve(basis_gram, basis.conjugate().T)
+    return _hermitian(
+        left_inverse
+        @ np.asarray(covariance, dtype=complex)
+        @ left_inverse.conjugate().T
+    )
+
+
 def _rf_covariance_to_whitened(
     covariance: np.ndarray,
     transform: GramWhiteningTransform,
 ) -> np.ndarray:
-    sqrt_gram = (
-        np.sqrt(transform.positive_eigenvalues)[:, None]
-        * transform.positive_eigenvectors.conjugate().T
-    )
-    return _hermitian(
-        sqrt_gram @ np.asarray(covariance, dtype=complex) @ sqrt_gram.conjugate().T
-    )
+    return _rf_covariance_to_reduced(covariance, transform)
 
 
 def _gram_whitening_construction_audit(
@@ -3367,6 +3441,9 @@ def _gram_whitening_construction_audit(
     ]
     tolerance = float(residual_tolerance)
     return {
+        "gram_coordinate_parameterization": [
+            transform.parameterization for transform in transforms
+        ],
         "gram_rank": [int(transform.rank) for transform in transforms],
         "gram_min_positive_eigenvalue": [
             float(transform.minimum_positive_eigenvalue)
@@ -3380,6 +3457,7 @@ def _gram_whitening_construction_audit(
             float(transform.eigenvalue_threshold) for transform in transforms
         ],
         "gram_whitening_residual": residuals,
+        "gram_coordinate_metric_residual": residuals,
         "gram_whitening_residual_tolerance": tolerance,
         "gram_whitening_valid_by_rb": [
             bool(np.isfinite(value) and value <= tolerance) for value in residuals
@@ -3395,6 +3473,16 @@ def _gram_whitening_construction_audit(
         "gram_arbitrary_diagonal_loading_used": False,
         "gram_full_inverse_used": False,
         "gram_positive_eigenspace_only": True,
+        "gram_inverse_square_root_used_by_rb": [
+            transform.parameterization
+            == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            for transform in transforms
+        ],
+        "gram_orthonormal_basis_used_by_rb": [
+            transform.parameterization
+            == GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            for transform in transforms
+        ],
     }
 
 
@@ -3483,7 +3571,15 @@ def _build_gram_whitened_stage2(
             constraints.append(psd_constraint)
             R_X_b = R_X_b + C_kb
         C_vars.append(C_by_user)
-        power_terms.append(cp.real(cp.trace(R_X_b)))
+        if (
+            transform.parameterization
+            == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ):
+            power_terms.append(cp.real(cp.trace(R_X_b)))
+        else:
+            power_terms.append(
+                cp.real(cp.trace(transform.power_metric @ R_X_b))
+            )
 
         for k in np.flatnonzero(schedule.M_c[b]):
             h_eff = effective_comm[int(k), b]
@@ -3565,7 +3661,18 @@ def _build_gram_whitened_stage2(
                 warm_start_values_accepted
             ),
             "stage2_schedule_zero_constraints_structural": True,
-            "stage2_covariance_variable_scaling": "physical_whitened_power_coordinates",
+            "stage2_covariance_variable_scaling": (
+                "physical_whitened_power_coordinates"
+                if all(
+                    transform.parameterization
+                    == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+                    for transform in transforms
+                )
+                else "orthonormal_positive_gram_subspace_coordinates"
+            ),
+            "stage2_power_metric_by_rb": [
+                transform.power_metric for transform in transforms
+            ],
         },
     }
 
@@ -3787,7 +3894,15 @@ def _gram_whitened_candidate_audit(
         W_b = transform.whitening
         R_X = _hermitian(S_X[b] + sum(C_X[b].values(), start=np.zeros_like(S_X[b])))
         R_BB = _hermitian(S_BB[b] + np.sum(C_BB[:, b], axis=0))
-        x_power = float(np.real(np.trace(R_X)))
+        if (
+            transform.parameterization
+            == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ):
+            x_power = float(np.real(np.trace(R_X)))
+        else:
+            x_power = float(
+                np.real(np.trace(transform.power_metric @ R_X))
+            )
         rf_power = float(np.real(np.trace(gram_by_rb[b] @ R_BB)))
         per_rb_x_power.append(x_power)
         per_rb_rf_power.append(rf_power)
@@ -4041,6 +4156,7 @@ def _gram_whitened_candidate_audit(
         ),
         "gram_whitening_trace_equivalence_tolerance": trace_tolerance,
         "gram_whitened_power_by_rb_w": per_rb_x_power,
+        "gram_reduced_metric_power_by_rb_w": per_rb_x_power,
         "reconstructed_rf_power_by_rb_w": per_rb_rf_power,
     }
 
