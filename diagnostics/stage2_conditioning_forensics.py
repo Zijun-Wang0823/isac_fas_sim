@@ -261,6 +261,42 @@ def canonical_problem_summary(
     }
 
 
+def canonical_problem_identity(
+    problem: cp.Problem,
+    *,
+    solver: str = "CLARABEL",
+) -> dict[str, Any]:
+    """Return deterministic identity fields from CVXPY's official problem data."""
+    data, _, _ = problem.get_problem_data(solver)
+    matrix = sp.csr_matrix(data["A"])
+    rhs = np.asarray(data["b"], dtype=float)
+    objective = np.asarray(data["c"], dtype=float)
+    dimensions = data["dims"]
+    return {
+        "solver": str(solver),
+        "matrix_shape": list(matrix.shape),
+        "matrix_nnz": int(matrix.nnz),
+        "variable_count": int(matrix.shape[1]),
+        "equality_count": int(dimensions.zero),
+        "inequality_count": int(dimensions.nonneg),
+        "soc_sizes": [int(value) for value in dimensions.soc],
+        "psd_cone_sizes": [int(value) for value in dimensions.psd],
+        "exponential_cone_count": int(dimensions.exp),
+        "finite": bool(
+            np.all(np.isfinite(matrix.data))
+            and np.all(np.isfinite(rhs))
+            and np.all(np.isfinite(objective))
+        ),
+        "canonical_data_hash": _sha256_arrays(
+            matrix.indptr,
+            matrix.indices,
+            matrix.data,
+            rhs,
+            objective,
+        ),
+    }
+
+
 def phase1_anchor_summary(problem: cp.Problem) -> dict[str, Any]:
     variable_norms: list[float] = []
     minimum_covariance_eigenvalues: list[float] = []

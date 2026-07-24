@@ -9,6 +9,7 @@ from core.types import ScheduleAction, SystemConfig
 from solvers.hbf_communication_preservation import (
     GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+    IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
     effective_hbf_algorithm_hash,
     full_covariance_sensing_first_hbf_config,
@@ -16,6 +17,8 @@ from solvers.hbf_communication_preservation import (
 )
 from solvers.hbf_full_covariance import (
     _failed_result,
+    _deterministic_column_phase_normalization,
+    _gram_identity_transform,
     _gram_orthonormal_transform,
     _gram_whitening_transform,
     _hermitian,
@@ -64,9 +67,14 @@ def _config() -> SystemConfig:
     return SystemConfig.from_dict(raw)
 
 
-def _certified_case(parameterization: str):
+def _certified_case(
+    parameterization: str,
+    *,
+    analog: np.ndarray | None = None,
+):
     config = _config()
-    analog = np.array([[[2.0, 0.0], [0.0, 1.0]]], dtype=complex)
+    if analog is None:
+        analog = np.array([[[2.0, 0.0], [0.0, 1.0]]], dtype=complex)
     communication = np.zeros((2, 1, 2), dtype=complex)
     communication[0, 0] = [1.0, 0.0]
     communication[1, 0] = [0.0, 1.0]
@@ -156,6 +164,55 @@ def test_orthonormal_subspace_uses_exact_gram_power_metric():
     )
 
 
+def test_deterministic_column_phase_normalization_is_idempotent():
+    vectors = np.array(
+        [
+            [0.5j, -0.1 + 0.2j],
+            [0.5, -0.8j],
+            [0.1, 0.3],
+        ],
+        dtype=complex,
+    )
+    normalized = _deterministic_column_phase_normalization(vectors)
+    repeated = _deterministic_column_phase_normalization(normalized)
+    assert np.allclose(normalized, repeated, rtol=0.0, atol=1.0e-15)
+    assert np.allclose(
+        normalized @ normalized.conjugate().T,
+        vectors @ vectors.conjugate().T,
+        rtol=0.0,
+        atol=1.0e-15,
+    )
+    for column_index in range(normalized.shape[1]):
+        pivot_index = int(np.argmax(np.abs(normalized[:, column_index])))
+        pivot = normalized[pivot_index, column_index]
+        assert pivot.imag == 0.0
+        assert pivot.real >= 0.0
+
+
+def test_identity_basis_uses_exact_gram_metric_without_dimension_change():
+    gram, _ = _full_rank_transform()
+    transform = _gram_identity_transform(
+        gram, relative_eigenvalue_floor=1.0e-10
+    )
+    assert transform.rank == gram.shape[0]
+    assert transform.basis.shape == gram.shape
+    assert np.array_equal(transform.basis, np.eye(gram.shape[0]))
+    assert np.allclose(
+        transform.power_metric, gram, rtol=0.0, atol=1.0e-15
+    )
+    assert transform.parameterization == (
+        IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
+
+
+def test_identity_basis_rejects_discarded_gram_mode():
+    with pytest.raises(ValueError, match="identity_zero_slack_not_applicable"):
+        _gram_identity_transform(
+            np.diag([1.0, 0.0]).astype(complex),
+            relative_eigenvalue_floor=1.0e-10,
+        )
+
+
 def test_whitened_and_orthonormal_variables_map_to_same_covariance():
     gram, whitened = _full_rank_transform()
     orthonormal = _gram_orthonormal_transform(
@@ -186,6 +243,29 @@ def test_whitened_and_orthonormal_variables_map_to_same_covariance():
     assert np.allclose(inverse_map, X_whitened, rtol=0.0, atol=1.0e-12)
     assert np.real(np.trace(gram @ covariance_orthonormal)) == pytest.approx(
         np.real(np.trace(orthonormal.power_metric @ X_orthonormal)),
+        abs=1.0e-12,
+    )
+
+
+def test_whitened_and_identity_variables_map_to_same_covariance():
+    gram, whitened = _full_rank_transform()
+    identity = _gram_identity_transform(
+        gram, relative_eigenvalue_floor=1.0e-10
+    )
+    factor = np.array([[0.5, 0.1j], [0.2, -0.3j]])
+    X_whitened = factor @ factor.conjugate().T
+    covariance_whitened = (
+        whitened.basis @ X_whitened @ whitened.basis.conjugate().T
+    )
+    X_identity = covariance_whitened
+    covariance_identity = (
+        identity.basis @ X_identity @ identity.basis.conjugate().T
+    )
+    assert np.allclose(
+        covariance_whitened, covariance_identity, rtol=0.0, atol=1.0e-12
+    )
+    assert np.real(np.trace(gram @ covariance_identity)) == pytest.approx(
+        np.real(np.trace(identity.power_metric @ X_identity)),
         abs=1.0e-12,
     )
 
@@ -256,9 +336,30 @@ def test_certified_orthonormal_path_uses_metric_power_and_no_slack():
     assert result.audit["factorization_valid"] is True
 
 
-def test_full_covariance_default_remains_gram_whitened():
-    assert full_covariance_sensing_first_hbf_config().m4_stage2_parameterization == (
-        GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+def test_certified_identity_path_uses_metric_power_and_no_slack():
+    _, _, result = _certified_case(
+        IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        analog=np.eye(2, dtype=complex)[None, :, :],
+    )
+    assert result.status in {
+        "full_covariance_optimal",
+        "full_covariance_optimal_inaccurate",
+    }
+    assert result.audit["m4_stage2_parameterization_used"] == (
+        IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    )
+    assert result.audit["stage2_zero_slack_elimination_used"] is True
+    assert result.audit["stage2_slack_variable_count"] == 0
+    assert result.audit["gram_identity_basis_used_by_rb"] == [True]
+    assert result.audit["gram_inverse_square_root_used_by_rb"] == [False]
+    assert result.audit["raw_covariance_power_valid"] is True
+    assert result.audit["factorization_valid"] is True
+
+
+def test_full_covariance_default_uses_stable_identity_coordinates():
+    config = full_covariance_sensing_first_hbf_config()
+    assert config.m4_stage2_parameterization == (
+        IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
     )
 
 
@@ -369,9 +470,19 @@ def test_parameterization_is_hash_active_without_schema_change():
     orthonormal_hash = effective_hbf_algorithm_hash(
         orthonormal, system_config=config, realized_gap_schema_version="v2"
     )
+    identity = dataclasses.replace(
+        legacy,
+        m4_stage2_parameterization=(
+            IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ),
+    )
+    identity_hash = effective_hbf_algorithm_hash(
+        identity, system_config=config, realized_gap_schema_version="v2"
+    )
     provenance = resolve_hbf_algorithm_provenance(
         whitened, system_config=config, realized_gap_schema_version="v2"
     )
     assert legacy_hash != whitened_hash
     assert orthonormal_hash not in {legacy_hash, whitened_hash}
+    assert identity_hash not in {legacy_hash, whitened_hash, orthonormal_hash}
     assert provenance["hbf_algorithm_hash_schema"] == "mode_specific_v3"

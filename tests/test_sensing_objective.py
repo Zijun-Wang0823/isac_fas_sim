@@ -170,29 +170,29 @@ def test_sensing_modes_change_only_m4_effective_identity():
     )
     assert effective_hbf_algorithm_hash(
         m4, system_config=weighted, realized_gap_schema_version="v2"
-    ) == "9d900399de07ae88874ca370bceb0827d8ad7b4b484daa4a790654f8b791eace"
+    ) == "ed8ec45c8cc77d97ca1ef85ef59cf93dd7334ed6419b0601d04ed0986daba0c5"
     assert effective_hbf_algorithm_hash(
         m4, system_config=normalized, realized_gap_schema_version="v2"
-    ) == "e4963e4a55135bbf08ba66253faf75b202b1c16fec5219a077d3ad4c99878e5d"
+    ) == "2c5a6fe02fc4239ec60e60e07b0a9427132879ff8d0f5be064932d32784cbb10"
     assert effective_hbf_algorithm_hash(
         m4, system_config=config, realized_gap_schema_version="v2"
-    ) == "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
+    ) == "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0"
     assert hbf_algorithm_metadata(
         m4, system_config=config, realized_gap_schema_version="v2"
-    )["hbf_algorithm_hash_schema"] == "mode_specific_v7"
+    )["hbf_algorithm_hash_schema"] == "mode_specific_v8"
     assert resolve_hbf_algorithm_provenance(
         m4, system_config=config, realized_gap_schema_version="v2"
     ) == {
         "effective_hbf_algorithm_hash": (
-            "61896b99bfc104a7182a6afd350fd941ffe8732bce04399c124b867485dc78ae"
+            "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0"
         ),
-        "hbf_algorithm_hash_schema": "mode_specific_v7",
+        "hbf_algorithm_hash_schema": "mode_specific_v8",
     }
     assert resolve_hbf_algorithm_provenance(
         m4, system_config=weighted, realized_gap_schema_version="v2"
     ) == {
         "effective_hbf_algorithm_hash": (
-            "9d900399de07ae88874ca370bceb0827d8ad7b4b484daa4a790654f8b791eace"
+            "ed8ec45c8cc77d97ca1ef85ef59cf93dd7334ed6419b0601d04ed0986daba0c5"
         ),
         "hbf_algorithm_hash_schema": "mode_specific_v2",
     }

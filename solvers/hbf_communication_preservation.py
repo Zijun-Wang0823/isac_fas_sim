@@ -59,6 +59,7 @@ NORMALIZED_SENSING_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v3"
 FIXED_REFERENCE_SENSING_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v5"
 SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v6"
 SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v7"
+STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v8"
 STRICT_REALIZED_GAP_SCHEMA_VERSION = "v1"
 REOPTIMIZED_REALIZED_GAP_SCHEMA_VERSION = "v2"
 LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION = "legacy_rf_covariance"
@@ -66,11 +67,13 @@ GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION = "gram_whitened_zero_slack"
 GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION = (
     "gram_orthonormal_zero_slack"
 )
+IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION = "identity_zero_slack"
 M4_STAGE2_PARAMETERIZATIONS = frozenset(
     {
         LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
         GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     }
 )
 LEGACY_NORMALIZED_MATRIX_SENSING_EPIGRAPH = "legacy_normalized_matrix"
@@ -482,7 +485,7 @@ def full_covariance_sensing_first_hbf_config() -> HBFCommunicationPreservationCo
         full_covariance_gamma_guard_absolute=0.0,
         lambda_compact_deviation=0.0,
         m4_stage2_parameterization=(
-            GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
         ),
         m4_zero_slack_elimination_tolerance=1.0e-8,
         m4_gram_eigenvalue_floor_relative=1.0e-10,
@@ -963,6 +966,11 @@ def _hbf_algorithm_hash_schema(
             config.m4_sensing_epigraph_mode
             == SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH
         ):
+            if (
+                config.m4_stage2_parameterization
+                == IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            ):
+                return STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA
             return SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA
         return FIXED_REFERENCE_SENSING_HBF_ALGORITHM_HASH_SCHEMA
     if (

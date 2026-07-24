@@ -33,6 +33,7 @@ def parse_args() -> argparse.Namespace:
             "legacy_rf_covariance",
             "gram_whitened_zero_slack",
             "gram_orthonormal_zero_slack",
+            "identity_zero_slack",
         ),
     )
     parser.add_argument("--disable-fallback", action="store_true")

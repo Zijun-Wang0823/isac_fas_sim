@@ -16,7 +16,7 @@ from core.types import ScheduleAction, SystemConfig
 from solvers.hbf_communication_preservation import (
     LEGACY_NORMALIZED_MATRIX_SENSING_EPIGRAPH,
     SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH,
-    SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA,
+    STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA,
     effective_hbf_algorithm_hash,
     full_covariance_sensing_first_hbf_config,
     resolve_hbf_algorithm_provenance,
@@ -341,5 +341,5 @@ def test_scaled_epigraph_changes_only_m4_formulation_provenance():
         scaled, system_config=config, realized_gap_schema_version="v2"
     )
     assert provenance["hbf_algorithm_hash_schema"] == (
-        SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA
+        STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA
     )

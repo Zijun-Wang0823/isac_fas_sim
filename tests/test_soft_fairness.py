@@ -361,7 +361,7 @@ def test_reward_and_m4_schema_metadata_round_trip():
 
     assert serialized["reward_contract"] == contract
     assert "nonfatal_relative_fairness" in serialized["sensing_schema"]
-    assert serialized["M4"]["hbf_algorithm_hash_schema"] == "mode_specific_v7"
+    assert serialized["M4"]["hbf_algorithm_hash_schema"] == "mode_specific_v8"
     assert serialized["M4"]["effective_hbf_algorithm_hash"] == (
         effective_hbf_algorithm_hash(
             m4, system_config=config, realized_gap_schema_version="v2"

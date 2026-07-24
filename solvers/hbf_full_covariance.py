@@ -26,6 +26,7 @@ from solvers.hbf_communication_preservation import (
     GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     HBFCommunicationPreservationConfig,
+    IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
     SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH,
 )
@@ -1006,6 +1007,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         in {
             GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
             GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+            IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         }
         and all(zero_slack_elimination_conditions.values())
     )
@@ -1041,12 +1043,17 @@ def solve_fixed_analog_full_covariance_sensing_first(
     gram_whitening_transforms: list[GramWhiteningTransform] = []
     if stage2_zero_slack_elimination_used:
         try:
-            transform_factory = (
-                _gram_orthonormal_transform
-                if requested_stage2_parameterization
-                == GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
-                else _gram_whitening_transform
-            )
+            transform_factory = {
+                GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION: (
+                    _gram_whitening_transform
+                ),
+                GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION: (
+                    _gram_orthonormal_transform
+                ),
+                IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION: (
+                    _gram_identity_transform
+                ),
+            }[requested_stage2_parameterization]
             gram_whitening_transforms = [
                 transform_factory(
                     gram[b],
@@ -3326,6 +3333,7 @@ def _gram_whitening_transform(
     if not np.isfinite(relative_floor) or not 0.0 < relative_floor < 1.0:
         raise ValueError("relative Gram eigenvalue floor must be in (0, 1)")
     eigenvalues, eigenvectors = np.linalg.eigh(matrix)
+    eigenvectors = _deterministic_column_phase_normalization(eigenvectors)
     maximum = float(np.max(eigenvalues, initial=0.0))
     if not np.isfinite(maximum) or maximum <= 0.0:
         raise ValueError("Gram matrix has no positive eigenspace")
@@ -3357,6 +3365,24 @@ def _gram_whitening_transform(
         residual=residual,
         eigenvalue_threshold=float(threshold),
     )
+
+
+def _deterministic_column_phase_normalization(
+    vectors: np.ndarray,
+) -> np.ndarray:
+    normalized = np.asarray(vectors, dtype=complex).copy()
+    if normalized.ndim != 2:
+        raise ValueError("basis vectors must be a matrix")
+    for column_index in range(normalized.shape[1]):
+        column = normalized[:, column_index]
+        pivot_index = int(np.argmax(np.abs(column)))
+        pivot = column[pivot_index]
+        magnitude = float(np.abs(pivot))
+        if not np.isfinite(magnitude) or magnitude <= 0.0:
+            raise ValueError("basis vector has no finite nonzero pivot")
+        normalized[:, column_index] *= np.conjugate(pivot / magnitude)
+        normalized[pivot_index, column_index] = complex(magnitude, 0.0)
+    return normalized
 
 
 def _gram_orthonormal_transform(
@@ -3391,6 +3417,55 @@ def _gram_orthonormal_transform(
         ),
         residual=residual,
         eigenvalue_threshold=whitened.eigenvalue_threshold,
+    )
+
+
+def _gram_identity_transform(
+    gram: np.ndarray,
+    *,
+    relative_eigenvalue_floor: float,
+) -> GramWhiteningTransform:
+    matrix = _hermitian(np.asarray(gram, dtype=complex))
+    if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+        raise ValueError("Gram matrix must be square")
+    if not np.all(np.isfinite(matrix)):
+        raise ValueError("Gram matrix contains nonfinite values")
+    relative_floor = float(relative_eigenvalue_floor)
+    if not np.isfinite(relative_floor) or not 0.0 < relative_floor < 1.0:
+        raise ValueError("relative Gram eigenvalue floor must be in (0, 1)")
+    eigenvalues = np.linalg.eigvalsh(matrix)
+    maximum = float(np.max(eigenvalues, initial=0.0))
+    if not np.isfinite(maximum) or maximum <= 0.0:
+        raise ValueError("Gram matrix has no positive eigenspace")
+    threshold = maximum * relative_floor
+    retained = eigenvalues > threshold
+    if int(np.count_nonzero(retained)) != matrix.shape[0]:
+        raise ValueError(
+            "identity_zero_slack_not_applicable:"
+            "Gram positive eigenspace is not the complete RF covariance space"
+        )
+    minimum_positive = float(np.min(eigenvalues))
+    identity = np.eye(matrix.shape[0], dtype=complex)
+    residual = float(
+        np.linalg.norm(
+            identity.conjugate().T @ matrix @ identity - matrix,
+            "fro",
+        )
+    )
+    return GramWhiteningTransform(
+        whitening=identity,
+        power_metric=matrix,
+        parameterization=IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        positive_eigenvectors=identity,
+        positive_eigenvalues=np.asarray(eigenvalues, dtype=float),
+        rank=int(matrix.shape[0]),
+        minimum_positive_eigenvalue=minimum_positive,
+        maximum_eigenvalue=maximum,
+        positive_subspace_condition_number=float(
+            maximum / minimum_positive
+        ),
+        residual=residual,
+        eigenvalue_threshold=float(threshold),
     )
 
 
@@ -3440,11 +3515,54 @@ def _gram_whitening_construction_audit(
         for transform in transforms
     ]
     tolerance = float(residual_tolerance)
+    basis_orthogonality_residuals = [
+        float(
+            np.linalg.norm(
+                transform.basis.conjugate().T @ transform.basis
+                - np.eye(transform.rank, dtype=complex),
+                "fro",
+            )
+        )
+        for transform in transforms
+    ]
+    cluster_sizes = [
+        _eigenvalue_cluster_sizes(transform.positive_eigenvalues)
+        for transform in transforms
+    ]
     return {
         "gram_coordinate_parameterization": [
             transform.parameterization for transform in transforms
         ],
+        "gram_basis_hash_by_rb": [
+            _array_hash(transform.basis) for transform in transforms
+        ],
+        "gram_power_metric_hash_by_rb": [
+            _array_hash(transform.power_metric) for transform in transforms
+        ],
+        "gram_retained_eigenvalues_by_rb": [
+            np.asarray(transform.positive_eigenvalues, dtype=float).tolist()
+            for transform in transforms
+        ],
+        "gram_retained_eigenvalue_cluster_sizes_by_rb": cluster_sizes,
+        "gram_largest_eigenvalue_cluster_by_rb": [
+            max(sizes, default=0) for sizes in cluster_sizes
+        ],
         "gram_rank": [int(transform.rank) for transform in transforms],
+        "gram_discarded_mode_count_by_rb": [
+            int(transform.basis.shape[0] - transform.rank)
+            for transform in transforms
+        ],
+        "gram_basis_frobenius_norm_by_rb": [
+            float(np.linalg.norm(transform.basis, "fro"))
+            for transform in transforms
+        ],
+        "gram_basis_spectral_norm_by_rb": [
+            float(np.linalg.norm(transform.basis, 2))
+            for transform in transforms
+        ],
+        "gram_basis_orthogonality_residual_by_rb": (
+            basis_orthogonality_residuals
+        ),
         "gram_min_positive_eigenvalue": [
             float(transform.minimum_positive_eigenvalue)
             for transform in transforms
@@ -3483,7 +3601,42 @@ def _gram_whitening_construction_audit(
             == GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
             for transform in transforms
         ],
+        "gram_identity_basis_used_by_rb": [
+            transform.parameterization
+            == IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            for transform in transforms
+        ],
+        "gram_deterministic_eigenvector_phase_normalization_by_rb": [
+            transform.parameterization
+            in {
+                GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+                GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+            }
+            for transform in transforms
+        ],
     }
+
+
+def _eigenvalue_cluster_sizes(
+    values: np.ndarray,
+    *,
+    relative_tolerance: float = 1.0e-12,
+) -> list[int]:
+    eigenvalues = np.sort(np.asarray(values, dtype=float))
+    if eigenvalues.size == 0:
+        return []
+    scale = max(float(np.max(np.abs(eigenvalues))), np.finfo(float).tiny)
+    absolute_tolerance = float(relative_tolerance) * scale
+    clusters: list[int] = []
+    cluster_size = 1
+    for previous, current in zip(eigenvalues[:-1], eigenvalues[1:]):
+        if abs(float(current - previous)) <= absolute_tolerance:
+            cluster_size += 1
+        else:
+            clusters.append(cluster_size)
+            cluster_size = 1
+    clusters.append(cluster_size)
+    return clusters
 
 
 def _stage2_rate_constraint_coverage(
@@ -3668,7 +3821,15 @@ def _build_gram_whitened_stage2(
                     == GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION
                     for transform in transforms
                 )
-                else "orthonormal_positive_gram_subspace_coordinates"
+                else (
+                    "orthonormal_positive_gram_subspace_coordinates"
+                    if all(
+                        transform.parameterization
+                        == GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+                        for transform in transforms
+                    )
+                    else "identity_rf_covariance_coordinates"
+                )
             ),
             "stage2_power_metric_by_rb": [
                 transform.power_metric for transform in transforms

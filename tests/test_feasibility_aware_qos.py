@@ -354,6 +354,8 @@ def test_audit_calibration_split_is_disjoint_and_validation_only_is_held_out():
         / "20260715_rate_decomposition_and_calibration"
         / "power_consistent_user_rate_feasibility_results.csv"
     )
+    if not source.is_file():
+        pytest.skip("untracked rate-calibration audit artifact is unavailable")
     split = load_audit_calibration_split(source, fold="A")
     reverse = load_audit_calibration_split(source, fold="B")
     assert set(split.calibration_identities).isdisjoint(split.validation_identities)

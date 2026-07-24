@@ -3,6 +3,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from diagnostics.stage2_conditioning_forensics import (
+    canonical_problem_identity,
     canonical_problem_summary,
     gram_basis_diagnostics,
     phase1_anchor_summary,
@@ -45,6 +46,21 @@ def test_canonical_summary_uses_official_problem_data():
     assert summary["inequality_count"] == 2
     assert summary["zero_column_count"] == 0
     assert len(summary["canonical_data_hash"]) == 64
+
+
+def test_canonical_identity_is_stable_and_uses_official_problem_data():
+    vector = cp.Variable(2)
+    problem = cp.Problem(
+        cp.Minimize(cp.sum(vector)),
+        [vector >= 0.0, vector[0] + 2.0 * vector[1] == 1.0],
+    )
+    first = canonical_problem_identity(problem)
+    second = canonical_problem_identity(problem)
+    assert first == second
+    assert first["finite"] is True
+    assert first["matrix_shape"][1] == 2
+    assert first["matrix_nnz"] > 0
+    assert len(first["canonical_data_hash"]) == 64
 
 
 def test_phase1_anchor_reports_boundary_degeneracy():

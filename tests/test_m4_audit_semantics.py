@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -257,6 +258,16 @@ def test_tier2_overlap_replacement_is_deterministic_and_performance_independent(
 
 
 def test_current_final_tier1_artifact_still_passes_corrected_audit():
+    artifact = (
+        Path(__file__).resolve().parents[1]
+        / "runs"
+        / "layer1_continuous_16rf"
+        / "20260719_m4_stage1_final_tier1"
+        / "tier1"
+        / "hbf_mode_comparison_full.json"
+    )
+    if not artifact.is_file():
+        pytest.skip("untracked final Tier-1 audit artifact is unavailable")
     result = reevaluate_historical_tier1()
 
     assert result["all_hard_gates_pass"] is True
@@ -272,6 +283,16 @@ def test_current_final_tier1_artifact_still_passes_corrected_audit():
 
 
 def test_tier2_plan_is_frozen_before_execution_and_has_zero_exact_overlap(tmp_path):
+    artifact = (
+        Path(__file__).resolve().parents[1]
+        / "runs"
+        / "layer1_continuous_16rf"
+        / "20260719_m4_stage1_final_tier1"
+        / "tier1"
+        / "case_selection_manifest.json"
+    )
+    if not artifact.is_file():
+        pytest.skip("untracked Tier-1 case manifest is unavailable")
     result = prepare_tier2(tmp_path)
     manifest_path = tmp_path / "tier2_case_selection_manifest.json"
     plan = json.loads(

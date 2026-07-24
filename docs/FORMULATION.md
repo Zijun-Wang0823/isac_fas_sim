@@ -1214,12 +1214,13 @@ satisfaction are reported independently.
 
 ### 22.1.1 Certified positive-Gram-subspace Stage 2
 
-M4 exposes three hash-active Stage-2 parameterizations:
+M4 exposes four hash-active Stage-2 parameterizations:
 
 ```text
 legacy_rf_covariance
 gram_whitened_zero_slack
 gram_orthonormal_zero_slack
+identity_zero_slack
 ```
 
 The legacy path retains the RF-coordinate covariance variables, Stage-2
@@ -1267,6 +1268,22 @@ while the diagnostic orthonormal parameterization uses
 B_G[b] = U_+[b].
 ```
 
+When every Gram mode is retained and the retained subspace is the complete RF
+covariance space, the production identity parameterization uses
+
+```text
+B_G[b] = I,
+G_+[b] = G_RF[b].
+```
+
+Identity mode is rejected instead of increasing the optimization dimension
+when a Gram mode would be discarded. It therefore represents exactly the same
+physical covariance set as the full-rank whitened and orthonormal modes,
+without an eigenvector-dependent coordinate basis. Eigenvector-based
+diagnostic modes normalize each column phase deterministically: the first
+largest-magnitude entry is rotated to be real and nonnegative. This changes
+neither the subspace nor any reconstructed physical covariance.
+
 For either basis `B`, each communication and sensing covariance is
 parameterized as
 
@@ -1303,9 +1320,10 @@ starts are mapped through the selected basis left inverse into the same
 positive eigenspace, which is physically equivalent because the nullspace of
 `G_RF` is also null under `F_RF`.
 
-The production default remains `gram_whitened_zero_slack`. The orthonormal
-mode is retained for controlled coordinate forensics; selecting it is
-hash-active and is not an automatic retry or fallback.
+The production default is `identity_zero_slack`. The whitened and orthonormal
+modes are retained for controlled coordinate forensics; selecting either is
+hash-active and is not an automatic retry or fallback. Production never tries
+multiple bases dynamically.
 
 Stage 2 still maximizes exactly the configured sensing objective. Historical
 weighted-sum and current-placement-normalized modes retain their original
@@ -1749,8 +1767,9 @@ replace or repair nonfinite values. Thus the penalty lies in `[0,0.05]`, and a
 fairness-satisfied interval has exactly zero penalty and preserves the previous
 base reward. The canonical reward schema is
 `fixed_reference_absolute_capped_secondary_nonfatal_relative_fairness_lambda_0p05_actual_hbf_v3`.
-The M4 effective hash schema is `mode_specific_v7`, and checkpoint continuation
-requires an explicit metadata-only migration from the previous contract.
+The identity-coordinate M4 effective hash schema is `mode_specific_v8`, and
+checkpoint continuation from the prior whitened `mode_specific_v7` identity
+requires an explicit metadata-only migration.
 Because this schema change alters candidate acceptance and reward semantics but
 not the realized HBF map for previously valid candidates, the migration
 translates the stored HBF identity while preserving the scheduler calibration
