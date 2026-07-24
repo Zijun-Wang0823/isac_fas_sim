@@ -75,6 +75,15 @@ from diagnostics.layer1_updates_002_003_smoke import (
     reload_latest_checkpoint,
     select_update2_evaluation_states,
 )
+from train.terminal_solver_failure import (
+    NORMAL_HBF_SUCCESS,
+    SOLVER_FAILURE_TERMINAL,
+    TerminalSolverFailureContract,
+    audit_terminal_solver_failure_eligibility,
+    compose_terminal_solver_failure_return,
+    reset_environment_after_terminal_failure,
+    validate_terminal_transition,
+)
 from diagnostics.scaled_epigraph_phase1_recovery_update2 import (
     current_provenance,
     selected_psd_diagnostics,
@@ -865,6 +874,8 @@ def collect_forced_duration_transition_atomic(
     episode_index,
     episode_step,
     global_step,
+    terminal_failure_contract: TerminalSolverFailureContract | None = None,
+    gamma_fast: float | None = None,
 ):
     context: dict[str, Any] = {
         "update": update_index,
@@ -893,6 +904,9 @@ def collect_forced_duration_transition_atomic(
         )
         value_estimate = critic.value(encoded)
         sample = policy.sample_action(encoded, policy_rng)
+        context["post_sampling_policy_rng_state"] = copy.deepcopy(
+            policy_rng.bit_generator.state
+        )
         masked_log_probability, masked_entropy = policy.evaluate_sample(
             encoded, sample, mask_duration_policy_gradient=True
         )
@@ -1002,6 +1016,7 @@ def collect_forced_duration_transition_atomic(
             "sampled_duration_before_override": int(sample.action.duration),
             "execution_duration_overridden_for_smoke": True,
             "duration_head_policy_gradient_masked": True,
+            "outcome_type": NORMAL_HBF_SUCCESS,
         }
         rollout.append(transition)
         reward = canonical_reward_breakdown(env, result)
@@ -1099,6 +1114,7 @@ def collect_forced_duration_transition_atomic(
                 "sensing_objective_schema_version"
             ],
             "runtime_breakdown": copy.deepcopy(env.last_runtime_breakdown),
+            "outcome_type": NORMAL_HBF_SUCCESS,
         }
         action_row = action_diagnostic_row(
             "sampled_rollout",
@@ -1116,6 +1132,56 @@ def collect_forced_duration_transition_atomic(
             context["solver_advisory_records"] = copy.deepcopy(
                 solver_advisory_collector.records
             )
+        if terminal_failure_contract is not None:
+            try:
+                terminalized = _terminalize_collected_solver_failure(
+                    context=context,
+                    env=env,
+                    encoder=encoder,
+                    policy_rng=policy_rng,
+                    rollout=rollout,
+                    expected_provenance=expected_provenance,
+                    exception=exc,
+                    caught=caught,
+                    terminal_failure_contract=terminal_failure_contract,
+                    gamma_fast=gamma_fast,
+                    encoded=locals().get("encoded"),
+                    value_estimate=locals().get("value_estimate"),
+                    sample=locals().get("sample"),
+                    current_normalized=locals().get("current_normalized"),
+                    executed_target=locals().get("executed_target"),
+                    masked_log_probability=locals().get(
+                        "masked_log_probability"
+                    ),
+                    masked_entropy=locals().get("masked_entropy"),
+                    projection=locals().get("projection"),
+                    output=locals().get("output"),
+                    stay_probability=locals().get("stay_probability"),
+                    action=locals().get("action"),
+                    update_index=update_index,
+                    transition_offset=transition_offset,
+                    episode_index=episode_index,
+                    episode_step=episode_step,
+                    global_step=global_step,
+                )
+            except Exception as terminal_exc:
+                context["terminalization_error"] = {
+                    "type": type(terminal_exc).__name__,
+                    "message": str(terminal_exc),
+                    "traceback": traceback.format_exc(),
+                }
+                persist_failed_transition(
+                    run_dir,
+                    failure_manifest,
+                    context,
+                    env,
+                    caught,
+                    terminal_exc,
+                    env.config,
+                )
+                raise
+            if terminalized is not None:
+                return terminalized
         persist_failed_transition(
             run_dir,
             failure_manifest,
@@ -1126,6 +1192,254 @@ def collect_forced_duration_transition_atomic(
             env.config,
         )
         raise
+
+
+def _terminalize_collected_solver_failure(
+    *,
+    context,
+    env,
+    encoder,
+    policy_rng,
+    rollout,
+    expected_provenance,
+    exception,
+    caught,
+    terminal_failure_contract,
+    gamma_fast,
+    encoded,
+    value_estimate,
+    sample,
+    current_normalized,
+    executed_target,
+    masked_log_probability,
+    masked_entropy,
+    projection,
+    output,
+    stay_probability,
+    action,
+    update_index,
+    transition_offset,
+    episode_index,
+    episode_step,
+    global_step,
+):
+    terminal_started = time.perf_counter()
+    required_locals = {
+        "encoded": encoded,
+        "value_estimate": value_estimate,
+        "sample": sample,
+        "current_normalized": current_normalized,
+        "executed_target": executed_target,
+        "masked_log_probability": masked_log_probability,
+        "masked_entropy": masked_entropy,
+        "projection": projection,
+        "output": output,
+        "stay_probability": stay_probability,
+        "action": action,
+    }
+    if any(value is None for value in required_locals.values()):
+        context["terminal_eligibility"] = {
+            "eligible": False,
+            "reason": "failure occurred outside the solver/candidate-validation path",
+            "missing_context": [
+                name for name, value in required_locals.items() if value is None
+            ],
+        }
+        return None
+    if gamma_fast is None:
+        raise ValueError("gamma_fast is required for terminal reward composition")
+
+    records = copy.deepcopy(env.last_fast_records)
+    solver_records = copy.deepcopy(context.get("solver_advisory_records", []))
+    raw_warnings = warning_rows(caught)
+    eligibility = audit_terminal_solver_failure_eligibility(
+        records,
+        solver_records,
+        raw_warnings,
+        config=env.config,
+        exception=exception,
+    )
+    context["terminal_eligibility"] = copy.deepcopy(eligibility)
+    if not eligibility["eligible"]:
+        return None
+
+    failed_index = int(eligibility["failed_interval_index"])
+    valid_rewards = list(eligibility["valid_pre_failure_rewards"])
+    terminal_return = compose_terminal_solver_failure_return(
+        valid_rewards,
+        failed_interval_index=failed_index,
+        gamma_fast=float(gamma_fast),
+        penalty=float(terminal_failure_contract.penalty),
+    )
+    failure_runtime_breakdown = copy.deepcopy(env.last_runtime_breakdown)
+    observed_provenance = transition_provenance(env.config, env)
+    validate_transition_provenance(observed_provenance, expected_provenance)
+    invalid_log2_count = invalid_log2_warning_count(caught)
+    if invalid_log2_count:
+        raise RuntimeError(
+            "invalid log2 warning cannot be terminalized"
+        )
+
+    post_sampling_rng_hash_before_reset = value_hash(
+        policy_rng.bit_generator.state
+    )
+    expected_post_sampling_hash = value_hash(
+        context["post_sampling_policy_rng_state"]
+    )
+    if post_sampling_rng_hash_before_reset != expected_post_sampling_hash:
+        raise RuntimeError("policy RNG changed before terminal reset")
+    reset = reset_environment_after_terminal_failure(
+        env,
+        context["pre_action_environment_snapshot"],
+        state_hash_fn=value_hash,
+    )
+    post_sampling_rng_hash_after_reset = value_hash(
+        policy_rng.bit_generator.state
+    )
+    if post_sampling_rng_hash_after_reset != expected_post_sampling_hash:
+        raise RuntimeError("terminal reset rewound or changed the policy RNG")
+
+    executed_intervals = failed_index + 1
+    transition = {
+        "features": encoded.features.copy(),
+        "fa_embeddings": encoded.fa_embeddings.copy(),
+        "raw_position_latent": sample.raw_position_latent.copy(),
+        "current_feasible_positions_normalized": current_normalized.copy(),
+        "executed_target_normalized": executed_target.copy(),
+        "stay_action": int(sample.stay_index),
+        "duration_action": EXECUTED_DURATION,
+        "duration_index": int(sample.duration_index),
+        "action_log_probability": float(masked_log_probability),
+        "policy_entropy": float(masked_entropy),
+        "reward": terminal_return,
+        "value_estimate": float(value_estimate),
+        "next_value_estimate": 0.0,
+        "terminated": True,
+        "truncated": False,
+        "selected_duration": executed_intervals,
+        "episode_index": int(episode_index),
+        "global_step": int(global_step),
+        "provenance": observed_provenance,
+        "sampled_duration_index": int(sample.duration_index),
+        "sampled_duration_before_override": int(sample.action.duration),
+        "execution_duration_overridden_for_smoke": True,
+        "duration_head_policy_gradient_masked": True,
+        "outcome_type": SOLVER_FAILURE_TERMINAL,
+        "terminal_transition_schema": terminal_failure_contract.schema_version,
+        "bootstrap_value": 0.0,
+        "discount_to_next_value": 0.0,
+        "requested_duration": int(action.duration),
+        "executed_intervals_before_and_including_failure": executed_intervals,
+        "failed_interval_index": failed_index,
+        "valid_pre_failure_rewards": valid_rewards,
+        "terminal_penalty": float(terminal_failure_contract.penalty),
+        "actual_hbf_metric_available": False,
+        "actual_hbf_reward_authority_confirmed": False,
+        "invalid_candidate_executed": False,
+        "solver_calls_added_by_terminal_contract": 0,
+        "episode_boundary_after_transition": True,
+        **reset,
+        "policy_rng_post_sampling_hash": expected_post_sampling_hash,
+        "policy_rng_after_reset_hash": post_sampling_rng_hash_after_reset,
+        "policy_rng_rewound_during_reset": False,
+    }
+    validate_terminal_transition(transition)
+    rollout.append(transition)
+
+    phase_rows = extract_phase1_rows(
+        records[:executed_intervals],
+        update=update_index,
+        global_step=global_step,
+        source="solver_failure_terminal",
+        invalid_log2_count=invalid_log2_count,
+    )
+    duration_probabilities = softmax(output.duration_logits[0])
+    exported = {
+        "update": update_index,
+        "global_step": global_step,
+        "episode_index": episode_index,
+        "episode_step": episode_step,
+        "outcome_type": SOLVER_FAILURE_TERMINAL,
+        "terminal_transition_schema": terminal_failure_contract.schema_version,
+        "state_hash": records[0]["physical_state_hash"],
+        "transition_hash": value_hash(transition),
+        "stay_probability": float(stay_probability),
+        "stay": bool(action.stay),
+        "sampled_duration": int(sample.action.duration),
+        "sampled_duration_index": int(sample.duration_index),
+        "duration_probabilities": duration_probabilities,
+        "requested_duration": int(action.duration),
+        "fast_intervals_observed": len(records),
+        "executed_intervals_before_and_including_failure": executed_intervals,
+        "failed_interval_index": failed_index,
+        "execution_duration_overridden_for_smoke": True,
+        "duration_head_policy_gradient_masked": True,
+        "raw_position_action": sample.raw_position_latent,
+        "sampled_target_normalized": sample.action.target_positions_normalized,
+        "executed_target_normalized": executed_target,
+        **projection,
+        "reward": terminal_return,
+        "valid_pre_failure_rewards": valid_rewards,
+        "terminal_penalty": float(terminal_failure_contract.penalty),
+        "terminal_return": terminal_return,
+        "bootstrap_value": 0.0,
+        "discount_to_next_value": 0.0,
+        "terminated": True,
+        "done": True,
+        "actual_hbf_metric_available": False,
+        "actual_hbf_reward_authority_confirmed": False,
+        "invalid_candidate_executed": False,
+        "solver_calls_added_by_terminal_contract": 0,
+        "terminal_eligibility": eligibility,
+        "solver_attempts_used": eligibility["solver_attempts_used"],
+        "failure_exception_type": type(exception).__name__,
+        "failure_exception_message": str(exception),
+        "invalid_log2_warning_count": 0,
+        "warning_records": raw_warnings,
+        "solver_advisory_records": solver_records,
+        "pre_action_environment_snapshot_hash": value_hash(
+            context["pre_action_environment_snapshot"]
+        ),
+        "policy_rng_state_hash": value_hash(context["policy_rng_state"]),
+        "post_sampling_policy_rng_state_hash": expected_post_sampling_hash,
+        "numpy_rng_state_hash": value_hash(context["numpy_rng_state"]),
+        "python_rng_state_hash": value_hash(context["python_rng_state"]),
+        "state_observation_hash": context["state_observation_hash"],
+        "physical_state_hashes": [
+            row.get("physical_state_hash") for row in records[:executed_intervals]
+        ],
+        "placement_hashes": [
+            row.get("placement_hash") for row in records[:executed_intervals]
+        ],
+        "channel_hashes": [
+            row.get("channel_hash") for row in records[:executed_intervals]
+        ],
+        "schedule_hashes": [
+            row.get("schedule_hash") for row in records[:executed_intervals]
+        ],
+        "runtime_breakdown": failure_runtime_breakdown,
+        "failed_interval_hbf_audit": eligibility["failed_interval_audit"],
+        "reset_state_hash": reset["reset_state_hash"],
+        "pre_action_state_hash": reset["pre_action_state_hash"],
+        "reset_matches_pre_action_state": True,
+        "policy_rng_rewound_during_reset": False,
+        "policy_rng_after_reset_hash": post_sampling_rng_hash_after_reset,
+        "_terminal_records": records,
+        "terminal_transition_composition_seconds": float(
+            time.perf_counter() - terminal_started
+        ),
+    }
+    action_row = action_diagnostic_row(
+        "solver_failure_terminal",
+        update_index,
+        global_step,
+        None,
+        float(stay_probability),
+        bool(action.stay),
+        projection,
+        phase_rows,
+    )
+    return transition, exported, phase_rows, action_row
 
 
 def evaluate_matched_states_monitored(

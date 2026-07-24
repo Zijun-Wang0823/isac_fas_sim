@@ -143,6 +143,10 @@ class OnPolicyRolloutBuffer:
             raise ValueError("rollout transition scalars must be finite")
         if bool(transition["terminated"]) and bool(transition["truncated"]):
             raise ValueError("a transition cannot be both terminated and truncated")
+        if transition.get("outcome_type") == "solver_failure_terminal":
+            from train.terminal_solver_failure import validate_terminal_transition
+
+            validate_terminal_transition(transition)
         self._transitions.append(copy.deepcopy(transition))
 
     def duration_aware_gae(
