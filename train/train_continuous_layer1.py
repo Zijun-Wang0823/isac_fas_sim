@@ -856,7 +856,52 @@ def hbf_interval_audit_rows(
                 "realized_gap_schema_version": str(
                     realized_gap.realized_gap_schema_version
                 ),
+                "m4_stage2_parameterization_requested": audit.get(
+                    "m4_stage2_parameterization_requested"
+                ),
+                "m4_stage2_parameterization_used": audit.get(
+                    "m4_stage2_parameterization_used"
+                ),
+                "gram_basis_hash_by_rb": audit.get("gram_basis_hash_by_rb"),
+                "gram_power_metric_hash_by_rb": audit.get(
+                    "gram_power_metric_hash_by_rb"
+                ),
+                "gram_rank": audit.get("gram_rank"),
+                "gram_discarded_mode_count_by_rb": audit.get(
+                    "gram_discarded_mode_count_by_rb"
+                ),
                 "solver_status": str(hbf_result.status),
+                "selected_stage2_solver": audit.get("selected_stage2_solver"),
+                "stage2_candidate_attempt_count": audit.get(
+                    "stage2_candidate_attempt_count"
+                ),
+                "stage2_retry_count": max(
+                    int(audit.get("stage2_candidate_attempt_count", 1)) - 1,
+                    0,
+                ),
+                "stage2_invalid_candidate_count": sum(
+                    bool(attempt.get("candidate_checked", False))
+                    and not bool(
+                        attempt.get("candidate_passed_all_postchecks", False)
+                    )
+                    for attempt in audit.get("stage2_candidate_attempts", [])
+                ),
+                "stage2_candidate_attempts": [
+                    {
+                        "attempt_name": attempt.get("attempt_name"),
+                        "solver": attempt.get("solver"),
+                        "solver_status": attempt.get("solver_status"),
+                        "runtime_s": attempt.get("runtime_s"),
+                        "candidate_checked": attempt.get("candidate_checked"),
+                        "candidate_passed_all_postchecks": attempt.get(
+                            "candidate_passed_all_postchecks"
+                        ),
+                        "candidate_failure_reason": attempt.get(
+                            "candidate_failure_reason"
+                        ),
+                    }
+                    for attempt in audit.get("stage2_candidate_attempts", [])
+                ],
                 "full_covariance_stage1_status": audit.get(
                     "full_covariance_stage1_status"
                 ),
@@ -991,6 +1036,15 @@ def hbf_interval_audit_rows(
                 ),
                 "physical_power_budget_valid": audit.get(
                     "physical_power_budget_valid"
+                ),
+                "raw_covariance_minimum_eigenvalue": audit.get(
+                    "raw_stage2_candidate_minimum_eigenvalue"
+                ),
+                "raw_covariance_power_w": audit.get(
+                    "raw_covariance_power_w"
+                ),
+                "factorized_hbf_power_w": audit.get(
+                    "factorized_hbf_power_w"
                 ),
                 "raw_covariance_power_valid": audit.get(
                     "raw_covariance_power_valid"

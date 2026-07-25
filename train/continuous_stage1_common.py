@@ -1692,6 +1692,12 @@ def _semantic_value_sha256(value: Any) -> str:
     return digest.hexdigest()
 
 
+def semantic_value_sha256(value: Any) -> str:
+    """Hash nested checkpoint state by value, independent of pickle layout."""
+
+    return _semantic_value_sha256(value)
+
+
 def _update_semantic_digest(digest: Any, value: Any) -> None:
     if value is None:
         digest.update(b"none")

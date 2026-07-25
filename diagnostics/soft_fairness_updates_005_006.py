@@ -1905,6 +1905,11 @@ def evaluate_fixed_matched_states(
             "cvxpy_advisory_count": advisory_category_counts(
                 advisories
             ).get("cvxpy_solution_may_be_inaccurate", 0),
+            "invalid_log2_warning_count": sum(
+                any(pattern in normalize_warning_text(item.get("message", ""))
+                    for pattern in FATAL_WARNING_PATTERNS)
+                for item in captured
+            ),
             "advisory_categories": sorted(
                 {
                     item["advisory_category"]
@@ -1930,6 +1935,11 @@ def evaluate_fixed_matched_states(
             ),
             "factorization_valid": gate["factorization_valid"],
             "actual_hbf_authority": gate["actual_hbf_authority"],
+            "communication_rates_bps": base["communication_rates_bps"],
+            "mean_communication_rate_bps": float(
+                np.mean(base["communication_rates_bps"])
+            ),
+            "hbf_interval_audit": intervals,
             "q_abs_by_target_by_interval": [
                 audit.get("q_abs_hbf_by_object") for audit in audits
             ],

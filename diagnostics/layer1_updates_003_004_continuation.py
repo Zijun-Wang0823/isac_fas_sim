@@ -1063,6 +1063,7 @@ def collect_forced_duration_transition_atomic(
             "actual_hbf_reward_authority_confirmed": all(
                 row.get("hbf_reward_authority_confirmed") is True for row in intervals
             ),
+            "hbf_interval_audit": copy.deepcopy(intervals),
             "invalid_log2_warning_count": invalid_log2_count,
             "warning_records": warning_rows(caught),
             "solver_advisory_records": copy.deepcopy(

@@ -46,6 +46,12 @@ def set_solver_advisory_context(**values: Any) -> None:
     _ACTIVE_CONTEXT.set(context)
 
 
+def solver_advisory_context_snapshot() -> dict[str, Any]:
+    """Return the active solve context for read-only diagnostic instrumentation."""
+
+    return copy.deepcopy(_ACTIVE_CONTEXT.get())
+
+
 def solve_problem_with_advisory_capture(
     problem: Any,
     *,
