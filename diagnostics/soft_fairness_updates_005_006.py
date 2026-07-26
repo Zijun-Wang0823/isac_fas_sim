@@ -1365,6 +1365,33 @@ def _direct_solver_advisory_rows(
                 "solver_reported_runtime_seconds": solve.get(
                     "solver_reported_runtime_seconds"
                 ),
+                "solver_primal_residual": solve.get(
+                    "solver_primal_residual", "NOT_EXPOSED"
+                ),
+                "solver_dual_residual": solve.get(
+                    "solver_dual_residual", "NOT_EXPOSED"
+                ),
+                "solver_absolute_gap": solve.get(
+                    "solver_absolute_gap", "NOT_EXPOSED"
+                ),
+                "solver_relative_gap": solve.get(
+                    "solver_relative_gap", "NOT_EXPOSED"
+                ),
+                "solver_native_termination_status": solve.get(
+                    "solver_native_termination_status", "NOT_EXPOSED"
+                ),
+                "solver_native_diagnostics": copy.deepcopy(
+                    solve.get(
+                        "solver_native_diagnostics",
+                        {
+                            "primal_residual": "NOT_EXPOSED",
+                            "dual_residual": "NOT_EXPOSED",
+                            "absolute_gap": "NOT_EXPOSED",
+                            "relative_gap": "NOT_EXPOSED",
+                            "termination_status": "NOT_EXPOSED",
+                        },
+                    )
+                ),
                 "all_candidate_postchecks_passed": candidate_postchecks,
                 "all_interval_hard_postchecks_passed": final_postchecks,
                 "factorization_passed": factorization,
@@ -1423,6 +1450,11 @@ def _direct_solver_advisory_rows(
                     "solver_iterations": None,
                     "solver_runtime_seconds": 0.0,
                     "solver_reported_runtime_seconds": None,
+                    "solver_primal_residual": "NOT_EXPOSED",
+                    "solver_dual_residual": "NOT_EXPOSED",
+                    "solver_absolute_gap": "NOT_EXPOSED",
+                    "solver_relative_gap": "NOT_EXPOSED",
+                    "solver_native_termination_status": "NOT_EXPOSED",
                     "all_candidate_postchecks_passed": False,
                     "all_interval_hard_postchecks_passed": False,
                     "factorization_passed": False,

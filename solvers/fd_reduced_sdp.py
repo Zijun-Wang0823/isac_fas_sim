@@ -76,6 +76,7 @@ def solve_fd_reduced_sdp(
     instances or when explicitly requested.
     """
 
+    profile_started = time.perf_counter()
     n_a = int(channel.h.shape[-1])
     channel.validate(config, num_available_elements=n_a)
     schedule.validate(config)
@@ -87,13 +88,16 @@ def solve_fd_reduced_sdp(
     solver_name = config.reduced_fd_solver if solver is None else str(solver)
     use_warm_start = config.reduced_fd_warm_start if warm_start is None else bool(warm_start)
     solve_kwargs = {} if solver_options is None else dict(solver_options)
+    decomposition_started = time.perf_counter()
     bases = build_reduced_bases(
         channel,
         schedule,
         config,
         max_dimension=config.reduced_fd_max_dimension,
     )
+    decomposition_seconds = time.perf_counter() - decomposition_started
 
+    assembly_started = time.perf_counter()
     C_vars: list[dict[int, cp.Variable]] = []
     S_vars: list[cp.Variable] = []
     xi = cp.Variable((config.num_users, config.num_rb), nonneg=True)
@@ -150,6 +154,7 @@ def solve_fd_reduced_sdp(
     sensing_objective = sum(sensing_terms) if sensing_terms else 0.0
     objective = cp.Maximize(sensing_objective - float(slack_penalty) * cp.sum(xi))
     problem = cp.Problem(objective, constraints)
+    assembly_seconds = time.perf_counter() - assembly_started
 
     started_at = time.perf_counter()
     fallback_reason = ""
@@ -188,6 +193,13 @@ def solve_fd_reduced_sdp(
                 warm_start=use_warm_start,
                 fallback_reason=str(exc),
             )
+            audit["runtime_microprofile"] = _runtime_microprofile(
+                profile_started=profile_started,
+                matrix_tensor_assembly_seconds=assembly_seconds,
+                decomposition_factorization_seconds=decomposition_seconds,
+                per_rb_solve_search_seconds=time.perf_counter() - started_at,
+                reconstruction_postcheck_seconds=0.0,
+            )
             return _zero_reduced_result(channel, config, bases, audit)
         fallback_reason = str(exc)
         solve_problem_with_advisory_capture(
@@ -200,6 +212,7 @@ def solve_fd_reduced_sdp(
         )
     solve_time = time.perf_counter() - started_at
 
+    reconstruction_started = time.perf_counter()
     C_tilde: list[list[np.ndarray]] = []
     S_tilde: list[np.ndarray] = []
     for b, basis in enumerate(bases):
@@ -243,6 +256,14 @@ def solve_fd_reduced_sdp(
     else:
         C_dense = None
         S_dense = None
+    reconstruction_seconds = time.perf_counter() - reconstruction_started
+    audit["runtime_microprofile"] = _runtime_microprofile(
+        profile_started=profile_started,
+        matrix_tensor_assembly_seconds=assembly_seconds,
+        decomposition_factorization_seconds=decomposition_seconds,
+        per_rb_solve_search_seconds=solve_time,
+        reconstruction_postcheck_seconds=reconstruction_seconds,
+    )
     return FDResult(
         C=C_dense,
         S=S_dense,
@@ -254,6 +275,41 @@ def solve_fd_reduced_sdp(
         C_tilde=C_tilde,
         S_tilde=S_tilde,
     )
+
+
+def _runtime_microprofile(
+    *,
+    profile_started: float,
+    matrix_tensor_assembly_seconds: float,
+    decomposition_factorization_seconds: float,
+    per_rb_solve_search_seconds: float,
+    reconstruction_postcheck_seconds: float,
+) -> dict[str, Any]:
+    total = float(time.perf_counter() - profile_started)
+    children = {
+        "matrix_tensor_assembly_seconds": float(matrix_tensor_assembly_seconds),
+        "decomposition_factorization_seconds": float(
+            decomposition_factorization_seconds
+        ),
+        "per_rb_solve_search_seconds": float(per_rb_solve_search_seconds),
+        "candidate_scoring_seconds": 0.0,
+        "reconstruction_postcheck_seconds": float(
+            reconstruction_postcheck_seconds
+        ),
+    }
+    child_total = float(sum(children.values()))
+    orchestration = max(total - child_total, 0.0)
+    return {
+        **children,
+        "candidate_scoring_status": "NOT_PRESENT",
+        "python_orchestration_allocation_seconds": orchestration,
+        "total_seconds": total,
+        "child_sum_seconds": child_total + orchestration,
+        "unattributed_seconds": max(
+            total - child_total - orchestration,
+            0.0,
+        ),
+    }
 
 
 def reconstruct_reduced_covariances(

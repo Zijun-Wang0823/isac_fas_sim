@@ -61,6 +61,7 @@ from core.switching_service import (
 from core.types import (
     ContinuousPlacementTopAction,
     CycleResult,
+    FDResult,
     FastMetrics,
     SwitchingPhaseMetrics,
     SystemConfig,
@@ -978,6 +979,13 @@ class ProtocolEnv:
             "predecision_qos_fd_seconds": 0.0,
             "reduced_fd_seconds": 0.0,
             "fixed_reference_fd_seconds": 0.0,
+            "reduced_fd_matrix_tensor_assembly_seconds": 0.0,
+            "reduced_fd_decomposition_factorization_seconds": 0.0,
+            "reduced_fd_per_rb_solve_search_seconds": 0.0,
+            "reduced_fd_candidate_scoring_seconds": 0.0,
+            "reduced_fd_reconstruction_postcheck_seconds": 0.0,
+            "reduced_fd_python_orchestration_allocation_seconds": 0.0,
+            "reduced_fd_unattributed_seconds": 0.0,
             "phase1_1a_seconds": 0.0,
             "m4_stage1_seconds": 0.0,
             "m4_stage2_seconds": 0.0,
@@ -991,11 +999,20 @@ class ProtocolEnv:
             "actual_hbf_metric_seconds": 0.0,
             "queue_switching_seconds": 0.0,
             "switching_service_protocol_seconds": 0.0,
+            "switching_service_switch_decision_construction_seconds": 0.0,
+            "switching_service_switch_cost_time_evaluation_seconds": 0.0,
+            "switching_service_service_queue_update_seconds": 0.0,
+            "switching_service_stage2_solve_seconds": 0.0,
+            "switching_service_state_mutation_seconds": 0.0,
+            "switching_service_protocol_postcheck_seconds": 0.0,
+            "switching_service_python_orchestration_serialization_seconds": 0.0,
+            "switching_service_unattributed_seconds": 0.0,
             "queue_bookkeeping_seconds": 0.0,
             "switching_phase_seconds": 0.0,
             "reward_assembly_seconds": 0.0,
         }
         self.last_runtime_breakdown = runtime
+        self._runtime_reduced_fd_profile_enabled = False
         queue_started = time.perf_counter()
         top_action.validate(self.config)
         self.last_fixed_sensing_references = []
@@ -1004,7 +1021,11 @@ class ProtocolEnv:
             solver_scope="predecision_qos_fd",
         )
         predecision_started = time.perf_counter()
-        self._freeze_predecision_qos_reference()
+        self._runtime_reduced_fd_profile_enabled = True
+        try:
+            self._freeze_predecision_qos_reference()
+        finally:
+            self._runtime_reduced_fd_profile_enabled = False
         runtime["predecision_qos_fd_seconds"] += (
             time.perf_counter() - predecision_started
         )
@@ -1064,8 +1085,13 @@ class ProtocolEnv:
         queue_start = self.queue_lengths.copy()
         switching_service_started = time.perf_counter()
         switching_phase = self._compute_switching_phase(availability)
-        runtime["switching_service_protocol_seconds"] += (
+        switching_service_seconds = (
             time.perf_counter() - switching_service_started
+        )
+        runtime["switching_service_protocol_seconds"] += switching_service_seconds
+        self._finalize_switching_service_microprofile(
+            runtime,
+            switching_service_seconds,
         )
         runtime["queue_switching_seconds"] += time.perf_counter() - queue_started
         self.last_switching_phase_metrics = switching_phase
@@ -1160,16 +1186,24 @@ class ProtocolEnv:
             scheduler_diagnostics = self._scheduler_diagnostics_dict()
             set_solver_advisory_context(solver_scope="reduced_fd")
             reduced_fd_started = time.perf_counter()
-            fd_result = self._solve_fd(channel, schedule)
+            self._runtime_reduced_fd_profile_enabled = True
+            try:
+                fd_result = self._solve_fd(channel, schedule)
+            finally:
+                self._runtime_reduced_fd_profile_enabled = False
             runtime["reduced_fd_seconds"] += (
                 time.perf_counter() - reduced_fd_started
             )
             set_solver_advisory_context(solver_scope="fixed_reference_fd")
             fixed_reference_started = time.perf_counter()
-            fixed_sensing_reference = self._fixed_sensing_reference_for_interval(
-                schedule,
-                physical_state_hash=physical_state_hash,
-            )
+            self._runtime_reduced_fd_profile_enabled = True
+            try:
+                fixed_sensing_reference = self._fixed_sensing_reference_for_interval(
+                    schedule,
+                    physical_state_hash=physical_state_hash,
+                )
+            finally:
+                self._runtime_reduced_fd_profile_enabled = False
             runtime["fixed_reference_fd_seconds"] += (
                 time.perf_counter() - fixed_reference_started
             )
@@ -1455,6 +1489,15 @@ class ProtocolEnv:
         return cycle
 
     def _compute_switching_phase(self, availability):
+        self._switching_service_microprofile_children = {
+            "switch_decision_construction_seconds": 0.0,
+            "switch_cost_time_evaluation_seconds": 0.0,
+            "service_queue_update_seconds": 0.0,
+            "stage2_solve_seconds": 0.0,
+            "state_mutation_seconds": 0.0,
+            "protocol_postcheck_seconds": 0.0,
+        }
+        switch_decision_started = time.perf_counter()
         tau_sw = float(availability.switching_time)
         self.last_switching_interval_records = []
         self._last_switch_arrivals = np.zeros(self.config.num_users)
@@ -1495,6 +1538,9 @@ class ProtocolEnv:
                 available_mask=availability.survivor_mask,
                 full_element_to_group=full_previous_view.ttd_group_index,
             )
+        self._switching_service_microprofile_children[
+            "switch_decision_construction_seconds"
+        ] += time.perf_counter() - switch_decision_started
         elapsed = 0.0
         weighted_rate = np.zeros(self.config.num_users)
         weighted_sensing = 0.0
@@ -1507,6 +1553,7 @@ class ProtocolEnv:
         fixed_fd = None
         previous_gap = self.previous_realized_gap_summary.copy()
         for interval_index, interval_duration in enumerate(durations):
+            service_started = time.perf_counter()
             arrivals = sample_poisson_arrivals(
                 self.config.traffic_arrival_lambda,
                 interval_duration,
@@ -1514,6 +1561,9 @@ class ProtocolEnv:
                 self.traffic_rng,
             )
             self._last_switch_arrivals += arrivals
+            self._switching_service_microprofile_children[
+                "service_queue_update_seconds"
+            ] += time.perf_counter() - service_started
             metric = None
             channel = None
             fd_result = None
@@ -1596,6 +1646,12 @@ class ProtocolEnv:
                         ),
                         fixed_sensing_reference=fixed_sensing_reference,
                     )
+                    realized_runtime = _hbf_runtime_components(
+                        realized.hbf_result.audit or {}
+                    )
+                    self._switching_service_microprofile_children[
+                        "stage2_solve_seconds"
+                    ] += float(realized_runtime.get("m4_stage2_seconds", 0.0))
                     if (
                         realized.realized_gap_schema_version
                         != self.realized_gap_schema_version
@@ -1617,6 +1673,7 @@ class ProtocolEnv:
                     active_users=np.zeros(self.config.num_users, dtype=bool),
                 )
             active_users |= metric.active_users
+            service_started = time.perf_counter()
             offered = offered_service_bits(
                 metric.rate_per_user,
                 self.config.switching_phase_data_fraction * interval_duration,
@@ -1631,6 +1688,10 @@ class ProtocolEnv:
                 phase="switching",
                 interval_index=interval_index,
             )
+            self._switching_service_microprofile_children[
+                "service_queue_update_seconds"
+            ] += time.perf_counter() - service_started
+            mutation_started = time.perf_counter()
             self.last_queue_ledgers.append(ledger)
             self.queue_lengths = ledger.queue_after
             self._last_switch_served += ledger.actual_served
@@ -1657,12 +1718,19 @@ class ProtocolEnv:
                             **qos_metrics,
                         }
                     )
+            self._switching_service_microprofile_children[
+                "state_mutation_seconds"
+            ] += time.perf_counter() - mutation_started
+            postcheck_started = time.perf_counter()
             weighted_rate += interval_duration * metric.rate_per_user
             weighted_sensing += interval_duration * metric.sensing_score
             if fd_result is not None:
                 weighted_fd_slack += interval_duration * float(
                     np.sum(np.maximum(fd_result.xi, 0.0))
                 )
+            self._switching_service_microprofile_children[
+                "protocol_postcheck_seconds"
+            ] += time.perf_counter() - postcheck_started
             self.last_switching_interval_records.append(
                 {
                     "interval_index": interval_index,
@@ -1684,8 +1752,13 @@ class ProtocolEnv:
                 }
             )
             elapsed += interval_duration
+        mutation_started = time.perf_counter()
         if last_realized is not None:
             self.previous_realized_gap_summary = last_realized.rb_summary.copy()
+        self._switching_service_microprofile_children[
+            "state_mutation_seconds"
+        ] += time.perf_counter() - mutation_started
+        postcheck_started = time.perf_counter()
         average_rate = weighted_rate / max(tau_sw, self.config.epsilon)
         average_sensing = weighted_sensing / max(tau_sw, self.config.epsilon)
         if last_fd is None:
@@ -1693,9 +1766,12 @@ class ProtocolEnv:
             phase.rate_per_user = average_rate
             phase.sensing_score = average_sensing
             phase.active_users = active_users
+            self._switching_service_microprofile_children[
+                "protocol_postcheck_seconds"
+            ] += time.perf_counter() - postcheck_started
             return phase
         fd_metric = evaluate_fast_metrics(channel, last_fd, last_schedule, self.config)
-        return SwitchingPhaseMetrics(
+        phase = SwitchingPhaseMetrics(
             rate_per_user=average_rate,
             sensing_score=average_sensing,
             fd_slack=weighted_fd_slack / max(tau_sw, self.config.epsilon),
@@ -1722,6 +1798,10 @@ class ProtocolEnv:
             metric_backend="HBF" if self.use_hbf and last_realized is not None else "FD",
             active_users=active_users,
         )
+        self._switching_service_microprofile_children[
+            "protocol_postcheck_seconds"
+        ] += time.perf_counter() - postcheck_started
+        return phase
 
     def _scheduler_diagnostics_dict(self) -> dict[str, Any] | None:
         diagnostics = getattr(self.scheduler, "last_diagnostics", None)
@@ -1796,29 +1876,112 @@ class ProtocolEnv:
             and np.all(np.isfinite(realized_gap.hbf_metric.rate_per_user))
         )
 
+    def _finalize_switching_service_microprofile(
+        self,
+        runtime: dict[str, float],
+        parent_seconds: float,
+    ) -> None:
+        children = getattr(
+            self,
+            "_switching_service_microprofile_children",
+            {},
+        )
+        mapping = {
+            "switch_decision_construction_seconds": (
+                "switching_service_switch_decision_construction_seconds"
+            ),
+            "switch_cost_time_evaluation_seconds": (
+                "switching_service_switch_cost_time_evaluation_seconds"
+            ),
+            "service_queue_update_seconds": (
+                "switching_service_service_queue_update_seconds"
+            ),
+            "stage2_solve_seconds": (
+                "switching_service_stage2_solve_seconds"
+            ),
+            "state_mutation_seconds": (
+                "switching_service_state_mutation_seconds"
+            ),
+            "protocol_postcheck_seconds": (
+                "switching_service_protocol_postcheck_seconds"
+            ),
+        }
+        child_total = 0.0
+        for source, destination in mapping.items():
+            value = max(float(children.get(source, 0.0)), 0.0)
+            runtime[destination] += value
+            child_total += value
+        orchestration = max(float(parent_seconds) - child_total, 0.0)
+        runtime[
+            "switching_service_python_orchestration_serialization_seconds"
+        ] += orchestration
+        runtime["switching_service_unattributed_seconds"] += max(
+            float(parent_seconds) - child_total - orchestration,
+            0.0,
+        )
+
+    def _accumulate_reduced_fd_microprofile(self, result: FDResult) -> None:
+        if not getattr(self, "_runtime_reduced_fd_profile_enabled", False):
+            return
+        audit = result.audit or {}
+        profile = audit.get("runtime_microprofile", {})
+        if not isinstance(profile, dict):
+            return
+        runtime = getattr(self, "last_runtime_breakdown", None)
+        if not isinstance(runtime, dict):
+            return
+        mapping = {
+            "matrix_tensor_assembly_seconds": (
+                "reduced_fd_matrix_tensor_assembly_seconds"
+            ),
+            "decomposition_factorization_seconds": (
+                "reduced_fd_decomposition_factorization_seconds"
+            ),
+            "per_rb_solve_search_seconds": (
+                "reduced_fd_per_rb_solve_search_seconds"
+            ),
+            "candidate_scoring_seconds": (
+                "reduced_fd_candidate_scoring_seconds"
+            ),
+            "reconstruction_postcheck_seconds": (
+                "reduced_fd_reconstruction_postcheck_seconds"
+            ),
+            "python_orchestration_allocation_seconds": (
+                "reduced_fd_python_orchestration_allocation_seconds"
+            ),
+            "unattributed_seconds": "reduced_fd_unattributed_seconds",
+        }
+        for source, destination in mapping.items():
+            runtime[destination] += max(float(profile.get(source, 0.0)), 0.0)
+
     def _solve_fd(self, channel, schedule):
         return self._solve_fd_with_config(channel, schedule, self.config)
 
     def _solve_fd_with_config(self, channel, schedule, config):
         if self.fd_backend == "sdp":
-            return solve_fd_sdp(
+            result = solve_fd_sdp(
                 channel,
                 schedule,
                 config,
                 gamma_min=self.gamma_min,
                 solver_kwargs=self.solver_kwargs,
             )
-        return solve_fd_large_array(
-            channel,
-            schedule,
-            config,
-            gamma_min=self.gamma_min,
-        ) if self.fd_backend == "large_array" else solve_fd_reduced_sdp(
-            channel,
-            schedule,
-            config,
-            gamma_min=self.gamma_min,
-        )
+        elif self.fd_backend == "large_array":
+            result = solve_fd_large_array(
+                channel,
+                schedule,
+                config,
+                gamma_min=self.gamma_min,
+            )
+        else:
+            result = solve_fd_reduced_sdp(
+                channel,
+                schedule,
+                config,
+                gamma_min=self.gamma_min,
+            )
+        self._accumulate_reduced_fd_microprofile(result)
+        return result
 
     def _comm_scatterer_positions(self) -> np.ndarray | None:
         if self.scatterer_positions_comm is not None:

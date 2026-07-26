@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import contextvars
 import copy
+import math
 import time
+from collections.abc import Mapping
 from typing import Any
 import warnings
 
@@ -52,6 +54,80 @@ def solver_advisory_context_snapshot() -> dict[str, Any]:
     return copy.deepcopy(_ACTIVE_CONTEXT.get())
 
 
+def _native_solver_field(
+    stats: Any,
+    names: tuple[str, ...],
+) -> float | str:
+    if stats is None:
+        return "NOT_EXPOSED"
+    extra_stats = getattr(stats, "extra_stats", None)
+    containers = (
+        extra_stats,
+        None if extra_stats is None else getattr(extra_stats, "info", None),
+        stats,
+    )
+    for container in containers:
+        if container is None:
+            continue
+        for name in names:
+            if isinstance(container, Mapping):
+                value = container.get(name)
+            else:
+                value = getattr(container, name, None)
+            if value is None:
+                continue
+            try:
+                numeric = float(value)
+            except (TypeError, ValueError):
+                continue
+            return numeric if math.isfinite(numeric) else str(value)
+    return "NOT_EXPOSED"
+
+
+def _native_solver_status(stats: Any) -> str:
+    if stats is None:
+        return "NOT_EXPOSED"
+    extra_stats = getattr(stats, "extra_stats", None)
+    containers = (
+        extra_stats,
+        None if extra_stats is None else getattr(extra_stats, "info", None),
+    )
+    for container in containers:
+        if container is None:
+            continue
+        if isinstance(container, Mapping):
+            value = container.get("status")
+        else:
+            value = getattr(container, "status", None)
+        if value is not None:
+            return str(value)
+    return "NOT_EXPOSED"
+
+
+def solver_native_diagnostics(stats: Any) -> dict[str, float | str]:
+    """Return solver-reported residuals without deriving replacement values."""
+
+    return {
+        "primal_residual": _native_solver_field(
+            stats,
+            ("res_primal", "primal_residual", "res_pri", "pres"),
+        ),
+        "dual_residual": _native_solver_field(
+            stats,
+            ("res_dual", "dual_residual", "res_du", "dres"),
+        ),
+        "absolute_gap": _native_solver_field(
+            stats,
+            ("gap_abs", "absolute_gap", "abs_gap", "gap"),
+        ),
+        "relative_gap": _native_solver_field(
+            stats,
+            ("gap_rel", "relative_gap", "rel_gap"),
+        ),
+        "termination_status": _native_solver_status(stats),
+    }
+
+
 def solve_problem_with_advisory_capture(
     problem: Any,
     *,
@@ -97,6 +173,7 @@ def solve_problem_with_advisory_capture(
     scope = context.pop("solver_scope", "")
     resolved_phase = str(scope or phase)
     stats = getattr(problem, "solver_stats", None)
+    native_diagnostics = solver_native_diagnostics(stats)
     collector.records.append(
         {
             **context,
@@ -120,6 +197,14 @@ def solve_problem_with_advisory_capture(
             "solver_reported_runtime_seconds": (
                 None if stats is None else getattr(stats, "solve_time", None)
             ),
+            "solver_native_diagnostics": native_diagnostics,
+            "solver_primal_residual": native_diagnostics["primal_residual"],
+            "solver_dual_residual": native_diagnostics["dual_residual"],
+            "solver_absolute_gap": native_diagnostics["absolute_gap"],
+            "solver_relative_gap": native_diagnostics["relative_gap"],
+            "solver_native_termination_status": native_diagnostics[
+                "termination_status"
+            ],
             "warnings": [
                 {
                     "category": item.category.__name__,
