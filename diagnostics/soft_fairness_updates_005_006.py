@@ -76,6 +76,7 @@ from diagnostics.layer1_updates_003_004_continuation import (
     position_continuity_gate,
     position_trunk_parameter_delta,
     relative_path,
+    softmax,
     stable_sigmoid,
     utc_now,
     warning_rows,
@@ -1746,8 +1747,11 @@ def evaluate_fixed_matched_states(
         frozen = frozen_records[int(state_id)]
         eval_env.restore_full_snapshot(copy.deepcopy(frozen["snapshot"]))
         encoded = encoder.encode(eval_env.get_top_state())
+        neural_started = time.perf_counter()
         output = policy.forward(encoded.features, encoded.fa_embeddings)
         greedy = policy.greedy_action(encoded)
+        critic_value = critic.value(encoded)
+        neural_forward_seconds = time.perf_counter() - neural_started
         action = ContinuousPlacementTopAction(
             stay=greedy.stay,
             target_positions_normalized=greedy.target_positions_normalized.copy(),
@@ -1894,6 +1898,27 @@ def evaluate_fixed_matched_states(
                     "duration": EXECUTED_DURATION,
                 }
             ),
+            "observation_hash": value_hash(
+                {
+                    "features": encoded.features,
+                    "fa_embeddings": encoded.fa_embeddings,
+                    "current_positions": encoded.current_positions_meters,
+                }
+            ),
+            "policy_distribution_parameters": {
+                "position_mean": output.position_logits[0],
+                "position_std": policy.position_std_values(),
+                "stay_logit": float(output.stay_logits[0]),
+                "stay_probability": stable_sigmoid(
+                    float(output.stay_logits[0])
+                ),
+                "duration_logits": output.duration_logits[0],
+                "duration_probabilities": softmax(
+                    output.duration_logits[0]
+                ),
+                "duration_head_policy_gradient_masked": True,
+            },
+            "critic_value": float(critic_value),
             "projected_placement_hash": value_hash(executed_target),
             "raw_action_norm": float(np.linalg.norm(output.position_logits[0])),
             **projection,
@@ -1965,6 +1990,7 @@ def evaluate_fixed_matched_states(
             "sensing_reward_term": reward["sensing_reward_term"],
             "runtime_breakdown": copy.deepcopy(eval_env.last_runtime_breakdown),
             "evaluation_wall_seconds": wall_seconds,
+            "neural_forward_seconds": float(neural_forward_seconds),
             "gate_checks": gate,
             "evaluation_valid": all(gate.values()),
         }

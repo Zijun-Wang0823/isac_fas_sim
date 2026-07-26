@@ -1,0 +1,1086 @@
+{
+  "all_closeout_checks_pass": true,
+  "checkpoint_006": {
+    "all_checks_pass": true,
+    "checks": {
+      "actor_counter_6": true,
+      "actor_critic_optimizer_identity": true,
+      "all_parameters_and_optimizer_states_finite": true,
+      "checkpoint_file_hashes_match": true,
+      "checkpoint_number_006": true,
+      "checkpoint_provenance_matches": true,
+      "critic_counter_6": true,
+      "environment_state_restored_semantically": true,
+      "frozen_observation_hashes_exact": true,
+      "frozen_panel_order_exact": true,
+      "identity_production_basis": true,
+      "identity_v8_metadata": true,
+      "identity_v8_runtime": true,
+      "no_v7_or_whitened_metadata": true,
+      "numpy_rng_restored": true,
+      "panel_evaluation_did_not_mutate_learner": true,
+      "policy_rng_restored": true,
+      "post_panel_all_valid": true,
+      "post_panel_four_states": true,
+      "post_panel_identity_v8_every_interval": true,
+      "post_panel_observation_hashes_exact": true,
+      "post_panel_order_exact": true,
+      "post_panel_zero_invalid_warning": true,
+      "post_reload_learner_outputs_finite": true,
+      "protected_checkpoint006_not_loaded": true,
+      "protected_checkpoint006_unchanged_in_worker": true,
+      "python_rng_restored": true,
+      "rollout_state_restored": true,
+      "scheduler_calibration_restored": true,
+      "source_checkpoint_005_unchanged_in_worker": true,
+      "source_checkpoint_not_loaded_as_output": true,
+      "source_commit_present": true,
+      "update_7_not_authorized": true
+    },
+    "environment_snapshot_semantic_hashes": {
+      "expected": "9387f116c01eab4c0f0122d5061f261e2b57f1c232b1069e8cf80e77e70e24e2",
+      "loaded": "9387f116c01eab4c0f0122d5061f261e2b57f1c232b1069e8cf80e77e70e24e2",
+      "stored": "9387f116c01eab4c0f0122d5061f261e2b57f1c232b1069e8cf80e77e70e24e2"
+    },
+    "file_hashes": {
+      "actor": "ad74b4dde935649644f718fc702129584dcb641bec54eb2c307dd338fd9538a7",
+      "critic": "91bbb1e9ae08f32598db58ed492e5028dc2021dbc5d4d6198b357663dcc70a0d",
+      "metadata": "04b9bc55a377414713eafb1df80c1acd639fd657d5e8e0f631707110d78d15eb",
+      "state": "99b65759bb2a36b979b117d72a2336ef13d2fc92571960a74a34b6657c8d5660"
+    },
+    "metadata": {
+      "M4": {
+        "canonical_hbf_algorithm_mode": "fixed_analog_full_covariance_sensing_first",
+        "effective_hbf_algorithm_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+        "hbf_algorithm_hash_schema": "mode_specific_v8",
+        "hbf_execution_required": true,
+        "hbf_mode_source": "explicit_config",
+        "layer2_gap_input_mode": "predecision",
+        "legacy_normalized_config_hash": "5a9f495e6872018599c66b3034d992beff1d2ec0c5684b1feef48959f2a6d909",
+        "persisted_hbf_mode": "fixed_analog_full_covariance_sensing_first",
+        "realized_gap_schema_name": "covariance_semantic_realized_gap",
+        "realized_gap_schema_version": "v2",
+        "use_hbf": true
+      },
+      "actor_counter": 6,
+      "checkpoint_provenance_hash": "8b1bb89a5863706b7a50f4b0fed5ac58ecacecf823cef380696de782587987f1",
+      "critic_counter": 6,
+      "production_basis": "identity_zero_slack"
+    },
+    "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260725_identity_stage2_update6_retry04\\checkpoint_006",
+    "unchanged_during_finalization": true
+  },
+  "closeout_checks": {
+    "all_relative_deltas_finite": true,
+    "counters_6_6": true,
+    "exactly_one_actor_step": true,
+    "exactly_one_critic_step": true,
+    "executable_tests_passed": true,
+    "four_fresh_transitions": true,
+    "frozen_kl_critic_finite": true,
+    "frozen_panel_hashes_identical": true,
+    "on_policy_integrity": true,
+    "optimizer_gate": true,
+    "parent_reload_diagnostics_exact": true,
+    "position_trunk_delta_nonzero": true,
+    "position_trunk_gradient_nonzero": true,
+    "post_panel_four_valid": true,
+    "protected_checkpoint006_unchanged": true,
+    "rollout_kl_critic_finite": true,
+    "runtime_accounting": true,
+    "solver_safety": true,
+    "source_checkpoint_unchanged": true,
+    "update7_not_attempted": true,
+    "worker_all_checks_pass": true
+  },
+  "convergence_claimed": false,
+  "fairness_audit": {
+    "fairness_changed_retry_or_fallback": false,
+    "fairness_deficit": {
+      "maximum": 4.954165983932373e-10,
+      "mean": 2.629599301409265e-11,
+      "median": 0.0,
+      "minimum": 0.0
+    },
+    "fairness_penalty": {
+      "maximum": 2.4770829919661866e-11,
+      "mean": 1.3147996507046327e-12,
+      "median": 0.0,
+      "minimum": 0.0
+    },
+    "interval_count": 24,
+    "nonzero_deficit_fraction": 0.08333333333333333,
+    "solver_calls_attributable_solely_to_fairness": 0,
+    "total_reward_reduction": 3.1555191616911186e-11
+  },
+  "fresh_transition_count": 4,
+  "frozen_evaluation_panel": {
+    "additional_existing_deterministic_state_ids": [
+      0,
+      3
+    ],
+    "coverage_limited_to_two_states": false,
+    "mandatory_state_ids": [
+      2,
+      1
+    ],
+    "observation_hashes": [
+      {
+        "label": "frozen_state_2",
+        "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+        "state_id": 2
+      },
+      {
+        "label": "frozen_state_1",
+        "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+        "state_id": 1
+      },
+      {
+        "label": "frozen_state_0",
+        "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+        "state_id": 0
+      },
+      {
+        "label": "frozen_state_3",
+        "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+        "state_id": 3
+      }
+    ],
+    "ordered_state_ids": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "random_controls_generated": false,
+    "rollout_observations_used": false,
+    "schema_version": "identity_update6_frozen_panel_v1"
+  },
+  "frozen_policy_kl_and_critic_diagnostics": {
+    "all_finite": true,
+    "duration_head_kl_status": "N/A: policy-gradient head masked",
+    "mean_combined_active_head_kl_old_to_new": 0.013491262783836857,
+    "mean_critic_value_absolute_change": 0.48341096735460376,
+    "mean_critic_value_relative_change": 0.09138447465276518,
+    "mean_duration_head_kl_old_to_new": null,
+    "mean_position_head_kl_old_to_new": 0.00948558892400711,
+    "mean_stay_head_kl_old_to_new": 0.004005673859829748,
+    "rows": [
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.011487004491787203,
+        "critic_value_absolute_change": 0.3855841489645151,
+        "critic_value_after": 8.490942303221056,
+        "critic_value_before": 8.10535815425654,
+        "critic_value_relative_change": 0.04757151277294576,
+        "deterministic_action_hash_after": "3ae0a5290eab1792ebd98f9f61e4e1aa440bd2b1668baa1c1e7301756976b9b1",
+        "deterministic_action_hash_before": "61dc81fa7657b36613f460d16814294988f68fa5371e34769173b848ad89dc43",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": true,
+        "deterministic_target_delta_l2": 0.00042818800033680814,
+        "deterministic_target_delta_max_abs": 3.7747251202424614e-05,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "frozen_state_2",
+        "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+        "position_head_kl_mean_per_dimension": 1.0664605272545698e-05,
+        "position_head_kl_old_to_new": 0.005460277899543398,
+        "state_id": 2,
+        "stay_head_kl_old_to_new": 0.006026726592243806
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.010289628366667074,
+        "critic_value_absolute_change": 0.6416368227426981,
+        "critic_value_after": 7.786581367046764,
+        "critic_value_before": 7.144944544304066,
+        "critic_value_relative_change": 0.08980291152213485,
+        "deterministic_action_hash_after": "5a4c3469908a923871179ca1eccff2e2d35e3a21e0e5b23029915627dc21d12c",
+        "deterministic_action_hash_before": "b1bdbcd62ffdafacf0c88239f8bb2d40db499cc829da368ee8a2b16a25c9abc8",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": true,
+        "deterministic_target_delta_l2": 0.0010236135564815217,
+        "deterministic_target_delta_max_abs": 7.956628886851558e-05,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "frozen_state_1",
+        "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+        "position_head_kl_mean_per_dimension": 1.2956840145887704e-05,
+        "position_head_kl_old_to_new": 0.006633902154694504,
+        "state_id": 1,
+        "stay_head_kl_old_to_new": 0.0036557262119725695
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.006806640707307906,
+        "critic_value_absolute_change": 0.5390244398186392,
+        "critic_value_after": 3.4830647854500376,
+        "critic_value_before": 2.9440403456313984,
+        "critic_value_relative_change": 0.18309003156783726,
+        "deterministic_action_hash_after": "fbb26416f418d002415fa919105596662d96d580a2b6c40708ac49a7724de74b",
+        "deterministic_action_hash_before": "63349873df401ef94460673552115bdb1fa54a14ffd35c6259adb6d1df3cd6f6",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": false,
+        "deterministic_target_delta_l2": 0.0004927080281199209,
+        "deterministic_target_delta_max_abs": 4.0899539075578545e-05,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "frozen_state_0",
+        "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+        "position_head_kl_mean_per_dimension": 1.2750068861685192e-05,
+        "position_head_kl_old_to_new": 0.006528035257182818,
+        "state_id": 0,
+        "stay_head_kl_old_to_new": 0.0002786054501250877
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.025381777569585248,
+        "critic_value_absolute_change": 0.36739845789256265,
+        "critic_value_after": 8.518505528756382,
+        "critic_value_before": 8.15110707086382,
+        "critic_value_relative_change": 0.04507344274814284,
+        "deterministic_action_hash_after": "ea735b29fc79e9d4d95d0f4ad118e8df6b6bdf4c94f474659b0600a5c1758de1",
+        "deterministic_action_hash_before": "13a8a2da7ef982c24f8ebc6aad27f9eb37fa8a6a843e0d495bfbd7af75e1baa7",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": true,
+        "deterministic_target_delta_l2": 0.0008010008670892982,
+        "deterministic_target_delta_max_abs": 7.083668180507541e-05,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "frozen_state_3",
+        "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+        "position_head_kl_mean_per_dimension": 3.7734649188686954e-05,
+        "position_head_kl_old_to_new": 0.01932014038460772,
+        "state_id": 3,
+        "stay_head_kl_old_to_new": 0.006061637184977528
+      }
+    ]
+  },
+  "identity": {
+    "M4_effective_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+    "M4_schema": "mode_specific_v8",
+    "production_basis": "identity_zero_slack",
+    "realized_gap_schema": "v2"
+  },
+  "on_policy_integrity": {
+    "all_checks_pass": true,
+    "checks": {
+      "all_fast_intervals_identity_v8": true,
+      "all_from_explicit_checkpoint005": true,
+      "critic_unchanged_during_collection": true,
+      "discarded_actions_zero": true,
+      "duration_semantics_preserved": true,
+      "exactly_four_transitions": true,
+      "four_unique_transition_hashes": true,
+      "global_steps_exactly_20_through_23": true,
+      "global_steps_unique": true,
+      "no_historical_or_prior_update_overlap": true,
+      "no_selective_resampling": true,
+      "no_transition_previously_consumed": true,
+      "policy_unchanged_during_collection": true,
+      "replacement_actions_zero": true,
+      "reused_actions_zero": true,
+      "rollout_contains_exactly_four": true,
+      "rollout_entries_exactly_four": true,
+      "sampled_actions_exactly_four": true,
+      "single_checkpoint_policy_version": true,
+      "single_source_critic": true,
+      "single_source_policy": true
+    },
+    "prior_transition_hash_count": 12,
+    "prior_transition_hash_sources": [],
+    "transition_hashes": [
+      "3f4034d06b9de10d28469a128fe90e632f956b3bcd697007339d6b298a3a48ee",
+      "dcfbf249a26fb62dd1f6245a2a42fa94a63d0e334b9e5b46402937608afe745e",
+      "ee2586eb3d73f66bbff32168566741d0f4325ff0c3faec65dab89b1350e2ee4c",
+      "e5d99fafaa54781bfc4dc8ee6c1f06299287b7ad75dded234225b5201711bddf"
+    ],
+    "update": 6
+  },
+  "optimizer": {
+    "actor_clipped_gradient_norm": 4.5393006682386075,
+    "actor_counter_after": 6,
+    "actor_counter_before": 5,
+    "actor_gradient_clipping_activated": false,
+    "actor_gradient_norm": 4.5393006682386075,
+    "actor_loss": 0.23839752920435953,
+    "advantage_normalization_fallback": false,
+    "advantages": [
+      0.6602484765168299,
+      0.5283496542509656,
+      0.33680195296814197,
+      0.20936875104569808
+    ],
+    "bootstrap_values": [
+      3.5769834799501257,
+      3.5887363062137845,
+      3.5824831343602557,
+      3.644303435618516
+    ],
+    "consumed_transitions": 4,
+    "critic_clipped_gradient_norm": 4.120094258996864,
+    "critic_counter_after": 6,
+    "critic_counter_before": 5,
+    "critic_gradient_clipping_activated": false,
+    "critic_gradient_norm": 4.120094258996864,
+    "critic_loss": 0.10904402966593742,
+    "duration_head_gradient_norm": 0.0,
+    "duration_head_policy_gradient_masked": true,
+    "entropy": 0.5839111346377182,
+    "gate": {
+      "all_checks_pass": true,
+      "checks": {
+        "actor_counter_exact": true,
+        "actor_gradients_finite": true,
+        "actor_loss_finite": true,
+        "all_group_relative_deltas_finite": true,
+        "all_parameters_and_optimizer_states_finite": true,
+        "critic_counter_exact": true,
+        "critic_gradients_finite": true,
+        "critic_loss_finite": true,
+        "duration_head_masked": true,
+        "exactly_one_actor_step_executed": true,
+        "exactly_one_critic_step_executed": true,
+        "four_transitions_consumed_once": true,
+        "position_continuity": true,
+        "position_trunk_delta_nonzero": true,
+        "position_trunk_gradient_nonzero": true,
+        "rollout_consumed_count_24": true
+      },
+      "position_continuity_gate": {
+        "all_actor_gradients_finite": true,
+        "all_critic_gradients_finite": true,
+        "passed": true,
+        "position_head_gradient_finite_nonzero": true,
+        "position_log_std_gradient_finite_nonzero": true,
+        "position_trunk_gradient_finite_nonzero": true,
+        "position_trunk_parameter_delta_finite_nonzero": true,
+        "position_trunk_parameter_delta_l2": 0.006037436292899918
+      }
+    },
+    "gradient_clip_configuration": 10.0,
+    "grouped_parameter_deltas": [
+      {
+        "absolute_parameter_delta_l2": 0.021053039993791996,
+        "finite": true,
+        "group": "full_actor",
+        "network": "actor",
+        "parameter_names": [
+          "stay_duration_weight",
+          "stay_duration_bias",
+          "position_global_weight",
+          "position_global_bias",
+          "position_fa_weight",
+          "position_fa_bias",
+          "position_weight",
+          "position_bias",
+          "position_log_std",
+          "stay_weight",
+          "stay_bias",
+          "duration_weight",
+          "duration_bias"
+        ],
+        "parameter_norm_after": 22.35787125467946,
+        "parameter_norm_before": 22.357885159454952,
+        "relative_parameter_delta_l2": 0.0009416382561965549
+      },
+      {
+        "absolute_parameter_delta_l2": 0.2343637511012847,
+        "finite": true,
+        "group": "full_critic",
+        "network": "critic",
+        "parameter_names": [
+          "hidden_weight",
+          "hidden_bias",
+          "value_weight",
+          "value_bias"
+        ],
+        "parameter_norm_after": 11.445858668011699,
+        "parameter_norm_before": 11.420380985962018,
+        "relative_parameter_delta_l2": 0.020521535261333722
+      },
+      {
+        "absolute_parameter_delta_l2": 0.006037436292899919,
+        "finite": true,
+        "group": "position_trunk",
+        "network": "actor",
+        "parameter_names": [
+          "position_global_weight",
+          "position_global_bias",
+          "position_fa_weight",
+          "position_fa_bias"
+        ],
+        "parameter_norm_after": 15.96220218919076,
+        "parameter_norm_before": 15.962299207088105,
+        "relative_parameter_delta_l2": 0.00037823099382944643
+      },
+      {
+        "absolute_parameter_delta_l2": 0.0010611458567207225,
+        "finite": true,
+        "group": "position_head",
+        "network": "actor",
+        "parameter_names": [
+          "position_weight",
+          "position_bias",
+          "position_log_std"
+        ],
+        "parameter_norm_after": 3.219032639926228,
+        "parameter_norm_before": 3.2190192222049774,
+        "relative_parameter_delta_l2": 0.0003296488102341477
+      },
+      {
+        "absolute_parameter_delta_l2": 0.0004571502848810522,
+        "finite": true,
+        "group": "stay_head",
+        "network": "actor",
+        "parameter_names": [
+          "stay_weight",
+          "stay_bias"
+        ],
+        "parameter_norm_after": 0.966943596861735,
+        "parameter_norm_before": 0.9669831391804746,
+        "relative_parameter_delta_l2": 0.00047275931333041696
+      },
+      {
+        "absolute_parameter_delta_l2": 0.0,
+        "finite": true,
+        "group": "duration_head",
+        "network": "actor",
+        "parameter_names": [
+          "duration_weight",
+          "duration_bias"
+        ],
+        "parameter_norm_after": 10.305128171474584,
+        "parameter_norm_before": 10.305128171474584,
+        "relative_parameter_delta_l2": 0.0
+      }
+    ],
+    "normalized_advantages": [
+      1.3080421689814066,
+      0.5465129329033857,
+      -0.5594042551696484,
+      -1.2951508467151445
+    ],
+    "optimizer_state_hashes_after": {
+      "actor_optimizer": "bd37bfaf247d480bddc8ef216688dd799f6a029134a19dacff4266217837b83a",
+      "critic_optimizer": "12297596bf57fe824279d53b7876437073669a19bb3dc8676d230c51e1dc4be5"
+    },
+    "optimizer_state_hashes_before": {
+      "actor_optimizer": "c6daa87d2268f1a7b27534ebb6f04e8eaf811539ce69379f36d4a2cfd09552a8",
+      "critic_optimizer": "a7e480c397ffe673eab95027ddb2c3a102b5f6089b778f785fe5932793155ede"
+    },
+    "position_head_gradient_norm": 0.5556551722542094,
+    "position_trunk_gradient_norm": 0.0013229317411967974,
+    "position_trunk_gradient_norm_by_layer": {
+      "position_fa_bias": 0.00016220677051203552,
+      "position_fa_weight": 0.0008643781642624354,
+      "position_global_bias": 0.00013422455747880648,
+      "position_global_weight": 0.000979117721615724
+    },
+    "returns": [
+      4.236732543710552,
+      4.105333134201091,
+      3.9255382591819266,
+      3.7918518854059537
+    ],
+    "stay_head_gradient_norm": 1.2743920095015002
+  },
+  "policy_improvement_claimed": false,
+  "pre_post_frozen_comparison": [
+    {
+      "action_hash_post": "d7f349b95b0ef25c795d5d21b12900dcb218eed46b41ee2889d75da37510ca1c",
+      "action_hash_pre": "4f80b591de3e46cc38e04eb325ce627688b53f1ee833c9c1ac066fe1adf169c2",
+      "critic_value_post": 8.490942303221056,
+      "critic_value_pre": 8.10535815425654,
+      "evaluation_state_id": 2,
+      "fairness_deficit_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_deficit_pre": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_pre": [
+        0.0,
+        0.0
+      ],
+      "mean_rate_bps_post": 51842298.81813372,
+      "mean_rate_bps_pre": 80207097.34600379,
+      "observation_hash_post": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+      "observation_hash_pre": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+      "placement_hash_post": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+      "placement_hash_pre": "9cff9dbb61601f18fe4be452d404be74376962b4bd2b7d69c4f4dd0082380e11",
+      "post_valid": true,
+      "pre_valid": true,
+      "reward_change": 0.10918583855640737,
+      "reward_post": 0.2305836810147415,
+      "reward_pre": 0.12139784245833413,
+      "sensing_utility_post": 0.240165805041777,
+      "sensing_utility_pre": 0.1303698967147254
+    },
+    {
+      "action_hash_post": "bbf9372aa1d8bab4d06d118a27c65931d7c558e781d2533a0273734f61213491",
+      "action_hash_pre": "e584e9d516f06546de8f635f387a08da3ca98289f13dfea3eda870ed69baf7e6",
+      "critic_value_post": 7.786581367046764,
+      "critic_value_pre": 7.144944544304066,
+      "evaluation_state_id": 1,
+      "fairness_deficit_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_deficit_pre": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_pre": [
+        0.0,
+        0.0
+      ],
+      "mean_rate_bps_post": 68091415.37620683,
+      "mean_rate_bps_pre": 94567076.70942058,
+      "observation_hash_post": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+      "observation_hash_pre": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+      "placement_hash_post": "a2d8850f606e8a1fb54243700efc67fcd0a3bbee1d249e846f67fe9969ef2b20",
+      "placement_hash_pre": "afd443d38ae51251e6894d7ad95f38eb01c0369440dea221aa92d5428166982b",
+      "post_valid": true,
+      "pre_valid": true,
+      "reward_change": 0.006047188574343831,
+      "reward_post": 0.26796199689868977,
+      "reward_pre": 0.26191480832434594,
+      "sensing_utility_post": 0.2771866403614477,
+      "sensing_utility_pre": 0.2705694205411794
+    },
+    {
+      "action_hash_post": "5e26055046a177ea993b6a340e8a155771c5f3d8267f2e2827db334e3cb16e56",
+      "action_hash_pre": "d0765b5d1979e4aa4705a2dfc25f721566545fafc008e101e446ab4f89ff23bd",
+      "critic_value_post": 3.4830647854500376,
+      "critic_value_pre": 2.9440403456313984,
+      "evaluation_state_id": 0,
+      "fairness_deficit_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_deficit_pre": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_post": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_pre": [
+        0.0,
+        0.0
+      ],
+      "mean_rate_bps_post": 79019409.97093712,
+      "mean_rate_bps_pre": 72501352.65735509,
+      "observation_hash_post": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+      "observation_hash_pre": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+      "placement_hash_post": "25b92eee268c103e0b4f8b8f452753c0104d67b44b0baca02dc492194fe8dd1e",
+      "placement_hash_pre": "abd8318fb4dfe9f23bd6ed1051108b9d5dcd051d9c7fdefd206ac84fe4939d43",
+      "post_valid": true,
+      "pre_valid": true,
+      "reward_change": 0.00923818217408523,
+      "reward_post": 0.20711662887655125,
+      "reward_pre": 0.19787844670246602,
+      "sensing_utility_post": 0.21611532669245095,
+      "sensing_utility_pre": 0.2070829577107336
+    },
+    {
+      "action_hash_post": "bd745fbbbb04032ed341e53bf915f42f9ac7d81bff9f2b9a0d07d2b1fa3398b8",
+      "action_hash_pre": "c79e330302fd7ca2ab90e5f996977c1c782c882d5ed76a3f1694dc126e9ec030",
+      "critic_value_post": 8.518505528756382,
+      "critic_value_pre": 8.15110707086382,
+      "evaluation_state_id": 3,
+      "fairness_deficit_post": [
+        0.0,
+        1.3568723394498635e-10
+      ],
+      "fairness_deficit_pre": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_post": [
+        0.0,
+        6.784361697249318e-12
+      ],
+      "fairness_penalty_pre": [
+        0.0,
+        0.0
+      ],
+      "mean_rate_bps_post": 48114158.79965205,
+      "mean_rate_bps_pre": 49143478.1767671,
+      "observation_hash_post": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+      "observation_hash_pre": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+      "placement_hash_post": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+      "placement_hash_pre": "24ff200c9cc8878fa68c1e930d1e05d02b86a70d999bc8dd89b749227e5ab51c",
+      "post_valid": true,
+      "pre_valid": true,
+      "reward_change": 0.003290626586504114,
+      "reward_post": 0.2353714345644497,
+      "reward_pre": 0.23208080797794559,
+      "sensing_utility_post": 0.2426551619236017,
+      "sensing_utility_pre": 0.2392303335424037
+    }
+  ],
+  "primary_classification": "PASS_IDENTITY_UPDATE6",
+  "reload_closeout_recovery": {
+    "actor_step_repeated": false,
+    "checkpoint_read_only_finalization": true,
+    "checkpoint_rewritten": false,
+    "critic_step_repeated": false,
+    "gae_repeated": false,
+    "initial_failure": "array-versus-JSON-list representation-sensitive reporting hash",
+    "physical_evaluation_repeated": false,
+    "replacement_check": "canonical numeric-array learner snapshot hash plus exact per-state KL/action/critic diagnostic equality",
+    "rollout_repeated": false
+  },
+  "rollout_policy_kl_and_critic_diagnostics": {
+    "all_finite": true,
+    "duration_head_kl_status": "N/A: policy-gradient head masked",
+    "mean_combined_active_head_kl_old_to_new": 0.022233016769033602,
+    "mean_critic_value_absolute_change": 0.6380020523577072,
+    "mean_critic_value_relative_change": 0.1781549086417178,
+    "mean_duration_head_kl_old_to_new": null,
+    "mean_position_head_kl_old_to_new": 0.021793342749925504,
+    "mean_stay_head_kl_old_to_new": 0.0004396740191081011,
+    "rows": [
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.0223264069660445,
+        "critic_value_absolute_change": 0.6376463258297131,
+        "critic_value_after": 4.214130393023435,
+        "critic_value_before": 3.576484067193722,
+        "critic_value_relative_change": 0.1782885968034077,
+        "deterministic_action_hash_after": "73aa0274ebb213009e0664b872ce697da77b3a3d7974fa18384c3e6cea6000c8",
+        "deterministic_action_hash_before": "49c56561ab93df80a1b69df4a0a2b3e52ec093a02ed9f249f1028907abe892ba",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": false,
+        "deterministic_target_delta_l2": 0.0014667895465470373,
+        "deterministic_target_delta_max_abs": 0.0001453690620296516,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "rollout_transition_0",
+        "observation_hash": "b09ba8e605e3ff1900e0ff877c6f98e6e0cab0200fbca5af8bf3028f8378bd3c",
+        "position_head_kl_mean_per_dimension": 4.2750225914702346e-05,
+        "position_head_kl_old_to_new": 0.0218881156683276,
+        "state_id": null,
+        "stay_head_kl_old_to_new": 0.00043829129771690185
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.022299934865947883,
+        "critic_value_absolute_change": 0.6374428895768403,
+        "critic_value_after": 4.214426369526966,
+        "critic_value_before": 3.5769834799501257,
+        "critic_value_relative_change": 0.17820683074156335,
+        "deterministic_action_hash_after": "1df14112c57a8a8d3d669ae7c904a77e7d16bdadf7bb104b53a0ad23a8bfe331",
+        "deterministic_action_hash_before": "992976dabb5adbf87cb840edeec26af54d04b8ebbccccb0eb51c2a6d99365a29",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": false,
+        "deterministic_target_delta_l2": 0.00146602346939843,
+        "deterministic_target_delta_max_abs": 0.00014526056870899084,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "rollout_transition_1",
+        "observation_hash": "b4a97c1773a148641af99d85f1e6d2c2f142417a362d694b30b84fbe039f1262",
+        "position_head_kl_mean_per_dimension": 4.2698910808329884e-05,
+        "position_head_kl_old_to_new": 0.0218618423338649,
+        "state_id": null,
+        "stay_head_kl_old_to_new": 0.00043809253208298114
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.02252712332128581,
+        "critic_value_absolute_change": 0.6370527057230944,
+        "critic_value_after": 4.225789011936879,
+        "critic_value_before": 3.5887363062137845,
+        "critic_value_relative_change": 0.17751449294841126,
+        "deterministic_action_hash_after": "4e7189b1e6e62ba9cc821ad9557a89c7275f06a66f6840799f8716ee1d6717e0",
+        "deterministic_action_hash_before": "3a576ef26f6d5bee53868f3bb669da5d35202346315d230d145d2dcf44963b60",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": false,
+        "deterministic_target_delta_l2": 0.001472225713032115,
+        "deterministic_target_delta_max_abs": 0.00014621989482370337,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "rollout_transition_2",
+        "observation_hash": "6ee3382bcfd2738d5d5c3fa02f1a4848094b94b61aaaaf3ca59ac2c231d26e1f",
+        "position_head_kl_mean_per_dimension": 4.31420098124316e-05,
+        "position_head_kl_old_to_new": 0.02208870902396498,
+        "state_id": null,
+        "stay_head_kl_old_to_new": 0.00043841429732082923
+      },
+      {
+        "all_finite": true,
+        "combined_active_head_kl_old_to_new": 0.021778601922856224,
+        "critic_value_absolute_change": 0.6398662883011812,
+        "critic_value_after": 4.222349422661437,
+        "critic_value_before": 3.5824831343602557,
+        "critic_value_relative_change": 0.1786097140734888,
+        "deterministic_action_hash_after": "687b228ff0aed6922f8b8daf6d0c634d9464adf63258d274c9cb728319d93e5b",
+        "deterministic_action_hash_before": "e66e6320ab3467d24e53e5ae7c4f5878f158a47d226479f531dc076db678d824",
+        "deterministic_duration_changed": false,
+        "deterministic_stay_changed": false,
+        "deterministic_target_delta_l2": 0.0014505453878654216,
+        "deterministic_target_delta_max_abs": 0.0001433463958629604,
+        "duration_head_kl_old_to_new": null,
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "label": "rollout_transition_3",
+        "observation_hash": "9223b86db510385d41f087ab8fe591a53df1a9def88f046c26a2e042ad3ac67e",
+        "position_head_kl_mean_per_dimension": 4.1669343698329166e-05,
+        "position_head_kl_old_to_new": 0.021334703973544533,
+        "state_id": null,
+        "stay_head_kl_old_to_new": 0.00044389794931169214
+      }
+    ]
+  },
+  "runtime_accounting": {
+    "accounted_fraction": 1.0,
+    "accounted_seconds": 4398.140517,
+    "all_checks_pass": true,
+    "checks": {
+      "accounted_not_greater_than_wall": true,
+      "all_components_finite_nonnegative": true,
+      "nonnegative_unattributed_seconds": true,
+      "total_wall_finite_nonnegative": true
+    },
+    "exclusive_components_seconds": {
+      "actor_update_seconds": 0.021304400001099566,
+      "actual_hbf_validation_seconds": 0.5921775999995589,
+      "channel_environment_build_seconds": 1.514436499986914,
+      "checkpoint_reload_seconds": 0.22766320000300766,
+      "checkpoint_save_seconds": 0.24641132354736328,
+      "critic_update_seconds": 0.008515100002114195,
+      "evaluation_orchestration_seconds": 383.3410430618569,
+      "factorization_seconds": 1.2422603999948478,
+      "gae_seconds": 0.0002199000009568408,
+      "neural_forward_seconds": 0.05118550001498079,
+      "phase1_1a_seconds": 218.30106990000422,
+      "reduced_fd_seconds": 2347.7936241000134,
+      "reward_assembly_seconds": 0.008437000000412809,
+      "rollout_orchestration_seconds": 161.45964037125304,
+      "scheduling_seconds": 3.3285872000124073,
+      "serialization_audit_overhead_seconds": 5.541002043311892,
+      "stage2_seconds": 502.98812239999825,
+      "switching_service_protocol_seconds": 771.4748169999984
+    },
+    "inclusive_timers_seconds": {
+      "checkpoint_reload_worker_wall": 0.22766320000300766,
+      "optimizer_artifact_boundary_wall": 0.07614350318908691,
+      "post_evaluation_worker_wall": 1097.3403765999974,
+      "pre_evaluation_artifact_boundary_wall": 1766.9893679618835,
+      "rollout_artifact_boundary_wall": 1527.7656564712524
+    },
+    "overlapping_inclusive_timers_not_summed": true,
+    "phase_ledgers": {
+      "post_evaluation": {
+        "accounted_seconds": 1097.3403765999974,
+        "actual_hbf_validation_seconds": 0.17648290000215638,
+        "channel_environment_build_seconds": 0.3613595999995596,
+        "factorization_seconds": 0.2959743999999773,
+        "inclusive_overlapping_timers_seconds": {
+          "m4_total_solver_seconds": 143.01659440000367,
+          "queue_switching_seconds": 134.94306970000252,
+          "rate_domain_checks_seconds": 0.012951600005180808
+        },
+        "neural_forward_seconds": 0.012504300008004066,
+        "orchestration_seconds": 105.21596149997276,
+        "phase": "post_update_frozen_evaluation",
+        "phase1_1a_seconds": 106.01307969999834,
+        "phase1_runtime_recovered_from_explicit_advisories": true,
+        "phase_wall_seconds": 1097.3403765999974,
+        "reduced_fd_seconds": 631.7358521000097,
+        "reward_assembly_seconds": 0.0023935000026540365,
+        "scheduling_seconds": 0.7783137000005809,
+        "serialization_audit_seconds": 0.0,
+        "stage2_seconds": 143.01659440000367,
+        "switching_service_protocol_seconds": 109.73186050000004,
+        "unattributed_seconds": 0.0
+      },
+      "pre_evaluation": {
+        "accounted_seconds": 1766.9893679618835,
+        "actual_hbf_validation_seconds": 0.21637090000149328,
+        "channel_environment_build_seconds": 0.5729002999905788,
+        "factorization_seconds": 0.5122394999998505,
+        "inclusive_overlapping_timers_seconds": {
+          "m4_total_solver_seconds": 166.56028999999762,
+          "queue_switching_seconds": 489.2143264999977,
+          "rate_domain_checks_seconds": 0.018424400004732888
+        },
+        "neural_forward_seconds": 0.014814300007856218,
+        "orchestration_seconds": 278.12508156188414,
+        "phase": "pre_update_frozen_evaluation",
+        "phase1_1a_seconds": 0.0,
+        "phase1_runtime_coverage_limitation": "full pre-panel advisory rows were not persisted; its Phase-I time remains inside evaluation orchestration",
+        "phase1_runtime_recovered_from_explicit_advisories": false,
+        "phase_wall_seconds": 1766.9893679618835,
+        "reduced_fd_seconds": 868.9215409000026,
+        "reward_assembly_seconds": 0.003165999994962476,
+        "scheduling_seconds": 1.307200200004445,
+        "serialization_audit_seconds": 0.0,
+        "stage2_seconds": 166.56028999999762,
+        "switching_service_protocol_seconds": 450.7557643,
+        "unattributed_seconds": 0.0
+      },
+      "rollout": {
+        "accounted_seconds": 1527.7656564712524,
+        "actual_hbf_validation_seconds": 0.1993237999959092,
+        "channel_environment_build_seconds": 0.5801765999967756,
+        "factorization_seconds": 0.43404649999502,
+        "inclusive_overlapping_timers_seconds": {
+          "m4_total_solver_seconds": 193.41123799999696,
+          "queue_switching_seconds": 249.37770209999144,
+          "rate_domain_checks_seconds": 0.018560699998488417
+        },
+        "neural_forward_seconds": 0.023866899999120506,
+        "orchestration_seconds": 161.45964037125304,
+        "phase": "fresh_rollout",
+        "phase1_1a_seconds": 112.28799020000588,
+        "phase1_runtime_recovered_from_explicit_advisories": true,
+        "phase_wall_seconds": 1527.7656564712524,
+        "reduced_fd_seconds": 847.1362311000012,
+        "reward_assembly_seconds": 0.002877500002796296,
+        "scheduling_seconds": 1.2430733000073815,
+        "serialization_audit_seconds": 0.0,
+        "stage2_seconds": 193.41123799999696,
+        "switching_service_protocol_seconds": 210.9871921999984,
+        "unattributed_seconds": 0.0
+      }
+    },
+    "recovery_method": "persisted perf-counter substage timers plus monotonic NTFS artifact-boundary intervals for outer pre/rollout/optimizer/checkpoint-save walls; rollout/post Phase-I time recovered from explicit solver advisory rows",
+    "total_wall_seconds": 4398.140517,
+    "unattributed_seconds": 0.0
+  },
+  "schema_version": "identity_stage2_layer1_update006_release_v1",
+  "solver_advisory_audit": {
+    "accepted_invalid_covariance_count": 0,
+    "all_checks_pass": true,
+    "all_stage2_statuses": [
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate",
+      "optimal_inaccurate"
+    ],
+    "checks": {
+      "all_24_intervals_present": true,
+      "all_rows_identity_v8": true,
+      "explicit_normal_stage2_rows_cover_rollout_and_post": true,
+      "one_normal_stage2_solve_per_interval": true,
+      "pre_panel_advisories_known_nonfatal_mapped": true,
+      "zero_accepted_invalid_covariance": true,
+      "zero_fallback": true,
+      "zero_fatal_explicit_advisory": true,
+      "zero_invalid_candidate": true,
+      "zero_invalid_numerical_warning": true,
+      "zero_retry": true,
+      "zero_unknown_explicit_advisory": true
+    },
+    "explicit_advisory_incidence_by_role": {
+      "normal_stage2": {
+        "explicit_role_mapping": true,
+        "fallback_count": 0,
+        "fatal_advisory_count": 0,
+        "invalid_candidate_count": 0,
+        "known_advisory_count": 16,
+        "known_advisory_fraction": 1.0,
+        "maximum_runtime_seconds": 31.590478299996903,
+        "mean_runtime_seconds": 20.70382335625004,
+        "optimal_count": 0,
+        "optimal_inaccurate_count": 16,
+        "retry_count": 0,
+        "solve_count": 16,
+        "svd_count": 0,
+        "unknown_advisory_count": 0
+      },
+      "phase1_1a_and_other": {
+        "explicit_role_mapping": true,
+        "fallback_count": 0,
+        "fatal_advisory_count": 0,
+        "invalid_candidate_count": 0,
+        "known_advisory_count": 0,
+        "known_advisory_fraction": 0.0,
+        "maximum_runtime_seconds": 7.803455799999938,
+        "mean_runtime_seconds": 2.6550555043957123,
+        "optimal_count": 91,
+        "optimal_inaccurate_count": 0,
+        "retry_count": 0,
+        "solve_count": 91,
+        "svd_count": 0,
+        "unknown_advisory_count": 0
+      },
+      "switching_service_stage2": {
+        "explicit_role_mapping": true,
+        "fallback_count": 0,
+        "fatal_advisory_count": 0,
+        "invalid_candidate_count": 0,
+        "known_advisory_count": 1,
+        "known_advisory_fraction": 1.0,
+        "maximum_runtime_seconds": 17.691778799999156,
+        "mean_runtime_seconds": 17.691778799999156,
+        "optimal_count": 0,
+        "optimal_inaccurate_count": 1,
+        "retry_count": 0,
+        "solve_count": 1,
+        "svd_count": 0,
+        "unknown_advisory_count": 0
+      }
+    },
+    "explicit_advisory_incidence_scope": "four fresh rollout actions plus four post-update frozen actions",
+    "fatal_advisory_count_explicit_rows": 0,
+    "invalid_numerical_warning_count_all_actions": 0,
+    "normal_stage2_canonical_solve_count": 24,
+    "pre_panel_compact_advisory_evidence": [
+      {
+        "evaluation_state_id": 2,
+        "invalid_numerical_warning_count": 0,
+        "known_advisory_categories": [
+          "cvxpy_solution_may_be_inaccurate"
+        ],
+        "known_inaccurate_advisory_count": 3,
+        "normal_stage2_count": 2,
+        "solver_attempt_count": 18,
+        "stage2_attempt_counts": [
+          1,
+          1
+        ],
+        "stage2_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "switching_service_stage2_count": 1,
+        "warning_safety_passed": true
+      },
+      {
+        "evaluation_state_id": 1,
+        "invalid_numerical_warning_count": 0,
+        "known_advisory_categories": [
+          "cvxpy_solution_may_be_inaccurate"
+        ],
+        "known_inaccurate_advisory_count": 2,
+        "normal_stage2_count": 2,
+        "solver_attempt_count": 12,
+        "stage2_attempt_counts": [
+          1,
+          1
+        ],
+        "stage2_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "switching_service_stage2_count": 0,
+        "warning_safety_passed": true
+      },
+      {
+        "evaluation_state_id": 0,
+        "invalid_numerical_warning_count": 0,
+        "known_advisory_categories": [
+          "cvxpy_solution_may_be_inaccurate"
+        ],
+        "known_inaccurate_advisory_count": 3,
+        "normal_stage2_count": 2,
+        "solver_attempt_count": 18,
+        "stage2_attempt_counts": [
+          1,
+          1
+        ],
+        "stage2_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "switching_service_stage2_count": 1,
+        "warning_safety_passed": true
+      },
+      {
+        "evaluation_state_id": 3,
+        "invalid_numerical_warning_count": 0,
+        "known_advisory_categories": [
+          "cvxpy_solution_may_be_inaccurate"
+        ],
+        "known_inaccurate_advisory_count": 3,
+        "normal_stage2_count": 2,
+        "solver_attempt_count": 18,
+        "stage2_attempt_counts": [
+          1,
+          1
+        ],
+        "stage2_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "switching_service_stage2_count": 1,
+        "warning_safety_passed": true
+      }
+    ],
+    "pre_panel_full_advisory_rows_persisted": false,
+    "pre_panel_reporting_limitation": "the initial runner persisted per-state mapped advisory counts and categories but not the full individual pre-panel advisory rows",
+    "stage2_fallback_count": 0,
+    "stage2_invalid_candidate_count": 0,
+    "stage2_retry_count": 0,
+    "switching_service_stage2_canonical_solve_count": 4,
+    "unknown_advisory_count_explicit_rows": 0,
+    "valid_interval_count": 24
+  },
+  "source": {
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260725_identity_stage2_update5_retry05\\checkpoint_005",
+    "checkpoint_file_hashes": {
+      "actor": "b1dac02b0743697b439dff0f07d18ebce895e1142c984cf4e777386701d25f1d",
+      "critic": "db766ebe07d4c6faac9c8b52a6f88ef244bbae90b41d7d7e9e5dcc445619c2af",
+      "metadata": "84841ed16d26e02d168711e61f95a46efde941e039463253b99578825dceedbc",
+      "state": "6215449b4656d01ae85652291b89d36f278e310ba08bbea1667b68f5efab8e53"
+    },
+    "checkpoint_unchanged": true,
+    "commit": "dea864cab90d67c7b79b96e76339b8ef6e03e3eb",
+    "environment_snapshot_semantic_hashes": {
+      "loaded": "e3043eca20c400f1cb1bb8be6552ce22410125219411a73f42d2b68b4307e880",
+      "required": "e3043eca20c400f1cb1bb8be6552ce22410125219411a73f42d2b68b4307e880",
+      "stored": "e3043eca20c400f1cb1bb8be6552ce22410125219411a73f42d2b68b4307e880"
+    },
+    "protected_checkpoint006_unchanged": true
+  },
+  "test_results": {
+    "collected": 579,
+    "command": ".venv\\Scripts\\python.exe -m pytest -q --junitxml=runs\\layer1_continuous_16rf\\20260725_identity_stage2_update6_retry04\\pytest_full_final.xml",
+    "failed": 0,
+    "passed": 575,
+    "skipped": 4,
+    "warnings": 3,
+    "xfailed": 0
+  },
+  "transition_steps": [
+    20,
+    21,
+    22,
+    23
+  ],
+  "update_7_attempted": false
+}

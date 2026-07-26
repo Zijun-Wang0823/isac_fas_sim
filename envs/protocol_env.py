@@ -975,6 +975,10 @@ class ProtocolEnv:
         runtime = {
             "channel_build_seconds": 0.0,
             "layer2_scheduler_seconds": 0.0,
+            "predecision_qos_fd_seconds": 0.0,
+            "reduced_fd_seconds": 0.0,
+            "fixed_reference_fd_seconds": 0.0,
+            "phase1_1a_seconds": 0.0,
             "m4_stage1_seconds": 0.0,
             "m4_stage2_seconds": 0.0,
             "m4_stage2_primary_seconds": 0.0,
@@ -986,6 +990,8 @@ class ProtocolEnv:
             "hbf_factorization_seconds": 0.0,
             "actual_hbf_metric_seconds": 0.0,
             "queue_switching_seconds": 0.0,
+            "switching_service_protocol_seconds": 0.0,
+            "queue_bookkeeping_seconds": 0.0,
             "switching_phase_seconds": 0.0,
             "reward_assembly_seconds": 0.0,
         }
@@ -997,7 +1003,11 @@ class ProtocolEnv:
             fast_interval=-1,
             solver_scope="predecision_qos_fd",
         )
+        predecision_started = time.perf_counter()
         self._freeze_predecision_qos_reference()
+        runtime["predecision_qos_fd_seconds"] += (
+            time.perf_counter() - predecision_started
+        )
         if self.config.port_position_mode == "continuous":
             if not isinstance(top_action, ContinuousPlacementTopAction):
                 raise TypeError("continuous mode requires ContinuousPlacementTopAction")
@@ -1052,7 +1062,11 @@ class ProtocolEnv:
         total_served = np.zeros(self.config.num_users, dtype=float)
         total_dropped = np.zeros(self.config.num_users, dtype=float)
         queue_start = self.queue_lengths.copy()
+        switching_service_started = time.perf_counter()
         switching_phase = self._compute_switching_phase(availability)
+        runtime["switching_service_protocol_seconds"] += (
+            time.perf_counter() - switching_service_started
+        )
         runtime["queue_switching_seconds"] += time.perf_counter() - queue_started
         self.last_switching_phase_metrics = switching_phase
         total_arrivals += self._last_switch_arrivals
@@ -1081,6 +1095,9 @@ class ProtocolEnv:
                 backend="HBF" if self.use_hbf else "FD",
                 phase="pilot",
                 interval_index=len(self.last_queue_ledgers),
+            )
+            runtime["queue_bookkeeping_seconds"] += (
+                time.perf_counter() - queue_started
             )
             self.last_queue_ledgers.append(pilot_ledger)
             self.queue_lengths = pilot_ledger.queue_after
@@ -1142,11 +1159,19 @@ class ProtocolEnv:
             )
             scheduler_diagnostics = self._scheduler_diagnostics_dict()
             set_solver_advisory_context(solver_scope="reduced_fd")
+            reduced_fd_started = time.perf_counter()
             fd_result = self._solve_fd(channel, schedule)
+            runtime["reduced_fd_seconds"] += (
+                time.perf_counter() - reduced_fd_started
+            )
             set_solver_advisory_context(solver_scope="fixed_reference_fd")
+            fixed_reference_started = time.perf_counter()
             fixed_sensing_reference = self._fixed_sensing_reference_for_interval(
                 schedule,
                 physical_state_hash=physical_state_hash,
+            )
+            runtime["fixed_reference_fd_seconds"] += (
+                time.perf_counter() - fixed_reference_started
             )
             fd_fast_metric = evaluate_fast_metrics(
                 channel, fd_result, schedule, self.config
@@ -1246,6 +1271,9 @@ class ProtocolEnv:
                 backend=fast_metric.backend,
                 phase="data",
                 interval_index=len(self.last_queue_ledgers),
+            )
+            runtime["queue_bookkeeping_seconds"] += (
+                time.perf_counter() - queue_started
             )
             self.last_queue_ledgers.append(data_ledger)
             self.queue_lengths = data_ledger.queue_after
@@ -1862,6 +1890,12 @@ def _velocity_matrix(
 
 def _hbf_runtime_components(audit: dict[str, Any]) -> dict[str, float]:
     stage1 = float(audit.get("stage1_solve_time_seconds") or 0.0)
+    phase1 = float(
+        sum(
+            float(row.get("runtime_s") or 0.0)
+            for row in (audit.get("phase1_attempts") or [])
+        )
+    )
     stage2a = float(audit.get("stage2a_runtime") or 0.0)
     attempts = audit.get("stage2_candidate_attempts") or []
     stage2b = (
@@ -1890,6 +1924,7 @@ def _hbf_runtime_components(audit: dict[str, Any]) -> dict[str, float]:
         if "fallback" in str(row.get("attempt_name", ""))
     )
     return {
+        "phase1_1a_seconds": phase1,
         "m4_stage1_seconds": stage1,
         "m4_stage2_seconds": stage2,
         "m4_stage2_primary_seconds": primary,

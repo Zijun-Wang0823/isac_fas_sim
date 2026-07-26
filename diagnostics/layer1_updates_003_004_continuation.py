@@ -891,11 +891,14 @@ def collect_forced_duration_transition_atomic(
                 "current_positions": encoded.current_positions_meters,
             }
         )
+        neural_forward_seconds = 0.0
+        neural_started = time.perf_counter()
         value_estimate = critic.value(encoded)
         sample = policy.sample_action(encoded, policy_rng)
         masked_log_probability, masked_entropy = policy.evaluate_sample(
             encoded, sample, mask_duration_policy_gradient=True
         )
+        neural_forward_seconds += time.perf_counter() - neural_started
         current_positions = encoded.current_positions_meters.copy()
         current_normalized = continuous_positions_to_feasible_normalized(
             current_positions, env.config
@@ -924,7 +927,9 @@ def collect_forced_duration_transition_atomic(
             env.config,
             radius_wavelengths=policy.position_radius_wavelengths,
         )
+        neural_started = time.perf_counter()
         output = policy.forward(encoded.features, encoded.fa_embeddings)
+        neural_forward_seconds += time.perf_counter() - neural_started
         stay_probability = stable_sigmoid(float(output.stay_logits[0]))
         context.update(
             {
@@ -949,7 +954,9 @@ def collect_forced_duration_transition_atomic(
                 result = env.step_top(action)
         caught.extend(recorded)
         next_encoded = encoder.encode(env.get_top_state())
+        neural_started = time.perf_counter()
         next_value_estimate = critic.value(next_encoded)
+        neural_forward_seconds += time.perf_counter() - neural_started
         truncated = bool(episode_step + 1 >= EPISODE_STEPS)
         result_data = result_row(
             env,
@@ -1100,6 +1107,7 @@ def collect_forced_duration_transition_atomic(
                 "sensing_objective_schema_version"
             ],
             "runtime_breakdown": copy.deepcopy(env.last_runtime_breakdown),
+            "neural_forward_seconds": float(neural_forward_seconds),
         }
         action_row = action_diagnostic_row(
             "sampled_rollout",
