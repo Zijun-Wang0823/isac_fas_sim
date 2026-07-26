@@ -986,6 +986,15 @@ class ProtocolEnv:
             "reduced_fd_reconstruction_postcheck_seconds": 0.0,
             "reduced_fd_python_orchestration_allocation_seconds": 0.0,
             "reduced_fd_unattributed_seconds": 0.0,
+            "reduced_fd_input_validation_seconds": 0.0,
+            "reduced_fd_tensor_matrix_preparation_seconds": 0.0,
+            "reduced_fd_cvxpy_expression_problem_construction_seconds": 0.0,
+            "reduced_fd_canonicalization_get_problem_data_seconds": 0.0,
+            "reduced_fd_result_extraction_seconds": 0.0,
+            "reduced_fd_covariance_assembly_seconds": 0.0,
+            "reduced_fd_validation_audit_seconds": 0.0,
+            "reduced_fd_detailed_python_orchestration_seconds": 0.0,
+            "reduced_fd_detailed_unattributed_seconds": 0.0,
             "phase1_1a_seconds": 0.0,
             "m4_stage1_seconds": 0.0,
             "m4_stage2_seconds": 0.0,
@@ -1007,6 +1016,22 @@ class ProtocolEnv:
             "switching_service_protocol_postcheck_seconds": 0.0,
             "switching_service_python_orchestration_serialization_seconds": 0.0,
             "switching_service_unattributed_seconds": 0.0,
+            "switching_service_end_to_end_seconds": 0.0,
+            "switching_service_target_placement_application_seconds": 0.0,
+            "switching_service_movement_distance_time_energy_seconds": 0.0,
+            "switching_service_channel_rebuild_seconds": 0.0,
+            "switching_service_scheduling_seconds": 0.0,
+            "switching_service_reduced_fd_seconds": 0.0,
+            "switching_service_phase1_seconds": 0.0,
+            "switching_service_stage1_seconds": 0.0,
+            "switching_service_detailed_stage2_seconds": 0.0,
+            "switching_service_factorization_seconds": 0.0,
+            "switching_service_actual_hbf_validation_seconds": 0.0,
+            "switching_service_queue_arrival_service_drop_seconds": 0.0,
+            "switching_service_reward_contribution_seconds": 0.0,
+            "switching_service_hbf_orchestration_seconds": 0.0,
+            "switching_service_detailed_orchestration_seconds": 0.0,
+            "switching_service_detailed_unattributed_seconds": 0.0,
             "queue_bookkeeping_seconds": 0.0,
             "switching_phase_seconds": 0.0,
             "reward_assembly_seconds": 0.0,
@@ -1029,7 +1054,24 @@ class ProtocolEnv:
         runtime["predecision_qos_fd_seconds"] += (
             time.perf_counter() - predecision_started
         )
+        switching_end_to_end_started = time.perf_counter()
+        self._switching_service_detailed_children = {
+            "target_placement_application_seconds": 0.0,
+            "movement_distance_time_energy_seconds": 0.0,
+            "channel_rebuild_seconds": 0.0,
+            "scheduling_seconds": 0.0,
+            "reduced_fd_seconds": 0.0,
+            "phase1_seconds": 0.0,
+            "stage1_seconds": 0.0,
+            "stage2_seconds": 0.0,
+            "factorization_seconds": 0.0,
+            "actual_hbf_validation_seconds": 0.0,
+            "queue_arrival_service_drop_seconds": 0.0,
+            "reward_contribution_seconds": 0.0,
+            "hbf_orchestration_seconds": 0.0,
+        }
         if self.config.port_position_mode == "continuous":
+            target_started = time.perf_counter()
             if not isinstance(top_action, ContinuousPlacementTopAction):
                 raise TypeError("continuous mode requires ContinuousPlacementTopAction")
             target_positions = (
@@ -1039,12 +1081,20 @@ class ProtocolEnv:
                     top_action.target_positions_normalized, self.config
                 )
             )
+            self._switching_service_detailed_children[
+                "target_placement_application_seconds"
+            ] += time.perf_counter() - target_started
+            movement_started = time.perf_counter()
             switching = compute_continuous_switching_cost(
                 self.current_positions_meters, target_positions, self.config
             )
             availability = compute_continuous_switching_availability(
                 self.current_positions_meters, target_positions, self.config
             )
+            self._switching_service_detailed_children[
+                "movement_distance_time_energy_seconds"
+            ] += time.perf_counter() - movement_started
+            target_started = time.perf_counter()
             port_coordinates = continuous_positions_to_coordinates(
                 target_positions, self.config
             )
@@ -1054,22 +1104,37 @@ class ProtocolEnv:
                 coordinates=port_coordinates,
             )
             current_indices = None
+            self._switching_service_detailed_children[
+                "target_placement_application_seconds"
+            ] += time.perf_counter() - target_started
         else:
+            target_started = time.perf_counter()
             if not isinstance(top_action, TopAction):
                 raise TypeError("discrete mode requires TopAction")
             current_indices = repair_or_raise_invalid_ports(
                 top_action.port_indices, self.config
             )
+            self._switching_service_detailed_children[
+                "target_placement_application_seconds"
+            ] += time.perf_counter() - target_started
+            movement_started = time.perf_counter()
             switching = compute_switching_cost(
                 self.previous_indices, current_indices, self.config
             )
             availability = compute_switching_availability(
                 self.previous_indices, current_indices, self.config
             )
+            self._switching_service_detailed_children[
+                "movement_distance_time_energy_seconds"
+            ] += time.perf_counter() - movement_started
+            target_started = time.perf_counter()
             port_coordinates = index_to_coordinate(current_indices, self.config)
             post_array_view = build_available_array_view(
                 self.config, current_indices, coordinates=port_coordinates
             )
+            self._switching_service_detailed_children[
+                "target_placement_application_seconds"
+            ] += time.perf_counter() - target_started
         self.last_switching = switching
         self.last_switching_availability = availability
         self.last_queue_ledgers = []
@@ -1092,6 +1157,16 @@ class ProtocolEnv:
         self._finalize_switching_service_microprofile(
             runtime,
             switching_service_seconds,
+        )
+        switching_end_to_end_seconds = (
+            time.perf_counter() - switching_end_to_end_started
+        )
+        runtime["switching_service_end_to_end_seconds"] += (
+            switching_end_to_end_seconds
+        )
+        self._finalize_switching_service_detailed_microprofile(
+            runtime,
+            switching_end_to_end_seconds,
         )
         runtime["queue_switching_seconds"] += time.perf_counter() - queue_started
         self.last_switching_phase_metrics = switching_phase
@@ -1489,6 +1564,14 @@ class ProtocolEnv:
         return cycle
 
     def _compute_switching_phase(self, availability):
+        detailed = getattr(
+            self,
+            "_switching_service_detailed_children",
+            None,
+        )
+        if not isinstance(detailed, dict):
+            detailed = {}
+            self._switching_service_detailed_children = detailed
         self._switching_service_microprofile_children = {
             "switch_decision_construction_seconds": 0.0,
             "switch_cost_time_evaluation_seconds": 0.0,
@@ -1564,11 +1647,17 @@ class ProtocolEnv:
             self._switching_service_microprofile_children[
                 "service_queue_update_seconds"
             ] += time.perf_counter() - service_started
+            detailed["queue_arrival_service_drop_seconds"] = float(
+                detailed.get("queue_arrival_service_drop_seconds", 0.0)
+                + time.perf_counter()
+                - service_started
+            )
             metric = None
             channel = None
             fd_result = None
             realized = None
             if not blackout:
+                channel_started = time.perf_counter()
                 users = self.user_positions + elapsed * self.user_velocities
                 objects = self.object_positions + elapsed * self.object_velocities
                 channel = generate_wideband_nearfield_channel(
@@ -1589,9 +1678,15 @@ class ProtocolEnv:
                     previous_realized_gap_summary=previous_gap,
                     available_array_view=survivor_view,
                 )
+                detailed["channel_rebuild_seconds"] = float(
+                    detailed.get("channel_rebuild_seconds", 0.0)
+                    + time.perf_counter()
+                    - channel_started
+                )
                 adaptive = self.config.switching_phase_scheduler_mode in {
                     "current_layer2_policy", "adaptive_latest_csi"
                 }
+                scheduling_started = time.perf_counter()
                 if adaptive or fixed_schedule is None:
                     schedule = self._schedule_layer2(
                         csi,
@@ -1604,15 +1699,27 @@ class ProtocolEnv:
                 else:
                     schedule = fixed_schedule
                 scheduler_diagnostics = self._scheduler_diagnostics_dict()
+                detailed["scheduling_seconds"] = float(
+                    detailed.get("scheduling_seconds", 0.0)
+                    + time.perf_counter()
+                    - scheduling_started
+                )
+                reduced_fd_started = time.perf_counter()
                 if self.config.switching_phase_reoptimize_fd or fixed_fd is None:
                     fd_result = self._solve_fd_with_config(channel, schedule, self.config)
                     if fixed_fd is None:
                         fixed_fd = fd_result
                 else:
                     fd_result = fixed_fd
+                detailed["reduced_fd_seconds"] = float(
+                    detailed.get("reduced_fd_seconds", 0.0)
+                    + time.perf_counter()
+                    - reduced_fd_started
+                )
                 fd_metric = evaluate_fast_metrics(channel, fd_result, schedule, self.config)
                 metric = fd_metric
                 if self.use_hbf or self.config.layer2_gap_input_mode == "predecision_and_history":
+                    hbf_started = time.perf_counter()
                     switching_state_hash = _stable_array_hash(
                         users,
                         objects,
@@ -1648,6 +1755,58 @@ class ProtocolEnv:
                     )
                     realized_runtime = _hbf_runtime_components(
                         realized.hbf_result.audit or {}
+                    )
+                    hbf_elapsed = time.perf_counter() - hbf_started
+                    phase1_seconds = float(
+                        realized_runtime.get("phase1_1a_seconds", 0.0)
+                    )
+                    stage1_seconds = float(
+                        realized_runtime.get("m4_stage1_seconds", 0.0)
+                    )
+                    stage2_seconds = float(
+                        realized_runtime.get("m4_stage2_seconds", 0.0)
+                    )
+                    factorization_seconds = float(
+                        realized_runtime.get("hbf_factorization_seconds", 0.0)
+                    )
+                    actual_validation_seconds = float(
+                        realized_runtime.get("actual_hbf_metric_seconds", 0.0)
+                        + realized_runtime.get(
+                            "rate_domain_checks_seconds",
+                            0.0,
+                        )
+                        + realized_runtime.get(
+                            "psd_postcheck_repair_seconds",
+                            0.0,
+                        )
+                    )
+                    detailed["phase1_seconds"] = float(
+                        detailed.get("phase1_seconds", 0.0) + phase1_seconds
+                    )
+                    detailed["stage1_seconds"] = float(
+                        detailed.get("stage1_seconds", 0.0) + stage1_seconds
+                    )
+                    detailed["stage2_seconds"] = float(
+                        detailed.get("stage2_seconds", 0.0) + stage2_seconds
+                    )
+                    detailed["factorization_seconds"] = float(
+                        detailed.get("factorization_seconds", 0.0)
+                        + factorization_seconds
+                    )
+                    detailed["actual_hbf_validation_seconds"] = float(
+                        detailed.get("actual_hbf_validation_seconds", 0.0)
+                        + actual_validation_seconds
+                    )
+                    measured_hbf_children = (
+                        phase1_seconds
+                        + stage1_seconds
+                        + stage2_seconds
+                        + factorization_seconds
+                        + actual_validation_seconds
+                    )
+                    detailed["hbf_orchestration_seconds"] = float(
+                        detailed.get("hbf_orchestration_seconds", 0.0)
+                        + max(hbf_elapsed - measured_hbf_children, 0.0)
                     )
                     self._switching_service_microprofile_children[
                         "stage2_solve_seconds"
@@ -1691,6 +1850,11 @@ class ProtocolEnv:
             self._switching_service_microprofile_children[
                 "service_queue_update_seconds"
             ] += time.perf_counter() - service_started
+            detailed["queue_arrival_service_drop_seconds"] = float(
+                detailed.get("queue_arrival_service_drop_seconds", 0.0)
+                + time.perf_counter()
+                - service_started
+            )
             mutation_started = time.perf_counter()
             self.last_queue_ledgers.append(ledger)
             self.queue_lengths = ledger.queue_after
@@ -1731,6 +1895,11 @@ class ProtocolEnv:
             self._switching_service_microprofile_children[
                 "protocol_postcheck_seconds"
             ] += time.perf_counter() - postcheck_started
+            detailed["reward_contribution_seconds"] = float(
+                detailed.get("reward_contribution_seconds", 0.0)
+                + time.perf_counter()
+                - postcheck_started
+            )
             self.last_switching_interval_records.append(
                 {
                     "interval_index": interval_index,
@@ -1769,6 +1938,11 @@ class ProtocolEnv:
             self._switching_service_microprofile_children[
                 "protocol_postcheck_seconds"
             ] += time.perf_counter() - postcheck_started
+            detailed["reward_contribution_seconds"] = float(
+                detailed.get("reward_contribution_seconds", 0.0)
+                + time.perf_counter()
+                - postcheck_started
+            )
             return phase
         fd_metric = evaluate_fast_metrics(channel, last_fd, last_schedule, self.config)
         phase = SwitchingPhaseMetrics(
@@ -1801,6 +1975,11 @@ class ProtocolEnv:
         self._switching_service_microprofile_children[
             "protocol_postcheck_seconds"
         ] += time.perf_counter() - postcheck_started
+        detailed["reward_contribution_seconds"] = float(
+            detailed.get("reward_contribution_seconds", 0.0)
+            + time.perf_counter()
+            - postcheck_started
+        )
         return phase
 
     def _scheduler_diagnostics_dict(self) -> dict[str, Any] | None:
@@ -1920,6 +2099,61 @@ class ProtocolEnv:
             0.0,
         )
 
+    def _finalize_switching_service_detailed_microprofile(
+        self,
+        runtime: dict[str, float],
+        parent_seconds: float,
+    ) -> None:
+        children = getattr(
+            self,
+            "_switching_service_detailed_children",
+            {},
+        )
+        mapping = {
+            "target_placement_application_seconds": (
+                "switching_service_target_placement_application_seconds"
+            ),
+            "movement_distance_time_energy_seconds": (
+                "switching_service_movement_distance_time_energy_seconds"
+            ),
+            "channel_rebuild_seconds": (
+                "switching_service_channel_rebuild_seconds"
+            ),
+            "scheduling_seconds": "switching_service_scheduling_seconds",
+            "reduced_fd_seconds": "switching_service_reduced_fd_seconds",
+            "phase1_seconds": "switching_service_phase1_seconds",
+            "stage1_seconds": "switching_service_stage1_seconds",
+            "stage2_seconds": "switching_service_detailed_stage2_seconds",
+            "factorization_seconds": (
+                "switching_service_factorization_seconds"
+            ),
+            "actual_hbf_validation_seconds": (
+                "switching_service_actual_hbf_validation_seconds"
+            ),
+            "queue_arrival_service_drop_seconds": (
+                "switching_service_queue_arrival_service_drop_seconds"
+            ),
+            "reward_contribution_seconds": (
+                "switching_service_reward_contribution_seconds"
+            ),
+            "hbf_orchestration_seconds": (
+                "switching_service_hbf_orchestration_seconds"
+            ),
+        }
+        child_total = 0.0
+        for source, destination in mapping.items():
+            value = max(float(children.get(source, 0.0)), 0.0)
+            runtime[destination] += value
+            child_total += value
+        orchestration = max(float(parent_seconds) - child_total, 0.0)
+        runtime["switching_service_detailed_orchestration_seconds"] += (
+            orchestration
+        )
+        runtime["switching_service_detailed_unattributed_seconds"] += max(
+            float(parent_seconds) - child_total - orchestration,
+            0.0,
+        )
+
     def _accumulate_reduced_fd_microprofile(self, result: FDResult) -> None:
         if not getattr(self, "_runtime_reduced_fd_profile_enabled", False):
             return
@@ -1953,6 +2187,43 @@ class ProtocolEnv:
         }
         for source, destination in mapping.items():
             runtime[destination] += max(float(profile.get(source, 0.0)), 0.0)
+        detail = profile.get("exclusive_detail", {})
+        if not isinstance(detail, dict):
+            return
+        detail_mapping = {
+            "input_validation_seconds": (
+                "reduced_fd_input_validation_seconds"
+            ),
+            "tensor_matrix_preparation_seconds": (
+                "reduced_fd_tensor_matrix_preparation_seconds"
+            ),
+            "cvxpy_expression_problem_construction_seconds": (
+                "reduced_fd_cvxpy_expression_problem_construction_seconds"
+            ),
+            "canonicalization_get_problem_data_seconds": (
+                "reduced_fd_canonicalization_get_problem_data_seconds"
+            ),
+            "result_extraction_seconds": (
+                "reduced_fd_result_extraction_seconds"
+            ),
+            "covariance_assembly_seconds": (
+                "reduced_fd_covariance_assembly_seconds"
+            ),
+            "validation_audit_seconds": (
+                "reduced_fd_validation_audit_seconds"
+            ),
+            "python_orchestration_allocation_seconds": (
+                "reduced_fd_detailed_python_orchestration_seconds"
+            ),
+            "unattributed_seconds": (
+                "reduced_fd_detailed_unattributed_seconds"
+            ),
+        }
+        for source, destination in detail_mapping.items():
+            runtime[destination] += max(
+                float(detail.get(source, 0.0)),
+                0.0,
+            )
 
     def _solve_fd(self, channel, schedule):
         return self._solve_fd_with_config(channel, schedule, self.config)

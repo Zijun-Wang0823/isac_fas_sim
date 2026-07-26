@@ -1,0 +1,3453 @@
+{
+  "attempted_updates": [
+    8,
+    9,
+    10
+  ],
+  "completed_updates": [
+    8,
+    9
+  ],
+  "convergence_claimed": false,
+  "identity": {
+    "M4_effective_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+    "M4_schema": "mode_specific_v8",
+    "production_basis": "identity_zero_slack",
+    "realized_gap_schema": "v2"
+  },
+  "last_valid_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_009\\checkpoint_009",
+  "partial_update_010": {
+    "actor_optimizer_steps": 0,
+    "all_checks_pass": true,
+    "checkpoint009": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_009\\checkpoint_009",
+    "checkpoint009_audit": {
+      "all_checks_pass": true,
+      "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_009\\checkpoint_009",
+      "checks": {
+        "actor_counter_exact": true,
+        "checkpoint_file_hashes_exact": true,
+        "checkpoint_number_exact": true,
+        "checkpoint_provenance_exact": true,
+        "completed_global_step_exact": true,
+        "critic_counter_exact": true,
+        "environment_semantic_hash_exact": true,
+        "explicit_checkpoint_path": true,
+        "identity_basis_exact": true,
+        "identity_v8_exact": true,
+        "learner_and_optimizer_finite": true,
+        "metadata_rollout_empty": true,
+        "metadata_total_consumed_exact": true,
+        "next_global_step_exact": true,
+        "no_v7_or_whitened_metadata": true,
+        "numpy_rng_exact": true,
+        "optimizer_states_present": true,
+        "policy_rng_exact": true,
+        "python_rng_exact": true,
+        "rollout_empty": true,
+        "rollout_state_exact": true,
+        "rollout_total_consumed_exact": true,
+        "scheduler_calibration_exact": true,
+        "training_hashes_exact": true
+      },
+      "environment_snapshot_semantic_hashes": {
+        "expected": "0ab5e23d972eef4b47cd317ee753c914aafff1bd9cd6cb7ddaf9e9596619ec64",
+        "loaded": "0ab5e23d972eef4b47cd317ee753c914aafff1bd9cd6cb7ddaf9e9596619ec64",
+        "stored": "0ab5e23d972eef4b47cd317ee753c914aafff1bd9cd6cb7ddaf9e9596619ec64"
+      },
+      "file_hashes": {
+        "actor": "f3644b89656cc403ff5a4f935f124fdd2d70e9a217173930b898a14394e1132e",
+        "critic": "9afa055584c419d635458169bd3a3e8309d93b6e042ef5af2d551aeae0edda9a",
+        "metadata": "09fbd08da1902549dae2ced238ccf2d4b68d06e07fc4a0764491413caa22579c",
+        "state": "8bf5b1b56e4d82d7f4a86f6a48c439eaf4b32d54770eff15d77b73b524fb41ef"
+      },
+      "learner_state": {
+        "actor_optimizer_hash": "44fea99e24f1c1f1ae1f9e06296f4659734ec1208a83e0b554d4ee2292fcb53f",
+        "actor_optimizer_step": 9,
+        "actor_parameter_hash": "5fe9e2efbcf2864caa25466faa15b4f89df86d34056292d0ecee9fac92410198",
+        "actor_parameter_l2_norm": 22.357843288104842,
+        "actor_parameter_max_abs": 6.238424590541382,
+        "all_finite": true,
+        "critic_optimizer_hash": "f6340c9da5168cec5700ada021329c5f77c855c40961806774d3e8afe84fbebd",
+        "critic_optimizer_step": 9,
+        "critic_parameter_hash": "7d84e2e4a72f90ab715db19b7a2d732406f5cad34b50c0143da939f0d3d3b13c",
+        "critic_parameter_l2_norm": 11.548338216783776,
+        "critic_parameter_max_abs": 0.24536330975310028,
+        "normalization_state_hash": "ec0995a687b0c47756147e935842a802b0433deb422493d37ff97e7a589eca1a",
+        "rollout_buffer_hash": "dfa6e7adb466b197e628620a1ad4b9a12aa4c49e09c6ed5268c2e33bac5b8e27",
+        "rollout_size": 0,
+        "rollout_total_consumed": 36
+      },
+      "runtime_identity": {
+        "canonical_hbf_algorithm_mode": "fixed_analog_full_covariance_sensing_first",
+        "effective_hbf_algorithm_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+        "hbf_algorithm_hash_schema": "mode_specific_v8",
+        "hbf_execution_required": true,
+        "hbf_mode_source": "explicit_config",
+        "layer2_gap_input_mode": "predecision",
+        "legacy_normalized_config_hash": "5a9f495e6872018599c66b3034d992beff1d2ec0c5684b1feef48959f2a6d909",
+        "persisted_hbf_mode": "fixed_analog_full_covariance_sensing_first",
+        "realized_gap_schema_name": "covariance_semantic_realized_gap",
+        "realized_gap_schema_version": "v2",
+        "use_hbf": true
+      },
+      "schema_version": "identity_minipilot_checkpoint_audit_v1",
+      "training_hashes": {
+        "actor_optimizer_hash": "44fea99e24f1c1f1ae1f9e06296f4659734ec1208a83e0b554d4ee2292fcb53f",
+        "actor_optimizer_step": 9,
+        "actor_parameter_hash": "5fe9e2efbcf2864caa25466faa15b4f89df86d34056292d0ecee9fac92410198",
+        "critic_optimizer_hash": "f6340c9da5168cec5700ada021329c5f77c855c40961806774d3e8afe84fbebd",
+        "critic_optimizer_step": 9,
+        "critic_parameter_hash": "7d84e2e4a72f90ab715db19b7a2d732406f5cad34b50c0143da939f0d3d3b13c"
+      },
+      "update": 9
+    },
+    "checkpoint010_saved": false,
+    "checks": {
+      "checkpoint007_unchanged": true,
+      "checkpoint009_audit_passed": true,
+      "checkpoint009_file_hashes_exact": true,
+      "checkpoint009_rollout_empty": true,
+      "checkpoint009_total_consumed_36": true,
+      "exactly_two_partial_transitions": true,
+      "no_checkpoint010": true,
+      "no_update10_expected_identity": true,
+      "no_update10_optimizer_worker": true,
+      "no_update10_transaction_package": true,
+      "partial_hashes_not_accepted_before": true,
+      "partial_hashes_unique": true,
+      "partial_steps_36_37": true,
+      "two_atomic_replay_packages": true
+    },
+    "classification": "EARLY_STOP_AFTER_UPDATE9",
+    "critic_optimizer_steps": 0,
+    "discarded_actions": 0,
+    "gae_attempted": false,
+    "partial_batch_consumed": false,
+    "partial_batch_reuse_authorized": false,
+    "partial_replay_packages": [
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_010\\transition_packages\\update_010_transition_000.pkl",
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_010\\transition_packages\\update_010_transition_001.pkl"
+    ],
+    "partial_transition_hashes": [
+      "2b9c54aad1cd2aef1de63a36ad0e7f7dc0492bfe0d2393046bee66d9c636c992",
+      "3c220079bbb6c7b95a8d1f28ef4a639f7c774c9ffc73d62e27106f89e0d06658"
+    ],
+    "partial_transition_steps": [
+      36,
+      37
+    ],
+    "reason": "execution-time limit interrupted Update 10 after two atomic transitions; the partial batch is unconsumed and permanently ineligible for reuse or replacement",
+    "replacement_actions_collected": 0,
+    "schema_version": "identity_minipilot_interrupted_update010_audit_v1",
+    "update10_restart_authorized": false
+  },
+  "policy_improvement_claimed": false,
+  "primary_classification": "EARLY_STOP_AFTER_UPDATE9",
+  "publication": {
+    "branch": "codex/identity-stage2-minipilot-008-010",
+    "commit_message": "Validate identity-basis Updates 8 through 10",
+    "force_push": false,
+    "status": "READY_FOR_AUTOMATIC_PUBLICATION"
+  },
+  "schema_version": "identity_stage2_minipilot_008_010_release_v1",
+  "source": {
+    "cached_panel_evidence_hash": "045a7fb604e4d2bb766b681fe551946f70f8ffda64edea67803e791cb0a5632f",
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_update7_retry02\\checkpoint_007",
+    "checkpoint_007_unchanged": true,
+    "checkpoint_file_hashes": {
+      "actor": "3dc6a5f729b7aef711c2d366f95558eacbbe0d3446b2489591920ff7f37bc340",
+      "critic": "7f3a4e7c11b5353900adb69e7676221baa4cb8c5e71fb2587e0706ef6ca2f895",
+      "metadata": "a9f75ebe35fe20e216b9873fbbc07d5f6d22240cff4a6db62b01faa4eb83753a",
+      "state": "f2570a43487520908110ce9c1dc10b1dc83cf23af9234ecab3323d86a1628a52"
+    },
+    "commit": "b37491949e07ff4c60c0b3728bbc36847b4930eb",
+    "implementation_identity": {
+      "critical_files": [
+        {
+          "relative_path": "solvers/hbf_full_covariance.py",
+          "sha256": "676ccfee175eb02c68c6b846686f43ec7e47ade2c0892961c35e557f405f74b4",
+          "size_bytes": 276573
+        },
+        {
+          "relative_path": "solvers/hbf_grouped_ttd.py",
+          "sha256": "1275a34467b5b6d8b3b8f765099c27a5d45f012cc6b610bb3b3d110eddf28580",
+          "size_bytes": 47878
+        },
+        {
+          "relative_path": "solvers/codeword_gap.py",
+          "sha256": "a7afff8c37d6142a50002d87ccbdd6b852ff521677b90b96853c4ea055575a49",
+          "size_bytes": 41962
+        },
+        {
+          "relative_path": "solvers/hbf_communication_preservation.py",
+          "sha256": "d1d3cdbe16c939efc875df4ee4872e059eea6925e8216de8b1ff938aa6e7c97e",
+          "size_bytes": 82755
+        },
+        {
+          "relative_path": "core/rate_domain.py",
+          "sha256": "476dc80f1c4a066a3bd286098c4409d3bbbd9b2681ac492d9da20a49ec5c9a30",
+          "size_bytes": 13487
+        },
+        {
+          "relative_path": "policies/continuous_top_policy.py",
+          "sha256": "d421d458a3dd59541fd42d7543fa7cad254eca846c3151b5932823ea826a18a2",
+          "size_bytes": 46932
+        },
+        {
+          "relative_path": "train/continuous_stage1_common.py",
+          "sha256": "afaef6b60b417ef127dfeb37253fe6873ca440f65c8bc63ce161c9446cb83f46",
+          "size_bytes": 73767
+        },
+        {
+          "relative_path": "train/train_continuous_layer1.py",
+          "sha256": "688a0ac5962475e199213c6d2097ce0e582a732c8df61b5a15afd524138089e1",
+          "size_bytes": 72950
+        },
+        {
+          "relative_path": "envs/protocol_env.py",
+          "sha256": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+          "size_bytes": 109519
+        },
+        {
+          "relative_path": "diagnostics/layer1_five_update_smoke.py",
+          "sha256": "e31c59f493503f958b551b866d1212cac317991977bd8089c2a4049e5b97332b",
+          "size_bytes": 66763
+        },
+        {
+          "relative_path": "core/solver_advisory.py",
+          "sha256": "0fb8524a1007d64803e40e240b7686ed32a54d9d3bfb26cae83aecf34b97823c",
+          "size_bytes": 7750
+        },
+        {
+          "relative_path": "solvers/fd_reduced_sdp.py",
+          "sha256": "293f415df6a63155f3650fca9c94a2de705f8d0ff2010a933d61aa38c6c8ff5a",
+          "size_bytes": 18133
+        },
+        {
+          "relative_path": "envs/protocol_env.py",
+          "sha256": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+          "size_bytes": 109519
+        },
+        {
+          "relative_path": "diagnostics/soft_fairness_updates_005_006.py",
+          "sha256": "4ac871958f43cbd8e6d12b18aa71c5583d7f6a3fa0af67379c7a5a83e2143dad",
+          "size_bytes": 106289
+        },
+        {
+          "relative_path": "diagnostics/identity_stage2_update7.py",
+          "sha256": "54b6f6ccdbdb71031dcd6ff5789eacf3de4e61b0f390d83b06743397ce419c7b",
+          "size_bytes": 73306
+        },
+        {
+          "relative_path": "diagnostics/identity_stage2_minipilot_008_010.py",
+          "sha256": "f8ce948f95b4e620eea6a8fb3639e806a3c8c9c3688d965495b64e0cd68564a8",
+          "size_bytes": 93771
+        }
+      ],
+      "critical_solver_file_hash": "6dff2396b0a8db5d7e9b128fb77ca9a531f247bb6f377c6b621de79281b1ec2a",
+      "environment_file_hash": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+      "policy_file_hash": "d421d458a3dd59541fd42d7543fa7cad254eca846c3151b5932823ea826a18a2",
+      "schema_version": "source_implementation_identity_v1",
+      "source_tree_hash": "d63b887586a4649778083be60c42f76afa75bdb559fd8f5a0ff528e844400fa3",
+      "tracked_diff_hash": "65906974a3e2f71aa14f27662655597960be4502c6750b4ded147d4d12347ac2",
+      "trainer_file_hash": "afaef6b60b417ef127dfeb37253fe6873ca440f65c8bc63ce161c9446cb83f46",
+      "untracked_file_manifest_hash": "11e94d2482f7e7c8a42849b34b946c0eae48e0923465de0f04767c621f0faa0c"
+    },
+    "physical_pre_panel_rerun_count": 0
+  },
+  "tests": {
+    "collected": 606,
+    "errors": 0,
+    "failed": 0,
+    "junit": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\pytest_full_final.xml",
+    "passed": 602,
+    "skipped": 4,
+    "status": "COMPLETE",
+    "suite_reported_seconds": 688.054,
+    "wall_seconds": 688.739,
+    "warnings": 3,
+    "xfailed": 0
+  },
+  "trend_rows": [
+    {
+      "actor_counter": "4",
+      "actor_gradient_norm": "3.0819377160925465",
+      "actor_loss": "-0.17104639345526856",
+      "actor_relative_delta": "N/A",
+      "checkpoint": "004",
+      "classification": "PASS_SOFT_FAIRNESS_UPDATE4",
+      "critic_counter": "4",
+      "critic_gradient_norm": "4.451834583872099",
+      "critic_loss": "0.12543386761195277",
+      "critic_post_mse": "N/A",
+      "critic_pre_mse": "N/A",
+      "critic_relative_delta": "N/A",
+      "evidence_source": "docs/releases/soft_fairness_update4_summary.json;docs/releases/soft_fairness_update4.md",
+      "frozen_mean_combined_kl": "N/A",
+      "frozen_mean_communication_rate_bps": "N/A",
+      "frozen_panel_state_count": "2",
+      "frozen_reward_max": "0.26165327476728045",
+      "frozen_reward_mean": "0.18960753958772625",
+      "frozen_reward_min": "0.11756180440817206",
+      "frozen_sensing_utility_mean": "N/A",
+      "inaccurate_advisory_fraction": "N/A",
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": "N/A",
+      "position_trunk_gradient_norm": "0.0009705211095287607",
+      "position_trunk_relative_delta": "N/A",
+      "rollout_mean_combined_kl": "N/A",
+      "stage2_fallback_count": "0",
+      "stage2_invalid_count": "0",
+      "stage2_retry_count": "0",
+      "stage2_svd_count": "0",
+      "total_consumed_transitions": "N/A"
+    },
+    {
+      "actor_counter": "5",
+      "actor_gradient_norm": "2.096259856740297",
+      "actor_loss": "0.11084330252216715",
+      "actor_relative_delta": "N/A",
+      "checkpoint": "005",
+      "classification": "PASS_IDENTITY_UPDATE5",
+      "critic_counter": "5",
+      "critic_gradient_norm": "3.931647314649922",
+      "critic_loss": "0.0975499821949217",
+      "critic_post_mse": "N/A",
+      "critic_pre_mse": "N/A",
+      "critic_relative_delta": "N/A",
+      "evidence_source": "docs/releases/layer1_identity_stage2_update_005_summary.json",
+      "frozen_mean_combined_kl": "N/A",
+      "frozen_mean_communication_rate_bps": "87387087.02771218",
+      "frozen_panel_state_count": "2",
+      "frozen_reward_max": "0.26191480832434594",
+      "frozen_reward_mean": "0.19165632539134003",
+      "frozen_reward_min": "0.12139784245833413",
+      "frozen_sensing_utility_mean": "0.2004696586279524",
+      "inaccurate_advisory_fraction": "N/A",
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": "20.979468393757998",
+      "position_trunk_gradient_norm": "0.0004512131683052538",
+      "position_trunk_relative_delta": "N/A",
+      "rollout_mean_combined_kl": "N/A",
+      "stage2_fallback_count": "0",
+      "stage2_invalid_count": "0",
+      "stage2_retry_count": "0",
+      "stage2_svd_count": "0",
+      "total_consumed_transitions": "20"
+    },
+    {
+      "actor_counter": "6",
+      "actor_gradient_norm": "4.5393006682386075",
+      "actor_loss": "0.23839752920435953",
+      "actor_relative_delta": "0.0009416382561965549",
+      "checkpoint": "006",
+      "classification": "PASS_IDENTITY_UPDATE6",
+      "critic_counter": "6",
+      "critic_gradient_norm": "4.120094258996864",
+      "critic_loss": "0.10904402966593742",
+      "critic_post_mse": "N/A",
+      "critic_pre_mse": "N/A",
+      "critic_relative_delta": "0.020521535261333722",
+      "evidence_source": "docs/releases/layer1_identity_stage2_update_006_summary.json",
+      "frozen_mean_combined_kl": "0.013491262783836857",
+      "frozen_mean_communication_rate_bps": "61766820.741232425",
+      "frozen_panel_state_count": "4",
+      "frozen_reward_max": "0.26796199689868977",
+      "frozen_reward_mean": "0.23525843533860807",
+      "frozen_reward_min": "0.20711662887655125",
+      "frozen_sensing_utility_mean": "0.24403073350481932",
+      "inaccurate_advisory_fraction": "1.0",
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": "20.70382335625004",
+      "position_trunk_gradient_norm": "0.0013229317411967974",
+      "position_trunk_relative_delta": "0.00037823099382944643",
+      "rollout_mean_combined_kl": "0.022233016769033602",
+      "stage2_fallback_count": "0",
+      "stage2_invalid_count": "0",
+      "stage2_retry_count": "0",
+      "stage2_svd_count": "0",
+      "total_consumed_transitions": "24"
+    },
+    {
+      "actor_counter": "7",
+      "actor_gradient_norm": "2.9915220871036685",
+      "actor_loss": "-0.1445883619029645",
+      "actor_relative_delta": "0.0005552961087204216",
+      "checkpoint": "007",
+      "classification": "PASS_IDENTITY_UPDATE7",
+      "critic_counter": "7",
+      "critic_gradient_norm": "4.212053470019735",
+      "critic_loss": "0.11253674527141075",
+      "critic_post_mse": "0.0501360816297848",
+      "critic_pre_mse": "0.22507349054282189",
+      "critic_relative_delta": "0.020466471266007355",
+      "evidence_source": "docs/releases/layer1_identity_stage2_update_007_summary.json",
+      "frozen_mean_combined_kl": "0.00727407487284361",
+      "frozen_mean_communication_rate_bps": "58473599.513360165",
+      "frozen_panel_state_count": "4",
+      "frozen_reward_max": "0.26818658215425606",
+      "frozen_reward_mean": "0.2505259236580343",
+      "frozen_reward_min": "0.2305836810147415",
+      "frozen_sensing_utility_mean": "0.25937101092720855",
+      "inaccurate_advisory_fraction": "1.0",
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": "16.089922091666114",
+      "position_trunk_gradient_norm": "0.0008033164717922449",
+      "position_trunk_relative_delta": "0.00041959696565255987",
+      "rollout_mean_combined_kl": "0.016597582809854808",
+      "stage2_fallback_count": "0",
+      "stage2_invalid_count": "0",
+      "stage2_retry_count": "0",
+      "stage2_svd_count": "0",
+      "total_consumed_transitions": "28"
+    },
+    {
+      "actor_counter": 8,
+      "actor_gradient_norm": 1.6166469880383072,
+      "actor_loss": 0.07327377202005349,
+      "actor_relative_delta": 0.0005441592403253662,
+      "checkpoint": "008",
+      "classification": "PASS_UPDATE_8",
+      "critic_counter": 8,
+      "critic_gradient_norm": 3.741676244686384,
+      "critic_loss": 0.09199277146088827,
+      "critic_post_mse": 0.05127519442379278,
+      "critic_pre_mse": 0.18398554292177646,
+      "critic_relative_delta": 0.0202018415765993,
+      "evidence_source": "docs/releases/layer1_identity_stage2_minipilot_008_010_summary.json",
+      "frozen_mean_combined_kl": 0.006746202626461884,
+      "frozen_mean_communication_rate_bps": 57269169.58516967,
+      "frozen_panel_state_count": 4,
+      "frozen_reward_max": 0.26796199689868977,
+      "frozen_reward_mean": 0.24343759450298236,
+      "frozen_reward_min": 0.2305836810147415,
+      "frozen_sensing_utility_mean": 0.25230926871444337,
+      "inaccurate_advisory_fraction": 1.0,
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": 18.478345270833717,
+      "position_trunk_gradient_norm": 0.0014312246215038597,
+      "position_trunk_relative_delta": 0.0002717050901285878,
+      "rollout_mean_combined_kl": 0.013594878363263806,
+      "stage2_fallback_count": 0,
+      "stage2_invalid_count": 0,
+      "stage2_retry_count": 0,
+      "stage2_svd_count": 0,
+      "total_consumed_transitions": 32
+    },
+    {
+      "actor_counter": 9,
+      "actor_gradient_norm": 0.5206937187952815,
+      "actor_loss": 0.01989584210580484,
+      "actor_relative_delta": 0.0005222681392571399,
+      "checkpoint": "009",
+      "classification": "PASS_UPDATE_9",
+      "critic_counter": 9,
+      "critic_gradient_norm": 2.970019083035938,
+      "critic_loss": 0.059590670114273936,
+      "critic_post_mse": 0.05181276084433574,
+      "critic_pre_mse": 0.11918134022854793,
+      "critic_relative_delta": 0.019636058882172656,
+      "evidence_source": "docs/releases/layer1_identity_stage2_minipilot_008_010_summary.json",
+      "frozen_mean_combined_kl": 0.00684643458461709,
+      "frozen_mean_communication_rate_bps": 69895906.43284942,
+      "frozen_panel_state_count": 4,
+      "frozen_reward_max": 0.26796199689868977,
+      "frozen_reward_mean": 0.2370622349527448,
+      "frozen_reward_min": 0.21433182733309813,
+      "frozen_sensing_utility_mean": 0.24569366750035684,
+      "inaccurate_advisory_fraction": 1.0,
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": 20.573249624999637,
+      "position_trunk_gradient_norm": 0.0013795351620232888,
+      "position_trunk_relative_delta": 0.00026086781844019514,
+      "rollout_mean_combined_kl": 0.014647523258209855,
+      "stage2_fallback_count": 0,
+      "stage2_invalid_count": 0,
+      "stage2_retry_count": 0,
+      "stage2_svd_count": 0,
+      "total_consumed_transitions": 36
+    },
+    {
+      "actor_counter": 9,
+      "actor_gradient_norm": "N/A",
+      "actor_loss": "N/A",
+      "actor_relative_delta": "N/A",
+      "checkpoint": "010",
+      "classification": "NOT_PERSISTED_INTERRUPTED",
+      "critic_counter": 9,
+      "critic_gradient_norm": "N/A",
+      "critic_loss": "N/A",
+      "critic_post_mse": "N/A",
+      "critic_pre_mse": "N/A",
+      "critic_relative_delta": "N/A",
+      "evidence_source": "steps_36_37_unconsumed;2b9c54aad1cd2aef1de63a36ad0e7f7dc0492bfe0d2393046bee66d9c636c992,3c220079bbb6c7b95a8d1f28ef4a639f7c774c9ffc73d62e27106f89e0d06658",
+      "frozen_mean_combined_kl": "N/A",
+      "frozen_mean_communication_rate_bps": "N/A",
+      "frozen_panel_state_count": "N/A",
+      "frozen_reward_max": "N/A",
+      "frozen_reward_mean": "N/A",
+      "frozen_reward_min": "N/A",
+      "frozen_sensing_utility_mean": "N/A",
+      "inaccurate_advisory_fraction": "N/A",
+      "mean_stage2_runtime_per_valid_normal_interval_seconds": "N/A",
+      "position_trunk_gradient_norm": "N/A",
+      "position_trunk_relative_delta": "N/A",
+      "rollout_mean_combined_kl": "N/A",
+      "stage2_fallback_count": "N/A",
+      "stage2_invalid_count": "N/A",
+      "stage2_retry_count": "N/A",
+      "stage2_svd_count": "N/A",
+      "total_consumed_transitions": 36
+    }
+  ],
+  "universal_solver_stability_claimed": false,
+  "update_11_attempted": false,
+  "updates": [
+    {
+      "adjacent_frozen_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.12120468354675486,
+        "maximum_state_combined_active_head_kl": 0.013215489799156068,
+        "mean_combined_active_head_kl_old_to_new": 0.006746202626461884,
+        "mean_critic_value_absolute_change": 0.25984953515721276,
+        "mean_critic_value_relative_change": 0.04672264968661178,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.005851406816969579,
+        "mean_stay_head_kl_old_to_new": 0.0008947958094923053,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004796181886059091,
+            "critic_value_absolute_change": 0.13208288718884909,
+            "critic_value_after": 8.84050660479739,
+            "critic_value_before": 8.708423717608541,
+            "critic_value_relative_change": 0.015167255461143427,
+            "deterministic_action_hash_after": "f096e7b3358ca7c3d422db3196cdd2d297bfd343c1085e0c9c0e8596b6cdc693",
+            "deterministic_action_hash_before": "8a680a469ac6d16297f33fae36904b19f24dcef814ee76b71b8dcc09933d9473",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.00034797199961313546,
+            "deterministic_target_delta_max_abs": 3.143516449344297e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_2",
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "position_head_kl_mean_per_dimension": 6.693927368336093e-06,
+            "position_head_kl_old_to_new": 0.0034272908125880797,
+            "state_id": 2,
+            "stay_head_kl_old_to_new": 0.001368891073471011,
+            "stay_logit_after": 0.29233756945683625,
+            "stay_logit_before": 0.18703599764518355,
+            "stay_probability_after": 0.5725683120813391,
+            "stay_probability_before": 0.5466231624964352,
+            "stay_probability_distance_from_half_after": 0.07256831208133907,
+            "stay_probability_distance_from_half_before": 0.046623162496435167,
+            "stay_threshold_margin_after": 0.07256831208133907,
+            "stay_threshold_margin_before": 0.046623162496435167
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004894120469381893,
+            "critic_value_absolute_change": 0.29776391740087504,
+            "critic_value_after": 8.524520113191535,
+            "critic_value_before": 8.22675619579066,
+            "critic_value_relative_change": 0.03619457175031275,
+            "deterministic_action_hash_after": "8a9278c137ed8f01d87d9cdc98d8460a8a708d2d727c9715203288178c849fbd",
+            "deterministic_action_hash_before": "09915433298bcfae6e77ff6d50a4b1e66851202ba4309767b92b2c45e90eabaa",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0008037105365792359,
+            "deterministic_target_delta_max_abs": 6.207312011341504e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_1",
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "position_head_kl_mean_per_dimension": 8.067694431405882e-06,
+            "position_head_kl_old_to_new": 0.0041306595488798115,
+            "state_id": 1,
+            "stay_head_kl_old_to_new": 0.0007634609205020813,
+            "stay_logit_after": 0.17289930672436024,
+            "stay_logit_before": 0.09460195355735875,
+            "stay_probability_after": 0.5431174667525609,
+            "stay_probability_before": 0.523632865765067,
+            "stay_probability_distance_from_half_after": 0.043117466752560896,
+            "stay_probability_distance_from_half_before": 0.023632865765066957,
+            "stay_threshold_margin_after": 0.043117466752560896,
+            "stay_threshold_margin_before": 0.023632865765066957
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004079018351250485,
+            "critic_value_absolute_change": 0.4845927580188505,
+            "critic_value_after": 4.482728340229403,
+            "critic_value_before": 3.998135582210552,
+            "critic_value_relative_change": 0.12120468354675486,
+            "deterministic_action_hash_after": "48afdaa095164dbb6739dfc83722d14d12c826aef8124a6374bc4aa4d316d56b",
+            "deterministic_action_hash_before": "45dd5ab0fc982b8365134c1bbefa9a7cec4f7a0e585d36117303841502c04e3e",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0003960370075432231,
+            "deterministic_target_delta_max_abs": 3.357424891542411e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_0",
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "position_head_kl_mean_per_dimension": 7.83386430053528e-06,
+            "position_head_kl_old_to_new": 0.004010938521874063,
+            "state_id": 0,
+            "stay_head_kl_old_to_new": 6.807982937642124e-05,
+            "stay_logit_after": -0.23110800515565003,
+            "stay_logit_before": -0.25462347607302144,
+            "stay_probability_after": 0.4424787927634797,
+            "stay_probability_before": 0.4366858331451371,
+            "stay_probability_distance_from_half_after": 0.05752120723652032,
+            "stay_probability_distance_from_half_before": 0.06331416685486291,
+            "stay_threshold_margin_after": -0.05752120723652032,
+            "stay_threshold_margin_before": -0.06331416685486291
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013215489799156068,
+            "critic_value_absolute_change": 0.12495857802027643,
+            "critic_value_after": 8.848625880462208,
+            "critic_value_before": 8.723667302441932,
+            "critic_value_relative_change": 0.014324087988236093,
+            "deterministic_action_hash_after": "5fa7163deae1f579869ea87c2337e6456b19c6ffee9fd11bcadf0f8c4b16a90d",
+            "deterministic_action_hash_before": "1117b0f5e692ab490adb7a69a4efdc0fa9782c4c6a95d76d523bcc9d588e4156",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0006365939694199652,
+            "deterministic_target_delta_max_abs": 5.52206683314127e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_3",
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "position_head_kl_mean_per_dimension": 2.311862965729758e-05,
+            "position_head_kl_old_to_new": 0.01183673838453636,
+            "state_id": 3,
+            "stay_head_kl_old_to_new": 0.0013787514146197076,
+            "stay_logit_after": 0.26871151428822115,
+            "stay_logit_before": 0.16316285187266807,
+            "stay_probability_after": 0.5667765562976699,
+            "stay_probability_before": 0.5407004586448467,
+            "stay_probability_distance_from_half_after": 0.06677655629766988,
+            "stay_probability_distance_from_half_before": 0.040700458644846726,
+            "stay_threshold_margin_after": 0.06677655629766988,
+            "stay_threshold_margin_before": 0.040700458644846726
+          }
+        ]
+      },
+      "cached_panel_evidence_hash": "045a7fb604e4d2bb766b681fe551946f70f8ffda64edea67803e791cb0a5632f",
+      "checkpoint": {
+        "actor_counter": 8,
+        "critic_counter": 8,
+        "environment_semantic_hash": "3a1b1018d8078fea566afc5b1a39c7449524a7f68a24f65ec1454c9b2d31f320",
+        "file_hashes": {
+          "actor": "e28e522535022b168d409b2bfba44626cffda7b869e49524d2cd17be02a84745",
+          "critic": "3b5ca420a2209878453d7b0079ea31a9cedda16116ca59bdba1c51caf47be30c",
+          "metadata": "504986ea7834fc1a712870c1ab3529a0846d0dc4a93d77eb5370b1e52d546122",
+          "state": "89a98b0a885a7fd87b81c85660d5e4b66b53334117b69306ebd3edb1336c995c"
+        },
+        "fresh_reload_passed": true,
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_008\\checkpoint_008",
+        "rollout_size": 0,
+        "rollout_total_consumed": 32
+      },
+      "classification": "PASS_UPDATE_8",
+      "critic_calibration": {
+        "passed": true,
+        "post_explained_variance": -0.0010192174284540112,
+        "post_mae": 0.1941418577837064,
+        "post_mse": 0.05127519442379278,
+        "post_to_pre_mse_ratio": 0.27869143199796415,
+        "pre_explained_variance": -0.0011411711574045302,
+        "pre_mae": 0.3949152525440758,
+        "pre_mse": 0.18398554292177646,
+        "rows": [
+          {
+            "absolute_value_change": 0.5476769253695979,
+            "prediction_after": 5.434796255426016,
+            "prediction_before": 4.887119330056418,
+            "relative_value_change": 0.11206538829557808,
+            "rollout_index": 0,
+            "target_return": 5.5181135967533494
+          },
+          {
+            "absolute_value_change": 0.5470942360269211,
+            "prediction_after": 5.449939800998943,
+            "prediction_before": 4.902845564972022,
+            "relative_value_change": 0.11158708321053205,
+            "rollout_index": 1,
+            "target_return": 5.36860609895319
+          },
+          {
+            "absolute_value_change": 0.5470514243029214,
+            "prediction_after": 5.45066815765652,
+            "prediction_before": 4.903616733353599,
+            "relative_value_change": 0.11156080380058399,
+            "rollout_index": 2,
+            "target_return": 5.191201868636394
+          },
+          {
+            "absolute_value_change": 0.5477711729570212,
+            "prediction_after": 5.432671134063183,
+            "prediction_before": 4.884899961106162,
+            "relative_value_change": 0.11213559690442075,
+            "rollout_index": 3,
+            "target_return": 5.0802210353215695
+          }
+        ],
+        "threshold": 1.2
+      },
+      "cumulative_from_checkpoint007_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.12120468354675486,
+        "maximum_state_combined_active_head_kl": 0.013215489799156068,
+        "mean_combined_active_head_kl_old_to_new": 0.006746202626461884,
+        "mean_critic_value_absolute_change": 0.25984953515721276,
+        "mean_critic_value_relative_change": 0.04672264968661178,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.005851406816969579,
+        "mean_stay_head_kl_old_to_new": 0.0008947958094923053,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004796181886059091,
+            "critic_value_absolute_change": 0.13208288718884909,
+            "critic_value_after": 8.84050660479739,
+            "critic_value_before": 8.708423717608541,
+            "critic_value_relative_change": 0.015167255461143427,
+            "deterministic_action_hash_after": "f096e7b3358ca7c3d422db3196cdd2d297bfd343c1085e0c9c0e8596b6cdc693",
+            "deterministic_action_hash_before": "8a680a469ac6d16297f33fae36904b19f24dcef814ee76b71b8dcc09933d9473",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.00034797199961313546,
+            "deterministic_target_delta_max_abs": 3.143516449344297e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_2",
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "position_head_kl_mean_per_dimension": 6.693927368336093e-06,
+            "position_head_kl_old_to_new": 0.0034272908125880797,
+            "state_id": 2,
+            "stay_head_kl_old_to_new": 0.001368891073471011,
+            "stay_logit_after": 0.29233756945683625,
+            "stay_logit_before": 0.18703599764518355,
+            "stay_probability_after": 0.5725683120813391,
+            "stay_probability_before": 0.5466231624964352,
+            "stay_probability_distance_from_half_after": 0.07256831208133907,
+            "stay_probability_distance_from_half_before": 0.046623162496435167,
+            "stay_threshold_margin_after": 0.07256831208133907,
+            "stay_threshold_margin_before": 0.046623162496435167
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004894120469381893,
+            "critic_value_absolute_change": 0.29776391740087504,
+            "critic_value_after": 8.524520113191535,
+            "critic_value_before": 8.22675619579066,
+            "critic_value_relative_change": 0.03619457175031275,
+            "deterministic_action_hash_after": "8a9278c137ed8f01d87d9cdc98d8460a8a708d2d727c9715203288178c849fbd",
+            "deterministic_action_hash_before": "09915433298bcfae6e77ff6d50a4b1e66851202ba4309767b92b2c45e90eabaa",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0008037105365792359,
+            "deterministic_target_delta_max_abs": 6.207312011341504e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_1",
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "position_head_kl_mean_per_dimension": 8.067694431405882e-06,
+            "position_head_kl_old_to_new": 0.0041306595488798115,
+            "state_id": 1,
+            "stay_head_kl_old_to_new": 0.0007634609205020813,
+            "stay_logit_after": 0.17289930672436024,
+            "stay_logit_before": 0.09460195355735875,
+            "stay_probability_after": 0.5431174667525609,
+            "stay_probability_before": 0.523632865765067,
+            "stay_probability_distance_from_half_after": 0.043117466752560896,
+            "stay_probability_distance_from_half_before": 0.023632865765066957,
+            "stay_threshold_margin_after": 0.043117466752560896,
+            "stay_threshold_margin_before": 0.023632865765066957
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004079018351250485,
+            "critic_value_absolute_change": 0.4845927580188505,
+            "critic_value_after": 4.482728340229403,
+            "critic_value_before": 3.998135582210552,
+            "critic_value_relative_change": 0.12120468354675486,
+            "deterministic_action_hash_after": "48afdaa095164dbb6739dfc83722d14d12c826aef8124a6374bc4aa4d316d56b",
+            "deterministic_action_hash_before": "45dd5ab0fc982b8365134c1bbefa9a7cec4f7a0e585d36117303841502c04e3e",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0003960370075432231,
+            "deterministic_target_delta_max_abs": 3.357424891542411e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_0",
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "position_head_kl_mean_per_dimension": 7.83386430053528e-06,
+            "position_head_kl_old_to_new": 0.004010938521874063,
+            "state_id": 0,
+            "stay_head_kl_old_to_new": 6.807982937642124e-05,
+            "stay_logit_after": -0.23110800515565003,
+            "stay_logit_before": -0.25462347607302144,
+            "stay_probability_after": 0.4424787927634797,
+            "stay_probability_before": 0.4366858331451371,
+            "stay_probability_distance_from_half_after": 0.05752120723652032,
+            "stay_probability_distance_from_half_before": 0.06331416685486291,
+            "stay_threshold_margin_after": -0.05752120723652032,
+            "stay_threshold_margin_before": -0.06331416685486291
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013215489799156068,
+            "critic_value_absolute_change": 0.12495857802027643,
+            "critic_value_after": 8.848625880462208,
+            "critic_value_before": 8.723667302441932,
+            "critic_value_relative_change": 0.014324087988236093,
+            "deterministic_action_hash_after": "5fa7163deae1f579869ea87c2337e6456b19c6ffee9fd11bcadf0f8c4b16a90d",
+            "deterministic_action_hash_before": "1117b0f5e692ab490adb7a69a4efdc0fa9782c4c6a95d76d523bcc9d588e4156",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0006365939694199652,
+            "deterministic_target_delta_max_abs": 5.52206683314127e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_3",
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "position_head_kl_mean_per_dimension": 2.311862965729758e-05,
+            "position_head_kl_old_to_new": 0.01183673838453636,
+            "state_id": 3,
+            "stay_head_kl_old_to_new": 0.0013787514146197076,
+            "stay_logit_after": 0.26871151428822115,
+            "stay_logit_before": 0.16316285187266807,
+            "stay_probability_after": 0.5667765562976699,
+            "stay_probability_before": 0.5407004586448467,
+            "stay_probability_distance_from_half_after": 0.06677655629766988,
+            "stay_probability_distance_from_half_before": 0.040700458644846726,
+            "stay_threshold_margin_after": 0.06677655629766988,
+            "stay_threshold_margin_before": 0.040700458644846726
+          }
+        ]
+      },
+      "cumulative_kl_flags": {
+        "diagnostic_only": true,
+        "maximum_combined_kl_above_0p18": false,
+        "mean_combined_kl_above_0p09": false
+      },
+      "fairness": {
+        "correlations": {
+          "penalty_vs_action_displacement": -0.1429535448695096,
+          "penalty_vs_pre_fairness_reward": -0.3610506960873078,
+          "penalty_vs_projection_count": -0.43007225022747,
+          "penalty_vs_solver_runtime": -0.13237480686305964
+        },
+        "fairness_changed_retry_or_fallback": false,
+        "fairness_deficit": {
+          "maximum": 1.3568723394498635e-10,
+          "mean": 1.1307269495415529e-11,
+          "median": 0.0,
+          "minimum": 0.0
+        },
+        "fairness_penalty": {
+          "maximum": 6.784361697249318e-12,
+          "mean": 5.653634747707765e-13,
+          "median": 0.0,
+          "minimum": 0.0
+        },
+        "interval_count": 24,
+        "nonzero_deficit_fraction": 0.08333333333333333,
+        "solver_calls_attributable_solely_to_fairness": 0,
+        "target_maximum_deficit_frequency": {
+          "1": 2
+        },
+        "total_reward_reduction": 6.7843508588794066e-12
+      },
+      "frozen_panel": {
+        "all_valid": true,
+        "communication_rate_mean_bps": 57269169.58516967,
+        "order": [
+          2,
+          1,
+          0,
+          3
+        ],
+        "reward_mean": 0.24343759450298236,
+        "rows": [
+          {
+            "action_hash": "844d7e45489d24b796f4ac7b0dcf6adda7eb78800a57cbbc68e0a671396428ce",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999993227722,
+              0.9999999977344557
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 51842298.81813372,
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+            "q_abs_by_interval": [
+              [
+                0.25614095985250807,
+                0.40891519450481956,
+                0.432273369071762,
+                0.25614095984971097
+              ],
+              [
+                0.2430629761711216,
+                0.2502074275517401,
+                0.24306297576036584,
+                0.24306297578457237
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.25815794222797267,
+                0.23749992581836799,
+                0.23749992581856028,
+                0.26684189345357034
+              ],
+              [
+                0.2430555588991853,
+                0.23749941521025722,
+                0.2758904325488917,
+                0.2435521306415594
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999993227722,
+              0.9999999977344558
+            ],
+            "reward": 0.2305836810147415,
+            "sensing_utility": 0.240165805041777,
+            "state_id": 2,
+            "valid": true
+          },
+          {
+            "action_hash": "dbe456c4e9521caf9cb8838852532c0041df49962b59a4127fddebc215c3d683",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999967557943,
+              0.9999999991922031
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 68091415.37620683,
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "placement_hash": "a2d8850f606e8a1fb54243700efc67fcd0a3bbee1d249e846f67fe9969ef2b20",
+            "q_abs_by_interval": [
+              [
+                0.28938981173150885,
+                1.841615592591038,
+                0.3553285703383409,
+                0.28938981175591033
+              ],
+              [
+                0.2698415838545585,
+                40.872742783875594,
+                0.5725456951920391,
+                0.26984158385705165
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.27396979884912837,
+                0.23749956452478826,
+                0.2374995645371277,
+                0.2510292369830556
+              ],
+              [
+                0.26600084314657907,
+                0.23749993394969146,
+                0.23749993395701177,
+                0.2589990103561646
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999967557947,
+              0.9999999991922032
+            ],
+            "reward": 0.26796199689868977,
+            "sensing_utility": 0.2771866403614477,
+            "state_id": 1,
+            "valid": true
+          },
+          {
+            "action_hash": "9319601bb4afb75b7401bb88b2e7d345a4ee6454d6afa7ba23f3e3c24f20576a",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999987478645,
+              0.9999999972815539
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 61028805.34668609,
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "placement_hash": "e176f66f4f9adfa76a57961c7f20c6ab622081343c19896a93bad6df839654f1",
+            "q_abs_by_interval": [
+              [
+                0.2860157162092762,
+                2.7496260909760895,
+                0.5732940611687661,
+                0.28601571617488264
+              ],
+              [
+                0.2416797761609864,
+                40.003364538088995,
+                0.2150631708906717,
+                0.26359435810757126
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.27203790095232055,
+                0.2374998657606163,
+                0.2374998657774881,
+                0.25296180128043827
+              ],
+              [
+                0.2374999530963996,
+                0.23749995309021957,
+                0.2874999430487238,
+                0.23749995309102626
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999987478644,
+              0.9999999972815542
+            ],
+            "reward": 0.23983326553404852,
+            "sensing_utility": 0.24922946753094696,
+            "state_id": 0,
+            "valid": true
+          },
+          {
+            "action_hash": "5af1bd6307b58e74dbaea5b46a7f42e4a58484cd1c53b030a628ce3a264a4a59",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999987575254,
+              0.9999999979996155
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              1.3568723394498635e-10
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              6.784361697249318e-12
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 48114158.79965205,
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+            "q_abs_by_interval": [
+              [
+                0.24989216379770585,
+                0.29890664346395424,
+                5.380655661837758,
+                0.24989216325057834
+              ],
+              [
+                0.2468151864697626,
+                0.4315840874356559,
+                0.24681518529942872,
+                0.2468151853790007
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.266401381123405,
+                0.23749980096798817,
+                0.23749980095520648,
+                0.25859817848976846
+              ],
+              [
+                0.24022811137182953,
+                0.23749880232703244,
+                0.2778870880943986,
+                0.24438095550887826
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999987575259,
+              0.9999999979996156
+            ],
+            "reward": 0.2353714345644497,
+            "sensing_utility": 0.2426551619236017,
+            "state_id": 3,
+            "valid": true
+          }
+        ],
+        "sensing_utility_mean": 0.25230926871444337
+      },
+      "normal_stage2": {
+        "known_advisory_fraction": 1.0,
+        "mean_runtime_seconds": 18.478345270833717,
+        "optimal_inaccurate_count": 24,
+        "solve_count": 24
+      },
+      "on_policy_integrity": {
+        "all_checks_pass": true,
+        "checks": {
+          "all_fast_intervals_identity_v8": true,
+          "all_from_explicit_source_checkpoint": true,
+          "critic_unchanged_during_collection": true,
+          "discarded_actions_zero": true,
+          "duration_semantics_preserved": true,
+          "exactly_four_transitions": true,
+          "four_unique_transition_hashes": true,
+          "global_steps_exact": true,
+          "global_steps_unique": true,
+          "mixed_policy_versions_zero": true,
+          "no_historical_or_prior_update_overlap": true,
+          "no_selective_resampling": true,
+          "policy_critic_unchanged_during_collection": true,
+          "policy_unchanged_during_collection": true,
+          "replacement_actions_zero": true,
+          "reused_actions_zero": true,
+          "rollout_contains_exactly_four": true,
+          "rollout_entries_exactly_four": true,
+          "sampled_actions_exactly_four": true,
+          "single_checkpoint_policy_version": true,
+          "single_source_critic": true,
+          "single_source_policy": true,
+          "total_consumed_before_update_exact": true
+        },
+        "transition_hashes": [
+          "c27d7e7c22277e71da7edcced2ab3bdaf2bcd17f3b90e5eb6cb40ec17f9f5983",
+          "cb51b24eb4c57dfb89163a720e2456e10450493e5fec209a2de852afd5130769",
+          "e5d61d1748f9e2ecf3584f6ed31225c8d5545d44f73b5b5521e3cf7bf0bdbf24",
+          "33f44363e8a7489de8d713581bf948763ac023d5058066818b4e2b84446c6b57"
+        ],
+        "update": 8
+      },
+      "optimizer": {
+        "actor_clipped_gradient_norm": 1.6166469880383072,
+        "actor_clipping_activated": false,
+        "actor_counter_after": 8,
+        "actor_counter_before": 7,
+        "actor_gradient_norm": 1.6166469880383072,
+        "actor_loss": 0.07327377202005349,
+        "critic_clipped_gradient_norm": 3.741676244686384,
+        "critic_clipping_activated": false,
+        "critic_counter_after": 8,
+        "critic_counter_before": 7,
+        "critic_gradient_norm": 3.741676244686384,
+        "critic_loss": 0.09199277146088827,
+        "duration_head_gradient_norm": 0.0,
+        "entropy": 0.6376779438096583,
+        "parameter_groups": {
+          "duration_head": {
+            "absolute_delta_l2": 0.0,
+            "finite": true,
+            "relative_delta_l2": 0.0
+          },
+          "full_actor": {
+            "absolute_delta_l2": 0.012166189776985989,
+            "finite": true,
+            "relative_delta_l2": 0.0005441592403253662
+          },
+          "full_critic": {
+            "absolute_delta_l2": 0.23183683929680815,
+            "finite": true,
+            "relative_delta_l2": 0.0202018415765993
+          },
+          "position_head": {
+            "absolute_delta_l2": 0.0008253429482508153,
+            "finite": true,
+            "relative_delta_l2": 0.00025639305065795087
+          },
+          "position_trunk": {
+            "absolute_delta_l2": 0.004336957623359932,
+            "finite": true,
+            "relative_delta_l2": 0.0002717050901285878
+          },
+          "stay_head": {
+            "absolute_delta_l2": 0.0002319874423422831,
+            "finite": true,
+            "relative_delta_l2": 0.0002399249841485239
+          }
+        },
+        "position_head_gradient_norm": 0.23368078444375215,
+        "position_trunk_gradient_norm": 0.0014312246215038597,
+        "position_trunk_gradient_norm_by_layer": {
+          "position_fa_bias": 0.0001751064762777603,
+          "position_fa_weight": 0.000970085981363313,
+          "position_global_bias": 0.00013490747651987873,
+          "position_global_weight": 0.00102882204520795
+        },
+        "stay_head_gradient_norm": 0.45223303212851923
+      },
+      "persistence_gate": {
+        "all_checks_pass": true,
+        "checks": {
+          "all_grouped_relative_deltas_finite": true,
+          "critic_calibration": true,
+          "frozen_max_relative_value_drift": true,
+          "frozen_max_state_combined_kl": true,
+          "frozen_mean_combined_kl": true,
+          "frozen_mean_relative_value_drift": true,
+          "full_actor_relative_delta": true,
+          "full_critic_relative_delta": true,
+          "position_trunk_relative_delta": true,
+          "rollout_mean_combined_kl": true,
+          "rollout_mean_relative_value_drift": true
+        },
+        "thresholds": {
+          "critic_post_to_pre_mse_ratio": 1.2,
+          "frozen_max_relative_value_drift": 0.5,
+          "frozen_max_state_combined_kl": 0.06,
+          "frozen_mean_combined_kl": 0.03,
+          "frozen_mean_relative_value_drift": 0.25,
+          "full_actor_relative_delta": 0.005,
+          "full_critic_relative_delta": 0.05,
+          "position_trunk_relative_delta": 0.002,
+          "rollout_mean_combined_kl": 0.05,
+          "rollout_mean_relative_value_drift": 0.3
+        }
+      },
+      "physical": {
+        "all_actual_hbf_authority_confirmed": true,
+        "all_factorization_valid": true,
+        "all_factorized_power_valid": true,
+        "all_raw_power_valid": true,
+        "interval_count": 16,
+        "minimum_active_user_rate_margin_bps": 3772139.8226996865,
+        "minimum_gamma_margin": null,
+        "minimum_gamma_margin_status": "NOT_RECORDED_NUMERIC; factorized_hbf_gamma_fraction persisted",
+        "minimum_gamma_satisfaction_fraction": 1.0,
+        "minimum_rate_satisfaction_fraction": 1.0,
+        "minimum_raw_covariance_eigenvalue": -5.1157314159222355e-25
+      },
+      "physical_pre_panel_rerun_count": 0,
+      "rollout": {
+        "communication_rates_bps": [
+          112478415.47731066,
+          111205164.33850907,
+          58060565.099942274,
+          69783514.32154922
+        ],
+        "fairness_deficit_by_interval": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "fairness_penalty_by_interval": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "q_abs_by_interval": [
+          [
+            [
+              0.278330770924221,
+              12.184832726903714,
+              0.8043777682281746,
+              0.2783307708947772
+            ],
+            [
+              0.27446284584599395,
+              3.7262096968019276,
+              1.9824002695922482,
+              0.27446284568703394
+            ]
+          ],
+          [
+            [
+              0.26625864407216593,
+              17.184902500462766,
+              0.8285973786373858,
+              0.26625864392020415
+            ],
+            [
+              0.3214156842889411,
+              0.8673049663222637,
+              1.1381325832283768,
+              0.321415684088998
+            ]
+          ],
+          [
+            [
+              0.2706498955853006,
+              3.6114781537539677,
+              2.647499176256505,
+              0.2706498955863224
+            ],
+            [
+              0.27336876737871535,
+              4.6458087592644475,
+              1.5451111726786662,
+              0.2733687673644456
+            ]
+          ],
+          [
+            [
+              0.2702046845344528,
+              23.704848652102584,
+              0.8831547058103192,
+              0.2702046844952052
+            ],
+            [
+              0.2944045933977114,
+              1.47682983058309,
+              1.0380098812241905,
+              0.29440459339615643
+            ]
+          ]
+        ],
+        "q_rel_by_interval": [
+          [
+            [
+              0.2714580514767816,
+              0.23749961127509728,
+              0.23749961134219566,
+              0.2535410868782502
+            ],
+            [
+              0.2709948172044062,
+              0.23749961832974106,
+              0.23749961832977448,
+              0.25400433657725974
+            ]
+          ],
+          [
+            [
+              0.2651296488856912,
+              0.2374955415470366,
+              0.2374955415855621,
+              0.2598604941550473
+            ],
+            [
+              0.2597603315944065,
+              0.23749890139717347,
+              0.23749890127264978,
+              0.2652372367848164
+            ]
+          ],
+          [
+            [
+              0.2687351551282848,
+              0.23749963044540154,
+              0.23749963044533753,
+              0.2562640268122826
+            ],
+            [
+              0.2716215196918408,
+              0.23749985701751122,
+              0.23749985701870277,
+              0.2533781632562542
+            ]
+          ],
+          [
+            [
+              0.26876831027049675,
+              0.23749941092146204,
+              0.23749941094508364,
+              0.25623038654583696
+            ],
+            [
+              0.2656351359377118,
+              0.23749992249034613,
+              0.23749992249026597,
+              0.2593646922221122
+            ]
+          ]
+        ],
+        "rewards": [
+          0.2791673541370744,
+          0.29480225705719393,
+          0.221648941159651,
+          0.28510658463790817
+        ],
+        "sensing_utilities": [
+          0.2791673541370744,
+          0.29480225705719393,
+          0.22165199482684164,
+          0.28511997439172027
+        ]
+      },
+      "rollout_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.11213559690442075,
+        "maximum_state_combined_active_head_kl": 0.013822554101773844,
+        "mean_combined_active_head_kl_old_to_new": 0.013594878363263806,
+        "mean_critic_value_absolute_change": 0.5473984396641154,
+        "mean_critic_value_relative_change": 0.11183721805277871,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.013487256405095738,
+        "mean_stay_head_kl_old_to_new": 0.00010762195816806661,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013530679699702786,
+            "critic_value_absolute_change": 0.5476769253695979,
+            "critic_value_after": 5.434796255426016,
+            "critic_value_before": 4.887119330056418,
+            "critic_value_relative_change": 0.11206538829557808,
+            "deterministic_action_hash_after": "e743a008d3270ce0aed22d237c9019baf4f39f25204e4d11d36eb411a31b3614",
+            "deterministic_action_hash_before": "89038df17417a0f241f67fc30ff1e6aed385620d368d7820268c3f2710ef708f",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.001196194518824522,
+            "deterministic_target_delta_max_abs": 0.00011339423685354302,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_0",
+            "observation_hash": "886c9b842565a2b68d3885c66942b7820d8a8b603cd419e5cf13e2bbbcb68d42",
+            "position_head_kl_mean_per_dimension": 2.6216311449463355e-05,
+            "position_head_kl_old_to_new": 0.013422751462125238,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 0.0001079282375775481,
+            "stay_logit_after": -0.21980511028186409,
+            "stay_logit_before": -0.24940039152169016,
+            "stay_probability_after": 0.44526890301791827,
+            "stay_probability_before": 0.4379710886949599,
+            "stay_probability_distance_from_half_after": 0.05473109698208173,
+            "stay_probability_distance_from_half_before": 0.062028911305040124,
+            "stay_threshold_margin_after": -0.05473109698208173,
+            "stay_threshold_margin_before": -0.062028911305040124
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.0138151359600038,
+            "critic_value_absolute_change": 0.5470942360269211,
+            "critic_value_after": 5.449939800998943,
+            "critic_value_before": 4.902845564972022,
+            "critic_value_relative_change": 0.11158708321053205,
+            "deterministic_action_hash_after": "78b43571efb1432d5a3f2d1b01a6a8ebd98258d977580361a92f123fcdc5b627",
+            "deterministic_action_hash_before": "5e7ba7896d45602b15fd7dc49b4605573b431e771ab651cef70dbc6df5ef3045",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.001207958951307023,
+            "deterministic_target_delta_max_abs": 0.0001148358073470258,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_1",
+            "observation_hash": "6a68cd2be4047d6419f0ebeec9e38c19ea6cac36c524a186e8b5d4cd9e314978",
+            "position_head_kl_mean_per_dimension": 2.6771389647489057e-05,
+            "position_head_kl_old_to_new": 0.013706951499514397,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 0.00010818446048940257,
+            "stay_logit_after": -0.21983154657944776,
+            "stay_logit_before": -0.24946202530816536,
+            "stay_probability_after": 0.44526237314271444,
+            "stay_probability_before": 0.4379559174476306,
+            "stay_probability_distance_from_half_after": 0.05473762685728556,
+            "stay_probability_distance_from_half_before": 0.06204408255236937,
+            "stay_threshold_margin_after": -0.05473762685728556,
+            "stay_threshold_margin_before": -0.06204408255236937
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013822554101773844,
+            "critic_value_absolute_change": 0.5470514243029214,
+            "critic_value_after": 5.45066815765652,
+            "critic_value_before": 4.903616733353599,
+            "critic_value_relative_change": 0.11156080380058399,
+            "deterministic_action_hash_after": "b2838cc3cdb7b8bddf89d1ae9eebf3e111b6b9cf682ed71e32aae92b7b01d682",
+            "deterministic_action_hash_before": "9a3255f1f794ff2040fda7e7923916ffe35b89a24494d755c248baf1e6ffee95",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0012082267801297132,
+            "deterministic_target_delta_max_abs": 0.00011487738287137587,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_2",
+            "observation_hash": "94c02d4cf209003c913a43088f4f2c6a053f7fec99bc1f0f1724099aae8e9707",
+            "position_head_kl_mean_per_dimension": 2.678586314146074e-05,
+            "position_head_kl_old_to_new": 0.013714361928427898,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 0.00010819217334594525,
+            "stay_logit_after": -0.2198567448265429,
+            "stay_logit_before": -0.2494883255888694,
+            "stay_probability_after": 0.4452561490887102,
+            "stay_probability_before": 0.4379494436301125,
+            "stay_probability_distance_from_half_after": 0.054743850911289804,
+            "stay_probability_distance_from_half_before": 0.06205055636988749,
+            "stay_threshold_margin_after": -0.054743850911289804,
+            "stay_threshold_margin_before": -0.06205055636988749
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013211143691574789,
+            "critic_value_absolute_change": 0.5477711729570212,
+            "critic_value_after": 5.432671134063183,
+            "critic_value_before": 4.884899961106162,
+            "critic_value_relative_change": 0.11213559690442075,
+            "deterministic_action_hash_after": "8ff618c5d66beba8849446ead3e1d68c32ebe9a32e635e2386adc149f498a88a",
+            "deterministic_action_hash_before": "906ed202bec38c4a8da46dc4304eaa5778791da5a87d017f3ccd36339add87e0",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0011460325468642535,
+            "deterministic_target_delta_max_abs": 0.00011182892046128967,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_3",
+            "observation_hash": "bde96a27dea55d1fdfdb4f670c7838e7a7721c4e02ca7fd24792704bddbc6d0d",
+            "position_head_kl_mean_per_dimension": 2.55956264263973e-05,
+            "position_head_kl_old_to_new": 0.013104960730315418,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 0.00010618296125937052,
+            "stay_logit_after": -0.2268248206108934,
+            "stay_logit_before": -0.25619202344584957,
+            "stay_probability_after": 0.4435356759455842,
+            "stay_probability_before": 0.43630002250670125,
+            "stay_probability_distance_from_half_after": 0.056464324054415815,
+            "stay_probability_distance_from_half_before": 0.06369997749329875,
+            "stay_threshold_margin_after": -0.056464324054415815,
+            "stay_threshold_margin_before": -0.06369997749329875
+          }
+        ]
+      },
+      "runtime": {
+        "detailed_microprofile": {
+          "all_checks_pass": true,
+          "checks": {
+            "all_finite_nonnegative": true,
+            "reduced_accounted": true,
+            "reduced_children_within_parent": true,
+            "rows_present": true,
+            "switching_accounted": true,
+            "switching_children_within_parent": true
+          },
+          "reduced_fd": {
+            "accounted_fraction": 1.0,
+            "canonicalization_status": "NOT_SEPARATELY_EXPOSED; INCLUDED_IN_SOLVE_SEARCH",
+            "child_sum_seconds": 1691.6394468999788,
+            "children": {
+              "canonicalization_get_problem_data_seconds": 0.0,
+              "covariance_assembly_seconds": 3.0000039259903133e-05,
+              "cvxpy_expression_problem_construction_seconds": 0.4462288999930024,
+              "decomposition_factorization_seconds": 0.06119999998190906,
+              "detailed_python_orchestration_seconds": 1680.0939447000128,
+              "detailed_unattributed_seconds": 0.0,
+              "input_validation_seconds": 0.0018126999493688345,
+              "per_rb_solve_search_seconds": 11.026954599976307,
+              "result_extraction_seconds": 0.007959699971252121,
+              "tensor_matrix_preparation_seconds": 0.0010017000458901748,
+              "validation_audit_seconds": 0.00031460000900551677
+            },
+            "parent_seconds": 1691.6394468999788
+          },
+          "switching_service": {
+            "accounted_fraction": 1.0,
+            "child_sum_seconds": 243.8316042999504,
+            "children": {
+              "actual_hbf_validation_seconds": 0.010991600007400848,
+              "channel_rebuild_seconds": 4.131143199992948,
+              "detailed_orchestration_seconds": 0.04245349999109749,
+              "detailed_stage2_seconds": 20.20039209999959,
+              "detailed_unattributed_seconds": 0.0,
+              "factorization_seconds": 0.03205480000178795,
+              "hbf_orchestration_seconds": 204.68176440001116,
+              "movement_distance_time_energy_seconds": 0.009958400012692437,
+              "phase1_seconds": 13.689970899984473,
+              "queue_arrival_service_drop_seconds": 0.0002463999990141019,
+              "reduced_fd_seconds": 0.7233719999931054,
+              "reward_contribution_seconds": 0.003569299995433539,
+              "scheduling_seconds": 0.29353129999071825,
+              "stage1_seconds": 0.0,
+              "target_placement_application_seconds": 0.012156399970990606
+            },
+            "parent_seconds": 243.8316042999504
+          }
+        },
+        "legacy_microprofile": {
+          "all_checks_pass": true,
+          "checks": {
+            "all_timers_finite_nonnegative": true,
+            "reduced_accounted_fraction_one": true,
+            "reduced_children_within_parent": true,
+            "rows_present": true,
+            "switching_accounted_fraction_one": true,
+            "switching_children_within_parent": true
+          },
+          "reduced_fd": {
+            "accounted_fraction": 1.0,
+            "candidate_scoring_status": "NOT_PRESENT",
+            "child_sum_seconds": 1691.6394468999788,
+            "children": {
+              "candidate_scoring_seconds": 0.0,
+              "decomposition_factorization_seconds": 0.06119999998190906,
+              "matrix_tensor_assembly_seconds": 0.4472306000388926,
+              "per_rb_solve_search_seconds": 11.026954599976307,
+              "python_orchestration_allocation_seconds": 1680.0957573999622,
+              "reconstruction_postcheck_seconds": 0.008304300019517541,
+              "unattributed_seconds": 0.0
+            },
+            "parent_seconds": 1691.6394468999788
+          },
+          "switching_service": {
+            "accounted_fraction": 1.0,
+            "child_sum_seconds": 243.7967882999801,
+            "children": {
+              "protocol_postcheck_seconds": 0.0035646999895107,
+              "python_orchestration_serialization_seconds": 223.57561489999352,
+              "service_queue_update_seconds": 0.0002415999915683642,
+              "stage2_solve_seconds": 20.20039209999959,
+              "state_mutation_seconds": 0.01246260000334587,
+              "switch_cost_time_evaluation_seconds": 0.0,
+              "switch_decision_construction_seconds": 0.004512400002568029,
+              "unattributed_seconds": 0.0
+            },
+            "parent_seconds": 243.7967882999801,
+            "switch_cost_time_evaluation_status": "OUTSIDE_EXISTING_SWITCHING_SERVICE_PARENT"
+          }
+        },
+        "post_evaluation_seconds": 1417.3795255000005,
+        "post_exclusive": {
+          "accounted_seconds": 1417.3795255000005,
+          "actual_hbf_validation_seconds": 0.21691679998184554,
+          "channel_environment_build_seconds": 0.5963458999904105,
+          "factorization_seconds": 0.4483265999733703,
+          "inclusive_overlapping_timers_seconds": {
+            "m4_total_solver_seconds": 161.90873110001849,
+            "queue_switching_seconds": 174.0389941000467,
+            "rate_domain_checks_seconds": 0.017661500023677945
+          },
+          "neural_forward_seconds": 0.0147034999972675,
+          "orchestration_seconds": 149.87265570003365,
+          "phase": "post_update_frozen_evaluation",
+          "phase1_1a_seconds": 118.02417480002623,
+          "phase_wall_seconds": 1417.3795255000005,
+          "reduced_fd_seconds": 844.0835701000033,
+          "reward_assembly_seconds": 0.0033355999912600964,
+          "scheduling_seconds": 1.2967422999936389,
+          "serialization_audit_seconds": 0.0,
+          "stage2_seconds": 161.90873110001849,
+          "switching_service_protocol_seconds": 140.91402309999103,
+          "unattributed_seconds": 0.0
+        },
+        "rollout_collection_seconds": 1387.689237700004,
+        "rollout_exclusive": {
+          "accounted_seconds": 1387.689237700004,
+          "actual_hbf_validation_seconds": 0.23089939999044873,
+          "channel_environment_build_seconds": 0.5772170999989612,
+          "factorization_seconds": 0.44186449999688193,
+          "inclusive_overlapping_timers_seconds": {
+            "m4_total_solver_seconds": 175.8131450000219,
+            "queue_switching_seconds": 138.33335250000528,
+            "rate_domain_checks_seconds": 0.01740229998540599
+          },
+          "neural_forward_seconds": 0.02052139997249469,
+          "orchestration_seconds": 150.62040719998186,
+          "phase": "fresh_rollout",
+          "phase1_1a_seconds": 108.32304050003586,
+          "phase_wall_seconds": 1387.689237700004,
+          "reduced_fd_seconds": 847.5558767999755,
+          "reward_assembly_seconds": 0.002731400018092245,
+          "scheduling_seconds": 1.2207692000229144,
+          "serialization_audit_seconds": 0.0,
+          "stage2_seconds": 175.8131450000219,
+          "switching_service_protocol_seconds": 102.88276519998908,
+          "unattributed_seconds": 0.0
+        }
+      },
+      "solver_advisory": {
+        "accepted_invalid_covariance_count": 0,
+        "advisory_incidence_by_role": {
+          "normal_stage2": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 24,
+            "known_advisory_fraction": 1.0,
+            "maximum_runtime_seconds": 28.742880999998306,
+            "mean_runtime_seconds": 18.478345270833717,
+            "optimal_count": 0,
+            "optimal_inaccurate_count": 24,
+            "retry_count": 0,
+            "solve_count": 24,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          },
+          "phase1_1a_and_other": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 0,
+            "known_advisory_fraction": 0.0,
+            "maximum_runtime_seconds": 8.572759299990139,
+            "mean_runtime_seconds": 2.6559504977445147,
+            "optimal_count": 133,
+            "optimal_inaccurate_count": 0,
+            "retry_count": 0,
+            "solve_count": 133,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          },
+          "switching_service_stage2": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 2,
+            "known_advisory_fraction": 1.0,
+            "maximum_runtime_seconds": 19.735880099993665,
+            "mean_runtime_seconds": 17.017987199993513,
+            "optimal_count": 0,
+            "optimal_inaccurate_count": 2,
+            "retry_count": 0,
+            "solve_count": 2,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          }
+        },
+        "all_checks_pass": true,
+        "checks": {
+          "all_expected_intervals_present": true,
+          "no_accepted_invalid_covariance": true,
+          "no_fallback": true,
+          "no_fatal_advisory": true,
+          "no_invalid_candidate": true,
+          "no_invalid_numerical_warning": true,
+          "no_retry": true,
+          "no_svd": true,
+          "no_unknown_advisory": true,
+          "normal_stage2_advisories_mapped_one_to_one": true,
+          "one_normal_stage2_per_interval": true,
+          "switching_stage2_advisories_mapped_one_to_one": true
+        },
+        "fatal_advisory_count": 0,
+        "invalid_candidate_count": 0,
+        "invalid_numerical_warning_count": 0,
+        "normal_stage2_solve_count": 24,
+        "stage2_fallback_count": 0,
+        "stage2_retry_count": 0,
+        "svd_count": 0,
+        "switching_service_stage2_solve_count": 2,
+        "unknown_advisory_count": 0,
+        "valid_interval_count": 24
+      },
+      "solver_native_residuals": {
+        "cached_pre_panel": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_call_count": 54,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "values_inferred": false
+        },
+        "post_panel": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_call_count": 54,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "values_inferred": false
+        },
+        "rollout": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 51
+          },
+          "solver_call_count": 51,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 51
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 51
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 51
+          },
+          "values_inferred": false
+        }
+      },
+      "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_update7_retry02\\checkpoint_007",
+      "source_checkpoint_unchanged": true,
+      "switching_queue_service": {
+        "all_queue_service_values_finite": true,
+        "ending_queue_bits_by_transition": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            8033.852287269994,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "move_count": 1,
+        "stay_count": 3,
+        "switching_energy_joules": [
+          0.0,
+          0.0,
+          3.053351246581472e-05,
+          0.0
+        ],
+        "switching_time_seconds": [
+          0.0,
+          0.0,
+          0.0005413203747539633,
+          0.0
+        ],
+        "total_arrivals_bits": [
+          48000.0,
+          60000.0,
+          84000.0,
+          84000.0,
+          84000.0,
+          48000.0
+        ],
+        "total_dropped_bits": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_served_bits": [
+          39966.14771273001,
+          60000.0,
+          84000.0,
+          84000.0,
+          84000.0,
+          48000.0
+        ],
+        "total_switching_energy_joules": 3.053351246581472e-05,
+        "total_switching_time_seconds": 0.0005413203747539633
+      },
+      "transition_hashes": [
+        "c27d7e7c22277e71da7edcced2ab3bdaf2bcd17f3b90e5eb6cb40ec17f9f5983",
+        "cb51b24eb4c57dfb89163a720e2456e10450493e5fec209a2de852afd5130769",
+        "e5d61d1748f9e2ecf3584f6ed31225c8d5545d44f73b5b5521e3cf7bf0bdbf24",
+        "33f44363e8a7489de8d713581bf948763ac023d5058066818b4e2b84446c6b57"
+      ],
+      "transition_steps": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "update": 8
+    },
+    {
+      "adjacent_frozen_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.09975378847449538,
+        "maximum_state_combined_active_head_kl": 0.013560959081867833,
+        "mean_combined_active_head_kl_old_to_new": 0.00684643458461709,
+        "mean_critic_value_absolute_change": 0.20768819844066444,
+        "mean_critic_value_relative_change": 0.035997594834758166,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.006098392494291782,
+        "mean_stay_head_kl_old_to_new": 0.0007480420903253082,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.00457630901190469,
+            "critic_value_absolute_change": 0.09158069467149055,
+            "critic_value_after": 8.932087299468881,
+            "critic_value_before": 8.84050660479739,
+            "critic_value_relative_change": 0.010359213421297978,
+            "deterministic_action_hash_after": "b0da548947e4ad4fb8f12db5ce97287f92d8439bcc1a4e7ce34db793367628f2",
+            "deterministic_action_hash_before": "f096e7b3358ca7c3d422db3196cdd2d297bfd343c1085e0c9c0e8596b6cdc693",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.00027024783076638027,
+            "deterministic_target_delta_max_abs": 2.31558271361898e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_2",
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "position_head_kl_mean_per_dimension": 6.727581032003969e-06,
+            "position_head_kl_old_to_new": 0.003444521488386032,
+            "state_id": 2,
+            "stay_head_kl_old_to_new": 0.0011317875235186577,
+            "stay_logit_after": 0.38875241110551234,
+            "stay_logit_before": 0.29233756945683625,
+            "stay_probability_after": 0.5959823316275109,
+            "stay_probability_before": 0.5725683120813391,
+            "stay_probability_distance_from_half_after": 0.09598233162751091,
+            "stay_probability_distance_from_half_before": 0.07256831208133907,
+            "stay_threshold_margin_after": 0.09598233162751091,
+            "stay_threshold_margin_before": 0.07256831208133907
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.004939607772893127,
+            "critic_value_absolute_change": 0.20423961591997575,
+            "critic_value_after": 8.72875972911151,
+            "critic_value_before": 8.524520113191535,
+            "critic_value_relative_change": 0.023959074904864,
+            "deterministic_action_hash_after": "872869350a76a174e102841af7811f873db425f42ca4dd337d49107c1cec2f26",
+            "deterministic_action_hash_before": "8a9278c137ed8f01d87d9cdc98d8460a8a708d2d727c9715203288178c849fbd",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0008217620202823202,
+            "deterministic_target_delta_max_abs": 6.361794422066192e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_1",
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "position_head_kl_mean_per_dimension": 8.352764763333922e-06,
+            "position_head_kl_old_to_new": 0.004276615558826968,
+            "state_id": 1,
+            "stay_head_kl_old_to_new": 0.0006629922140661583,
+            "stay_logit_after": 0.24608472718331692,
+            "stay_logit_before": 0.17289930672436024,
+            "stay_probability_after": 0.5612125853801188,
+            "stay_probability_before": 0.5431174667525609,
+            "stay_probability_distance_from_half_after": 0.061212585380118756,
+            "stay_probability_distance_from_half_before": 0.043117466752560896,
+            "stay_threshold_margin_after": 0.061212585380118756,
+            "stay_threshold_margin_before": 0.043117466752560896
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.0043088624718027125,
+            "critic_value_absolute_change": 0.4471691346398696,
+            "critic_value_after": 4.929897474869272,
+            "critic_value_before": 4.482728340229403,
+            "critic_value_relative_change": 0.09975378847449538,
+            "deterministic_action_hash_after": "1ecc4982f516276d1d5015457a7244b79d30397f3d6a3264885b48357fd27da3",
+            "deterministic_action_hash_before": "48afdaa095164dbb6739dfc83722d14d12c826aef8124a6374bc4aa4d316d56b",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0003907235569146531,
+            "deterministic_target_delta_max_abs": 2.6665020615655304e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_0",
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "position_head_kl_mean_per_dimension": 8.307856749292103e-06,
+            "position_head_kl_old_to_new": 0.004253622655637557,
+            "state_id": 0,
+            "stay_head_kl_old_to_new": 5.5239816165155754e-05,
+            "stay_logit_after": -0.20995402962353998,
+            "stay_logit_before": -0.23110800515565003,
+            "stay_probability_after": 0.44770345726677346,
+            "stay_probability_before": 0.4424787927634797,
+            "stay_probability_distance_from_half_after": 0.052296542733226536,
+            "stay_probability_distance_from_half_before": 0.05752120723652032,
+            "stay_threshold_margin_after": -0.052296542733226536,
+            "stay_threshold_margin_before": -0.05752120723652032
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.013560959081867833,
+            "critic_value_absolute_change": 0.08776334853132184,
+            "critic_value_after": 8.93638922899353,
+            "critic_value_before": 8.848625880462208,
+            "critic_value_relative_change": 0.009918302538375317,
+            "deterministic_action_hash_after": "a35ed50d00bf7780bf5c864912bd7fd7533d76b76cf61c178ab795c0c2dda7b3",
+            "deterministic_action_hash_before": "5fa7163deae1f579869ea87c2337e6456b19c6ffee9fd11bcadf0f8c4b16a90d",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0004575399022428116,
+            "deterministic_target_delta_max_abs": 4.06403033984537e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_3",
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "position_head_kl_mean_per_dimension": 2.4255488817024554e-05,
+            "position_head_kl_old_to_new": 0.012418810274316572,
+            "state_id": 3,
+            "stay_head_kl_old_to_new": 0.001142148807551261,
+            "stay_logit_after": 0.36539015427000193,
+            "stay_logit_before": 0.26871151428822115,
+            "stay_probability_after": 0.5903446093253641,
+            "stay_probability_before": 0.5667765562976699,
+            "stay_probability_distance_from_half_after": 0.09034460932536414,
+            "stay_probability_distance_from_half_before": 0.06677655629766988,
+            "stay_threshold_margin_after": 0.09034460932536414,
+            "stay_threshold_margin_before": 0.06677655629766988
+          }
+        ]
+      },
+      "cached_panel_evidence_hash": "d4b3e29c362ac59c6c01d8176f4994a7f3f6b0fc75bf725b4af5f0e51d6f6c76",
+      "checkpoint": {
+        "actor_counter": 9,
+        "critic_counter": 9,
+        "environment_semantic_hash": "0ab5e23d972eef4b47cd317ee753c914aafff1bd9cd6cb7ddaf9e9596619ec64",
+        "file_hashes": {
+          "actor": "f3644b89656cc403ff5a4f935f124fdd2d70e9a217173930b898a14394e1132e",
+          "critic": "9afa055584c419d635458169bd3a3e8309d93b6e042ef5af2d551aeae0edda9a",
+          "metadata": "09fbd08da1902549dae2ced238ccf2d4b68d06e07fc4a0764491413caa22579c",
+          "state": "8bf5b1b56e4d82d7f4a86f6a48c439eaf4b32d54770eff15d77b73b524fb41ef"
+        },
+        "fresh_reload_passed": true,
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_009\\checkpoint_009",
+        "rollout_size": 0,
+        "rollout_total_consumed": 36
+      },
+      "classification": "PASS_UPDATE_9",
+      "critic_calibration": {
+        "passed": true,
+        "post_explained_variance": -0.75592852870764,
+        "post_mae": 0.18494761159871276,
+        "post_mse": 0.05181276084433574,
+        "post_to_pre_mse_ratio": 0.43473886721677296,
+        "pre_explained_variance": -0.7510891197143135,
+        "pre_mae": 0.31359228508181225,
+        "pre_mse": 0.11918134022854793,
+        "rows": [
+          {
+            "absolute_value_change": 0.48919866135800216,
+            "prediction_after": 5.9291100440246405,
+            "prediction_before": 5.439911382666638,
+            "relative_value_change": 0.08992768943199173,
+            "rollout_index": 0,
+            "target_return": 5.947358035432094
+          },
+          {
+            "absolute_value_change": 0.4880978890243419,
+            "prediction_after": 5.97734775874373,
+            "prediction_before": 5.489249869719388,
+            "relative_value_change": 0.0889188688088075,
+            "rollout_index": 1,
+            "target_return": 5.8475836219127215
+          },
+          {
+            "absolute_value_change": 0.49116318713289076,
+            "prediction_after": 5.969942764703313,
+            "prediction_before": 5.478779577570422,
+            "relative_value_change": 0.08964828392506681,
+            "rollout_index": 2,
+            "target_return": 5.7605941569852686
+          },
+          {
+            "absolute_value_change": 0.489203866391958,
+            "prediction_after": 6.033809431718274,
+            "prediction_before": 5.544605565326316,
+            "relative_value_change": 0.08823059830463648,
+            "rollout_index": 3,
+            "target_return": 5.6513797212799295
+          }
+        ],
+        "threshold": 1.2
+      },
+      "cumulative_from_checkpoint007_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.23304909838589138,
+        "maximum_state_combined_active_head_kl": 0.050643910770591084,
+        "mean_combined_active_head_kl_old_to_new": 0.02566381476995889,
+        "mean_critic_value_absolute_change": 0.4675377335978772,
+        "mean_critic_value_relative_change": 0.08603449609510679,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.02237821887322719,
+        "mean_stay_head_kl_old_to_new": 0.0032855958967317007,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.017775213470007094,
+            "critic_value_absolute_change": 0.22366358186033963,
+            "critic_value_after": 8.932087299468881,
+            "critic_value_before": 8.708423717608541,
+            "critic_value_relative_change": 0.025683589718778738,
+            "deterministic_action_hash_after": "b0da548947e4ad4fb8f12db5ce97287f92d8439bcc1a4e7ce34db793367628f2",
+            "deterministic_action_hash_before": "8a680a469ac6d16297f33fae36904b19f24dcef814ee76b71b8dcc09933d9473",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0006020838511830206,
+            "deterministic_target_delta_max_abs": 5.459099162963277e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_2",
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "position_head_kl_mean_per_dimension": 2.4947338641089336e-05,
+            "position_head_kl_old_to_new": 0.01277303738423774,
+            "state_id": 2,
+            "stay_head_kl_old_to_new": 0.005002176085769354,
+            "stay_logit_after": 0.38875241110551234,
+            "stay_logit_before": 0.18703599764518355,
+            "stay_probability_after": 0.5959823316275109,
+            "stay_probability_before": 0.5466231624964352,
+            "stay_probability_distance_from_half_after": 0.09598233162751091,
+            "stay_probability_distance_from_half_before": 0.046623162496435167,
+            "stay_threshold_margin_after": 0.09598233162751091,
+            "stay_threshold_margin_before": 0.046623162496435167
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.018514214277457378,
+            "critic_value_absolute_change": 0.5020035333208508,
+            "critic_value_after": 8.72875972911151,
+            "critic_value_before": 8.22675619579066,
+            "critic_value_relative_change": 0.06102083511089197,
+            "deterministic_action_hash_after": "872869350a76a174e102841af7811f873db425f42ca4dd337d49107c1cec2f26",
+            "deterministic_action_hash_before": "09915433298bcfae6e77ff6d50a4b1e66851202ba4309767b92b2c45e90eabaa",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.001563953851860285,
+            "deterministic_target_delta_max_abs": 0.00012569106433407695,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_1",
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "position_head_kl_mean_per_dimension": 3.0589399271766394e-05,
+            "position_head_kl_old_to_new": 0.015661772427144394,
+            "state_id": 1,
+            "stay_head_kl_old_to_new": 0.002852441850312984,
+            "stay_logit_after": 0.24608472718331692,
+            "stay_logit_before": 0.09460195355735875,
+            "stay_probability_after": 0.5612125853801188,
+            "stay_probability_before": 0.523632865765067,
+            "stay_probability_distance_from_half_after": 0.061212585380118756,
+            "stay_probability_distance_from_half_before": 0.023632865765066957,
+            "stay_threshold_margin_after": 0.061212585380118756,
+            "stay_threshold_margin_before": 0.023632865765066957
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.01572192056178001,
+            "critic_value_absolute_change": 0.9317618926587201,
+            "critic_value_after": 4.929897474869272,
+            "critic_value_before": 3.998135582210552,
+            "critic_value_relative_change": 0.23304909838589138,
+            "deterministic_action_hash_after": "1ecc4982f516276d1d5015457a7244b79d30397f3d6a3264885b48357fd27da3",
+            "deterministic_action_hash_before": "45dd5ab0fc982b8365134c1bbefa9a7cec4f7a0e585d36117303841502c04e3e",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0006653711382041724,
+            "deterministic_target_delta_max_abs": 5.994141822531949e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_0",
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "position_head_kl_mean_per_dimension": 3.0226673418385676e-05,
+            "position_head_kl_old_to_new": 0.015476056790213466,
+            "state_id": 0,
+            "stay_head_kl_old_to_new": 0.00024586377156654224,
+            "stay_logit_after": -0.20995402962353998,
+            "stay_logit_before": -0.25462347607302144,
+            "stay_probability_after": 0.44770345726677346,
+            "stay_probability_before": 0.4366858331451371,
+            "stay_probability_distance_from_half_after": 0.052296542733226536,
+            "stay_probability_distance_from_half_before": 0.06331416685486291,
+            "stay_threshold_margin_after": -0.052296542733226536,
+            "stay_threshold_margin_before": -0.06331416685486291
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.050643910770591084,
+            "critic_value_absolute_change": 0.21272192655159827,
+            "critic_value_after": 8.93638922899353,
+            "critic_value_before": 8.723667302441932,
+            "critic_value_relative_change": 0.02438446116486504,
+            "deterministic_action_hash_after": "a35ed50d00bf7780bf5c864912bd7fd7533d76b76cf61c178ab795c0c2dda7b3",
+            "deterministic_action_hash_before": "1117b0f5e692ab490adb7a69a4efdc0fa9782c4c6a95d76d523bcc9d588e4156",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0010742442359589724,
+            "deterministic_target_delta_max_abs": 9.58609717298664e-05,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "frozen_state_3",
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "position_head_kl_mean_per_dimension": 8.906642361584602e-05,
+            "position_head_kl_old_to_new": 0.04560200889131316,
+            "state_id": 3,
+            "stay_head_kl_old_to_new": 0.005041901879277923,
+            "stay_logit_after": 0.36539015427000193,
+            "stay_logit_before": 0.16316285187266807,
+            "stay_probability_after": 0.5903446093253641,
+            "stay_probability_before": 0.5407004586448467,
+            "stay_probability_distance_from_half_after": 0.09034460932536414,
+            "stay_probability_distance_from_half_before": 0.040700458644846726,
+            "stay_threshold_margin_after": 0.09034460932536414,
+            "stay_threshold_margin_before": 0.040700458644846726
+          }
+        ]
+      },
+      "cumulative_kl_flags": {
+        "diagnostic_only": true,
+        "maximum_combined_kl_above_0p18": false,
+        "mean_combined_kl_above_0p09": false
+      },
+      "fairness": {
+        "correlations": {
+          "penalty_vs_action_displacement": -0.3222311406108182,
+          "penalty_vs_pre_fairness_reward": 0.018894010647037805,
+          "penalty_vs_projection_count": -0.3772820922274477,
+          "penalty_vs_solver_runtime": -0.26536299828094156
+        },
+        "fairness_changed_retry_or_fallback": false,
+        "fairness_deficit": {
+          "maximum": 1.3568723394498635e-10,
+          "mean": 1.1307269495415529e-11,
+          "median": 0.0,
+          "minimum": 0.0
+        },
+        "fairness_penalty": {
+          "maximum": 6.784361697249318e-12,
+          "mean": 5.653634747707765e-13,
+          "median": 0.0,
+          "minimum": 0.0
+        },
+        "interval_count": 24,
+        "nonzero_deficit_fraction": 0.08333333333333333,
+        "solver_calls_attributable_solely_to_fairness": 0,
+        "target_maximum_deficit_frequency": {
+          "1": 2
+        },
+        "total_reward_reduction": 6.7843508588794066e-12
+      },
+      "frozen_panel": {
+        "all_valid": true,
+        "communication_rate_mean_bps": 69895906.43284942,
+        "order": [
+          2,
+          1,
+          0,
+          3
+        ],
+        "reward_mean": 0.2370622349527448,
+        "rows": [
+          {
+            "action_hash": "02fa1c55bfd40d922f7d89d320541cf2c05fbd40d8b3cb10cc8099db61d0c4ac",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999993227722,
+              0.9999999977344557
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 51842298.81813372,
+            "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+            "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+            "q_abs_by_interval": [
+              [
+                0.25614095985250807,
+                0.40891519450481956,
+                0.432273369071762,
+                0.25614095984971097
+              ],
+              [
+                0.2430629761711216,
+                0.2502074275517401,
+                0.24306297576036584,
+                0.24306297578457237
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.25815794222797267,
+                0.23749992581836799,
+                0.23749992581856028,
+                0.26684189345357034
+              ],
+              [
+                0.2430555588991853,
+                0.23749941521025722,
+                0.2758904325488917,
+                0.2435521306415594
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999993227722,
+              0.9999999977344558
+            ],
+            "reward": 0.2305836810147415,
+            "sensing_utility": 0.240165805041777,
+            "state_id": 2,
+            "valid": true
+          },
+          {
+            "action_hash": "f615b682989151805712494dced5dcab1108968385ec5ba54d776f283c832bcb",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999967557943,
+              0.9999999991922031
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 68091415.37620683,
+            "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+            "placement_hash": "a2d8850f606e8a1fb54243700efc67fcd0a3bbee1d249e846f67fe9969ef2b20",
+            "q_abs_by_interval": [
+              [
+                0.28938981173150885,
+                1.841615592591038,
+                0.3553285703383409,
+                0.28938981175591033
+              ],
+              [
+                0.2698415838545585,
+                40.872742783875594,
+                0.5725456951920391,
+                0.26984158385705165
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.27396979884912837,
+                0.23749956452478826,
+                0.2374995645371277,
+                0.2510292369830556
+              ],
+              [
+                0.26600084314657907,
+                0.23749993394969146,
+                0.23749993395701177,
+                0.2589990103561646
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999967557947,
+              0.9999999991922032
+            ],
+            "reward": 0.26796199689868977,
+            "sensing_utility": 0.2771866403614477,
+            "state_id": 1,
+            "valid": true
+          },
+          {
+            "action_hash": "109aa18420318bba099ae299bd46d9b831f159ebd0809d122b691efeaba8c75f",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999984139923,
+              0.9999999942441079
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              0.0
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              0.0
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 111535752.7374051,
+            "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+            "placement_hash": "ad4dcae69babc23a35a83eed809e62db5ce411ce474319c11ff3c3a3cdbad62a",
+            "q_abs_by_interval": [
+              [
+                0.2629228602519714,
+                50.019155762082285,
+                0.5868346040909275,
+                0.2629228602394153
+              ],
+              [
+                0.3010606160650136,
+                0.9970921511321034,
+                0.179925410549502,
+                0.258107127396769
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.2640063639497573,
+                0.23749968737831958,
+                0.2374996874099926,
+                0.2609929430646643
+              ],
+              [
+                0.2374989833077261,
+                0.2374989833599861,
+                0.28749876491121307,
+                0.2374989832805235
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999984139921,
+              0.9999999942441083
+            ],
+            "reward": 0.21433182733309813,
+            "sensing_utility": 0.222767062674601,
+            "state_id": 0,
+            "valid": true
+          },
+          {
+            "action_hash": "ac46847d28cd95b54ff6d4f3dbd45128d79c266fafb4bfed7ea6504792ffaa12",
+            "active_user_rate_satisfaction_fraction": 1.0,
+            "actual_hbf_power_w_by_interval": [
+              0.9999999987575254,
+              0.9999999979996155
+            ],
+            "fairness_deficit_by_interval": [
+              0.0,
+              1.3568723394498635e-10
+            ],
+            "fairness_penalty_by_interval": [
+              0.0,
+              6.784361697249318e-12
+            ],
+            "gamma_satisfaction_fraction": 1.0,
+            "mean_communication_rate_bps": 48114158.79965205,
+            "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+            "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+            "q_abs_by_interval": [
+              [
+                0.24989216379770585,
+                0.29890664346395424,
+                5.380655661837758,
+                0.24989216325057834
+              ],
+              [
+                0.2468151864697626,
+                0.4315840874356559,
+                0.24681518529942872,
+                0.2468151853790007
+              ]
+            ],
+            "q_rel_by_interval": [
+              [
+                0.266401381123405,
+                0.23749980096798817,
+                0.23749980095520648,
+                0.25859817848976846
+              ],
+              [
+                0.24022811137182953,
+                0.23749880232703244,
+                0.2778870880943986,
+                0.24438095550887826
+              ]
+            ],
+            "raw_power_w_by_interval": [
+              0.9999999987575259,
+              0.9999999979996156
+            ],
+            "reward": 0.2353714345644497,
+            "sensing_utility": 0.2426551619236017,
+            "state_id": 3,
+            "valid": true
+          }
+        ],
+        "sensing_utility_mean": 0.24569366750035684
+      },
+      "normal_stage2": {
+        "known_advisory_fraction": 1.0,
+        "mean_runtime_seconds": 20.573249624999637,
+        "optimal_inaccurate_count": 24,
+        "solve_count": 24
+      },
+      "on_policy_integrity": {
+        "all_checks_pass": true,
+        "checks": {
+          "all_fast_intervals_identity_v8": true,
+          "all_from_explicit_source_checkpoint": true,
+          "critic_unchanged_during_collection": true,
+          "discarded_actions_zero": true,
+          "duration_semantics_preserved": true,
+          "exactly_four_transitions": true,
+          "four_unique_transition_hashes": true,
+          "global_steps_exact": true,
+          "global_steps_unique": true,
+          "mixed_policy_versions_zero": true,
+          "no_historical_or_prior_update_overlap": true,
+          "no_selective_resampling": true,
+          "policy_critic_unchanged_during_collection": true,
+          "policy_unchanged_during_collection": true,
+          "replacement_actions_zero": true,
+          "reused_actions_zero": true,
+          "rollout_contains_exactly_four": true,
+          "rollout_entries_exactly_four": true,
+          "sampled_actions_exactly_four": true,
+          "single_checkpoint_policy_version": true,
+          "single_source_critic": true,
+          "single_source_policy": true,
+          "total_consumed_before_update_exact": true
+        },
+        "transition_hashes": [
+          "33144068e5407503b3a2c2e78c04e1c5770301de289f54376d98b38bfa133d3a",
+          "6779a9250c9b5bd212fd249f5f85bf5409cf3deac6ea84da7f4b4e4f886895d0",
+          "9f2e9509565e3d5e9d26213dc3fe4003581c13e9357a0b8bb05f6ae6232c4706",
+          "f613aa50369ede6a3be41874a979287bbdd35837368543f935b06db0a83fa871"
+        ],
+        "update": 9
+      },
+      "optimizer": {
+        "actor_clipped_gradient_norm": 0.5206937187952815,
+        "actor_clipping_activated": false,
+        "actor_counter_after": 9,
+        "actor_counter_before": 8,
+        "actor_gradient_norm": 0.5206937187952815,
+        "actor_loss": 0.01989584210580484,
+        "critic_clipped_gradient_norm": 2.970019083035938,
+        "critic_clipping_activated": false,
+        "critic_counter_after": 9,
+        "critic_counter_before": 8,
+        "critic_gradient_norm": 2.970019083035938,
+        "critic_loss": 0.059590670114273936,
+        "duration_head_gradient_norm": 0.0,
+        "entropy": 0.49640975208439053,
+        "parameter_groups": {
+          "duration_head": {
+            "absolute_delta_l2": 0.0,
+            "finite": true,
+            "relative_delta_l2": 0.0
+          },
+          "full_actor": {
+            "absolute_delta_l2": 0.01167679650836782,
+            "finite": true,
+            "relative_delta_l2": 0.0005222681392571399
+          },
+          "full_critic": {
+            "absolute_delta_l2": 0.22602002947012198,
+            "finite": true,
+            "relative_delta_l2": 0.019636058882172656
+          },
+          "position_head": {
+            "absolute_delta_l2": 0.0008558945045459939,
+            "finite": true,
+            "relative_delta_l2": 0.00026588314825756173
+          },
+          "position_trunk": {
+            "absolute_delta_l2": 0.004163983906656244,
+            "finite": true,
+            "relative_delta_l2": 0.00026086781844019514
+          },
+          "stay_head": {
+            "absolute_delta_l2": 0.00020820916309002835,
+            "finite": true,
+            "relative_delta_l2": 0.00021533791421000416
+          }
+        },
+        "position_head_gradient_norm": 0.5049659683414491,
+        "position_trunk_gradient_norm": 0.0013795351620232888,
+        "position_trunk_gradient_norm_by_layer": {
+          "position_fa_bias": 0.0001752036042103492,
+          "position_fa_weight": 0.0009684018879483312,
+          "position_global_bias": 0.00012695461165438028,
+          "position_global_weight": 0.0009583847193732368
+        },
+        "stay_head_gradient_norm": 0.028931053303949475
+      },
+      "persistence_gate": {
+        "all_checks_pass": true,
+        "checks": {
+          "all_grouped_relative_deltas_finite": true,
+          "critic_calibration": true,
+          "frozen_max_relative_value_drift": true,
+          "frozen_max_state_combined_kl": true,
+          "frozen_mean_combined_kl": true,
+          "frozen_mean_relative_value_drift": true,
+          "full_actor_relative_delta": true,
+          "full_critic_relative_delta": true,
+          "position_trunk_relative_delta": true,
+          "rollout_mean_combined_kl": true,
+          "rollout_mean_relative_value_drift": true
+        },
+        "thresholds": {
+          "critic_post_to_pre_mse_ratio": 1.2,
+          "frozen_max_relative_value_drift": 0.5,
+          "frozen_max_state_combined_kl": 0.06,
+          "frozen_mean_combined_kl": 0.03,
+          "frozen_mean_relative_value_drift": 0.25,
+          "full_actor_relative_delta": 0.005,
+          "full_critic_relative_delta": 0.05,
+          "position_trunk_relative_delta": 0.002,
+          "rollout_mean_combined_kl": 0.05,
+          "rollout_mean_relative_value_drift": 0.3
+        }
+      },
+      "physical": {
+        "all_actual_hbf_authority_confirmed": true,
+        "all_factorization_valid": true,
+        "all_factorized_power_valid": true,
+        "all_raw_power_valid": true,
+        "interval_count": 16,
+        "minimum_active_user_rate_margin_bps": 3772139.8226996865,
+        "minimum_gamma_margin": null,
+        "minimum_gamma_margin_status": "NOT_RECORDED_NUMERIC; factorized_hbf_gamma_fraction persisted",
+        "minimum_gamma_satisfaction_fraction": 1.0,
+        "minimum_rate_satisfaction_fraction": 1.0,
+        "minimum_raw_covariance_eigenvalue": -1.622179052516341e-19
+      },
+      "physical_pre_panel_rerun_count": 0,
+      "rollout": {
+        "communication_rates_bps": [
+          94064045.42494772,
+          71135128.22537917,
+          64842894.26384806,
+          56004011.155431904
+        ],
+        "fairness_deficit_by_interval": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "fairness_penalty_by_interval": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "q_abs_by_interval": [
+          [
+            [
+              0.2709023585742634,
+              3.425114789300169,
+              3.2799526835641655,
+              0.2709023584819389
+            ],
+            [
+              0.28257953812025,
+              2.465869654839983,
+              0.8574693834779643,
+              0.28257953801432323
+            ]
+          ],
+          [
+            [
+              0.26635144419136664,
+              24.97914596958329,
+              1.4968376724067958,
+              0.2663514441789297
+            ],
+            [
+              0.26379228175881,
+              24.026209748384584,
+              1.9197668714145257,
+              0.26379228102918456
+            ]
+          ],
+          [
+            [
+              0.26150190613162794,
+              3.6727191465851257,
+              2.7801750904497164,
+              0.261501905938535
+            ],
+            [
+              0.2690398514214367,
+              3.6559221202466263,
+              3.0267992831735673,
+              0.26903985145568476
+            ]
+          ],
+          [
+            [
+              0.2671801788880323,
+              29.84677740750175,
+              1.6368918940652033,
+              0.26718017887810236
+            ],
+            [
+              0.2737577200307371,
+              41.100245085412645,
+              1.3623684098193218,
+              0.2737577200226455
+            ]
+          ]
+        ],
+        "q_rel_by_interval": [
+          [
+            [
+              0.26882239739175273,
+              0.23749960828773056,
+              0.2374996082929724,
+              0.2561767338365524
+            ],
+            [
+              0.2676666251382051,
+              0.23749985716621894,
+              0.2374998571922977,
+              0.2573330583038231
+            ]
+          ],
+          [
+            [
+              0.26428983383689897,
+              0.23749987539174633,
+              0.2374998753932638,
+              0.2607098901063005
+            ],
+            [
+              0.265582353530686,
+              0.2374996737172515,
+              0.23749967371901345,
+              0.25941692348472506
+            ]
+          ],
+          [
+            [
+              0.2641583390460374,
+              0.23749981843246146,
+              0.23749981843201753,
+              0.26084125830876553
+            ],
+            [
+              0.2692306275367161,
+              0.23749973500508165,
+              0.23749973500349048,
+              0.2557687859223247
+            ]
+          ],
+          [
+            [
+              0.26617388758530003,
+              0.23749983810631964,
+              0.23749983810635372,
+              0.25882575353117654
+            ],
+            [
+              0.26939114510779255,
+              0.23749986156499975,
+              0.23749986156550326,
+              0.25560854815924
+            ]
+          ]
+        ],
+        "rewards": [
+          0.23370147312167042,
+          0.21543561211568446,
+          0.22690935967131642,
+          0.21787181959218424
+        ],
+        "sensing_utilities": [
+          0.23370470689734243,
+          0.21543898705735195,
+          0.22691251696011996,
+          0.21787506310857505
+        ]
+      },
+      "rollout_policy_change": {
+        "all_finite": true,
+        "deterministic_stay_flip_count": 0,
+        "deterministic_stay_flips": [],
+        "duration_head_kl_status": "N/A: policy-gradient head masked",
+        "maximum_critic_value_relative_change": 0.08992768943199173,
+        "maximum_state_combined_active_head_kl": 0.015023686130658468,
+        "mean_combined_active_head_kl_old_to_new": 0.014647523258209855,
+        "mean_critic_value_absolute_change": 0.4894159009767982,
+        "mean_critic_value_relative_change": 0.08918136011762563,
+        "mean_duration_head_kl_old_to_new": null,
+        "mean_position_head_kl_old_to_new": 0.014557114081036021,
+        "mean_stay_head_kl_old_to_new": 9.040917717383404e-05,
+        "rows": [
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.014293042306459842,
+            "critic_value_absolute_change": 0.48919866135800216,
+            "critic_value_after": 5.9291100440246405,
+            "critic_value_before": 5.439911382666638,
+            "critic_value_relative_change": 0.08992768943199173,
+            "deterministic_action_hash_after": "0c9428c3e850b818b10597b3185aad5202cce4c10329ca63d9bc4a3531e02ee0",
+            "deterministic_action_hash_before": "8d7cab3c1d2e12779a9193daebb689dbc6d8b7505d125ed19a014dcb5053d546",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0011823806483147645,
+            "deterministic_target_delta_max_abs": 0.00011717711795689967,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_0",
+            "observation_hash": "15b0181e1a90b45264e18c8ee2ee892670e045b834b2fe048fd4ccd2cd853260",
+            "position_head_kl_mean_per_dimension": 2.77478234698991e-05,
+            "position_head_kl_old_to_new": 0.014206885616588338,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 8.615668987150497e-05,
+            "stay_logit_after": -0.20260804122417916,
+            "stay_logit_before": -0.2290211113442127,
+            "stay_probability_after": 0.4495205535165379,
+            "stay_probability_before": 0.44299367295284187,
+            "stay_probability_distance_from_half_after": 0.05047944648346209,
+            "stay_probability_distance_from_half_before": 0.057006327047158134,
+            "stay_threshold_margin_after": -0.05047944648346209,
+            "stay_threshold_margin_before": -0.057006327047158134
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.015023686130658468,
+            "critic_value_absolute_change": 0.4880978890243419,
+            "critic_value_after": 5.97734775874373,
+            "critic_value_before": 5.489249869719388,
+            "critic_value_relative_change": 0.0889188688088075,
+            "deterministic_action_hash_after": "3003a7df3851827973020ebba391d1c1606a4caf4ae122620870db5d1cc30432",
+            "deterministic_action_hash_before": "e731dffc0c1331fb266595fa8f9b4c28def8db7d9d8d61549b15528521e0e843",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.001260423409818168,
+            "deterministic_target_delta_max_abs": 0.00012093197151734521,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_1",
+            "observation_hash": "97fe2e4e5162eeab7eed0d739b7859ee5677454f12ce76ebef9ddc46bed172ef",
+            "position_head_kl_mean_per_dimension": 2.9168916504541953e-05,
+            "position_head_kl_old_to_new": 0.01493448525032548,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 8.920088033298728e-05,
+            "stay_logit_after": -0.19667023859760654,
+            "stay_logit_before": -0.2235376943987756,
+            "stay_probability_after": 0.4509903098378499,
+            "stay_probability_before": 0.44434712729650244,
+            "stay_probability_distance_from_half_after": 0.04900969016215012,
+            "stay_probability_distance_from_half_before": 0.05565287270349756,
+            "stay_threshold_margin_after": -0.04900969016215012,
+            "stay_threshold_margin_before": -0.05565287270349756
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.014348223733481491,
+            "critic_value_absolute_change": 0.49116318713289076,
+            "critic_value_after": 5.969942764703313,
+            "critic_value_before": 5.478779577570422,
+            "critic_value_relative_change": 0.08964828392506681,
+            "deterministic_action_hash_after": "08b2fdb47609a859e77232e594cbfdb41491f71cebd653c6e6995207c2011dd0",
+            "deterministic_action_hash_before": "0ff8a2d67a0cef9d13ca8e317aae44d7c602927d7b0c76b39d4db40a165cc3d2",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0012040276097593128,
+            "deterministic_target_delta_max_abs": 0.00011733394752641698,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_2",
+            "observation_hash": "1ec5a347cd2607081428dea8d43ee30a6db2fad4c96851649aba6dbb6524f7ec",
+            "position_head_kl_mean_per_dimension": 2.7845007068380686e-05,
+            "position_head_kl_old_to_new": 0.014256643619010911,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 9.158011447057881e-05,
+            "stay_logit_after": -0.18962197822504828,
+            "stay_logit_before": -0.21683563430830952,
+            "stay_probability_after": 0.45273604117017585,
+            "stay_probability_before": 0.4460024956532672,
+            "stay_probability_distance_from_half_after": 0.04726395882982415,
+            "stay_probability_distance_from_half_before": 0.05399750434673278,
+            "stay_threshold_margin_after": -0.04726395882982415,
+            "stay_threshold_margin_before": -0.05399750434673278
+          },
+          {
+            "all_finite": true,
+            "combined_active_head_kl_old_to_new": 0.01492514086223962,
+            "critic_value_absolute_change": 0.489203866391958,
+            "critic_value_after": 6.033809431718274,
+            "critic_value_before": 5.544605565326316,
+            "critic_value_relative_change": 0.08823059830463648,
+            "deterministic_action_hash_after": "ccf5f482cc75ede2f3a1c895e894f28c2c937e93263d7decbe8894d861713b45",
+            "deterministic_action_hash_before": "8d64c0d29e88592ac68a3ffd95a5aeca0f35417ce061b0030b54f7f964bbfff6",
+            "deterministic_duration_changed": false,
+            "deterministic_stay_changed": false,
+            "deterministic_target_delta_l2": 0.0012381456785814564,
+            "deterministic_target_delta_max_abs": 0.00012045312545001623,
+            "duration_head_kl_old_to_new": null,
+            "duration_head_kl_status": "N/A: policy-gradient head masked",
+            "label": "rollout_transition_3",
+            "observation_hash": "28334be23737640ac3e1dfa5a1fb3314b5991cfe945b39a1075e4e33499d8ee1",
+            "position_head_kl_mean_per_dimension": 2.8965706715272177e-05,
+            "position_head_kl_old_to_new": 0.014830441838219355,
+            "state_id": null,
+            "stay_head_kl_old_to_new": 9.469902402026512e-05,
+            "stay_logit_after": -0.1926187747060861,
+            "stay_logit_before": -0.22029673155366084,
+            "stay_probability_after": 0.45199364224838595,
+            "stay_probability_before": 0.4451474736177792,
+            "stay_probability_distance_from_half_after": 0.04800635775161405,
+            "stay_probability_distance_from_half_before": 0.05485252638222082,
+            "stay_threshold_margin_after": -0.04800635775161405,
+            "stay_threshold_margin_before": -0.05485252638222082
+          }
+        ]
+      },
+      "runtime": {
+        "detailed_microprofile": {
+          "all_checks_pass": true,
+          "checks": {
+            "all_finite_nonnegative": true,
+            "reduced_accounted": true,
+            "reduced_children_within_parent": true,
+            "rows_present": true,
+            "switching_accounted": true,
+            "switching_children_within_parent": true
+          },
+          "reduced_fd": {
+            "accounted_fraction": 1.0,
+            "canonicalization_status": "NOT_SEPARATELY_EXPOSED; INCLUDED_IN_SOLVE_SEARCH",
+            "child_sum_seconds": 1690.7025177999603,
+            "children": {
+              "canonicalization_get_problem_data_seconds": 0.0,
+              "covariance_assembly_seconds": 3.010002546943724e-05,
+              "cvxpy_expression_problem_construction_seconds": 0.43513769999844953,
+              "decomposition_factorization_seconds": 0.060266600019531325,
+              "detailed_python_orchestration_seconds": 1678.9711437998776,
+              "detailed_unattributed_seconds": 0.0,
+              "input_validation_seconds": 0.0018050000217044726,
+              "per_rb_solve_search_seconds": 11.225247200010926,
+              "result_extraction_seconds": 0.0076196000300114974,
+              "tensor_matrix_preparation_seconds": 0.0009642999793868512,
+              "validation_audit_seconds": 0.0003034999972442165
+            },
+            "parent_seconds": 1690.7025177999603
+          },
+          "switching_service": {
+            "accounted_fraction": 1.0,
+            "child_sum_seconds": 626.8926334999851,
+            "children": {
+              "actual_hbf_validation_seconds": 0.03338979995169211,
+              "channel_rebuild_seconds": 7.7678809000208275,
+              "detailed_orchestration_seconds": 0.054247399981250055,
+              "detailed_stage2_seconds": 65.50066289998358,
+              "detailed_unattributed_seconds": 0.0,
+              "factorization_seconds": 0.05337340000551194,
+              "hbf_orchestration_seconds": 511.513008500071,
+              "movement_distance_time_energy_seconds": 0.00946220000332687,
+              "phase1_seconds": 39.267445099991164,
+              "queue_arrival_service_drop_seconds": 0.0006238999776542187,
+              "reduced_fd_seconds": 1.8638976000220282,
+              "reward_contribution_seconds": 0.008664199995109811,
+              "scheduling_seconds": 0.8069324999960372,
+              "stage1_seconds": 0.0,
+              "target_placement_application_seconds": 0.013045099985902198
+            },
+            "parent_seconds": 626.8926334999851
+          }
+        },
+        "legacy_microprofile": {
+          "all_checks_pass": true,
+          "checks": {
+            "all_timers_finite_nonnegative": true,
+            "reduced_accounted_fraction_one": true,
+            "reduced_children_within_parent": true,
+            "rows_present": true,
+            "switching_accounted_fraction_one": true,
+            "switching_children_within_parent": true
+          },
+          "reduced_fd": {
+            "accounted_fraction": 1.0,
+            "candidate_scoring_status": "NOT_PRESENT",
+            "child_sum_seconds": 1690.7025177999603,
+            "children": {
+              "candidate_scoring_seconds": 0.0,
+              "decomposition_factorization_seconds": 0.060266600019531325,
+              "matrix_tensor_assembly_seconds": 0.4361019999778364,
+              "per_rb_solve_search_seconds": 11.225247200010926,
+              "python_orchestration_allocation_seconds": 1678.9729487998993,
+              "reconstruction_postcheck_seconds": 0.007953200052725151,
+              "unattributed_seconds": 0.0
+            },
+            "parent_seconds": 1690.7025177999603
+          },
+          "switching_service": {
+            "accounted_fraction": 1.0,
+            "child_sum_seconds": 626.8566786999727,
+            "children": {
+              "protocol_postcheck_seconds": 0.008655699988594279,
+              "python_orchestration_serialization_seconds": 561.322992699992,
+              "service_queue_update_seconds": 0.0006153999856906012,
+              "stage2_solve_seconds": 65.50066289998358,
+              "state_mutation_seconds": 0.013947899991762824,
+              "switch_cost_time_evaluation_seconds": 0.0,
+              "switch_decision_construction_seconds": 0.009804100031033158,
+              "unattributed_seconds": 0.0
+            },
+            "parent_seconds": 626.8566786999727,
+            "switch_cost_time_evaluation_status": "OUTSIDE_EXISTING_SWITCHING_SERVICE_PARENT"
+          }
+        },
+        "post_evaluation_seconds": 1411.1832840000134,
+        "post_exclusive": {
+          "accounted_seconds": 1411.1832840000134,
+          "actual_hbf_validation_seconds": 0.22064179998415057,
+          "channel_environment_build_seconds": 0.6084520000003977,
+          "factorization_seconds": 0.45963370001118165,
+          "inclusive_overlapping_timers_seconds": {
+            "m4_total_solver_seconds": 163.43586040000082,
+            "queue_switching_seconds": 172.58894100003818,
+            "rate_domain_checks_seconds": 0.018538900010753423
+          },
+          "neural_forward_seconds": 0.014511799992760643,
+          "orchestration_seconds": 148.31376050011022,
+          "phase": "post_update_frozen_evaluation",
+          "phase1_1a_seconds": 116.75738579998142,
+          "phase_wall_seconds": 1411.1832840000134,
+          "reduced_fd_seconds": 840.2995288999664,
+          "reward_assembly_seconds": 0.0030655999726150185,
+          "scheduling_seconds": 1.1876359999878332,
+          "serialization_audit_seconds": 0.0,
+          "stage2_seconds": 163.43586040000082,
+          "switching_service_protocol_seconds": 139.88280750000558,
+          "unattributed_seconds": 0.0
+        },
+        "rollout_collection_seconds": 1775.7947752000036,
+        "rollout_exclusive": {
+          "accounted_seconds": 1775.7947752000036,
+          "actual_hbf_validation_seconds": 0.1990172999940114,
+          "channel_environment_build_seconds": 0.6024131000012858,
+          "factorization_seconds": 0.4256881999899633,
+          "inclusive_overlapping_timers_seconds": {
+            "m4_total_solver_seconds": 177.84070970000175,
+            "queue_switching_seconds": 525.7672970999556,
+            "rate_domain_checks_seconds": 0.016918200053623877
+          },
+          "neural_forward_seconds": 0.022885400016093627,
+          "orchestration_seconds": 149.3472098000493,
+          "phase": "fresh_rollout",
+          "phase1_1a_seconds": 108.77446459999192,
+          "phase_wall_seconds": 1775.7947752000036,
+          "reduced_fd_seconds": 850.4029888999939,
+          "reward_assembly_seconds": 0.0028005999920424074,
+          "scheduling_seconds": 1.2027264000062132,
+          "serialization_audit_seconds": 0.0,
+          "stage2_seconds": 177.84070970000175,
+          "switching_service_protocol_seconds": 486.9738711999671,
+          "unattributed_seconds": 0.0
+        }
+      },
+      "solver_advisory": {
+        "accepted_invalid_covariance_count": 0,
+        "advisory_incidence_by_role": {
+          "normal_stage2": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 24,
+            "known_advisory_fraction": 1.0,
+            "maximum_runtime_seconds": 24.916287100000773,
+            "mean_runtime_seconds": 20.573249624999637,
+            "optimal_count": 0,
+            "optimal_inaccurate_count": 24,
+            "retry_count": 0,
+            "solve_count": 24,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          },
+          "phase1_1a_and_other": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 0,
+            "known_advisory_fraction": 0.0,
+            "maximum_runtime_seconds": 8.572759299990139,
+            "mean_runtime_seconds": 2.8556566938361407,
+            "optimal_count": 146,
+            "optimal_inaccurate_count": 0,
+            "retry_count": 0,
+            "solve_count": 146,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          },
+          "switching_service_stage2": {
+            "explicit_role_mapping": true,
+            "fallback_count": 0,
+            "fatal_advisory_count": 0,
+            "invalid_candidate_count": 0,
+            "known_advisory_count": 4,
+            "known_advisory_fraction": 1.0,
+            "maximum_runtime_seconds": 22.607418799991137,
+            "mean_runtime_seconds": 21.02384879999954,
+            "optimal_count": 0,
+            "optimal_inaccurate_count": 4,
+            "retry_count": 0,
+            "solve_count": 4,
+            "svd_count": 0,
+            "unknown_advisory_count": 0
+          }
+        },
+        "all_checks_pass": true,
+        "checks": {
+          "all_expected_intervals_present": true,
+          "no_accepted_invalid_covariance": true,
+          "no_fallback": true,
+          "no_fatal_advisory": true,
+          "no_invalid_candidate": true,
+          "no_invalid_numerical_warning": true,
+          "no_retry": true,
+          "no_svd": true,
+          "no_unknown_advisory": true,
+          "normal_stage2_advisories_mapped_one_to_one": true,
+          "one_normal_stage2_per_interval": true,
+          "switching_stage2_advisories_mapped_one_to_one": true
+        },
+        "fatal_advisory_count": 0,
+        "invalid_candidate_count": 0,
+        "invalid_numerical_warning_count": 0,
+        "normal_stage2_solve_count": 24,
+        "stage2_fallback_count": 0,
+        "stage2_retry_count": 0,
+        "svd_count": 0,
+        "switching_service_stage2_solve_count": 4,
+        "unknown_advisory_count": 0,
+        "valid_interval_count": 24
+      },
+      "solver_native_residuals": {
+        "cached_pre_panel": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_call_count": 54,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "values_inferred": false
+        },
+        "post_panel": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_call_count": 54,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 54
+          },
+          "values_inferred": false
+        },
+        "rollout": {
+          "native_termination_statuses": [
+            "NOT_EXPOSED"
+          ],
+          "solver_absolute_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 66
+          },
+          "solver_call_count": 66,
+          "solver_dual_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 66
+          },
+          "solver_primal_residual": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 66
+          },
+          "solver_relative_gap": {
+            "exposed_count": 0,
+            "maximum": null,
+            "mean": null,
+            "minimum": null,
+            "not_exposed_count": 66
+          },
+          "values_inferred": false
+        }
+      },
+      "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_minipilot_008_010_retry02\\update_008\\checkpoint_008",
+      "source_checkpoint_unchanged": true,
+      "switching_queue_service": {
+        "all_queue_service_values_finite": true,
+        "ending_queue_bits_by_transition": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "move_count": 4,
+        "stay_count": 0,
+        "switching_energy_joules": [
+          3.2337756752590644e-05,
+          3.3746196431192396e-05,
+          3.157288806711359e-05,
+          3.2431851605473235e-05
+        ],
+        "switching_time_seconds": [
+          0.0005340558579807312,
+          0.0005543636667286446,
+          0.0005113163152889039,
+          0.0005743484625969644
+        ],
+        "total_arrivals_bits": [
+          60000.0,
+          36000.0,
+          120000.0,
+          48000.0,
+          48000.0,
+          96000.0
+        ],
+        "total_dropped_bits": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_served_bits": [
+          68033.85228727,
+          36000.0,
+          120000.0,
+          48000.0,
+          48000.0,
+          96000.0
+        ],
+        "total_switching_energy_joules": 0.00013008869285636987,
+        "total_switching_time_seconds": 0.002174084302595244
+      },
+      "transition_hashes": [
+        "33144068e5407503b3a2c2e78c04e1c5770301de289f54376d98b38bfa133d3a",
+        "6779a9250c9b5bd212fd249f5f85bf5409cf3deac6ea84da7f4b4e4f886895d0",
+        "9f2e9509565e3d5e9d26213dc3fe4003581c13e9357a0b8bb05f6ae6232c4706",
+        "f613aa50369ede6a3be41874a979287bbdd35837368543f935b06db0a83fa871"
+      ],
+      "transition_steps": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "update": 9
+    }
+  ]
+}
