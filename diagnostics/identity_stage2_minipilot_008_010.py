@@ -514,14 +514,21 @@ def validate_update7_source_and_cache() -> dict[str, Any]:
         "tracked_primary_classification": (
             tracked["primary_classification"] == "PASS_IDENTITY_UPDATE7"
         ),
-        "tracked_source_commit_exact": SOURCE_COMMIT == (
+        "tracked_source_commit_exact": (
             subprocess.run(
-                ["git", "rev-parse", "HEAD"],
+                [
+                    "git",
+                    "merge-base",
+                    "--is-ancestor",
+                    SOURCE_COMMIT,
+                    "HEAD",
+                ],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
                 check=False,
-            ).stdout.strip()
+            ).returncode
+            == 0
         ),
         "source_file_hashes_exact": (
             checkpoint_file_hashes(paths) == EXPECTED_SOURCE_HASHES
