@@ -376,6 +376,8 @@ def collect_prior_transition_hashes() -> tuple[set[str], dict[str, Any]]:
             if (
                 path.resolve() in current_report_paths
                 or "medium_pilot_011_020" in str(path)
+                or path.name.startswith("layer1_stage2_step47_")
+                or "stage2_step47_svd_forensic" in str(path)
             ):
                 continue
             text = path.read_text(encoding="utf-8")

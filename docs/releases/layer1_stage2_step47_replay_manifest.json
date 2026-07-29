@@ -1,0 +1,92 @@
+{
+  "arm_artifacts": {
+    "D1": {
+      "hard_valid": true,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/D1.json",
+      "sha256": "f3777b211270fa8209ddfa5abf9af56f7f3005cf262b89f38b3046d742b11c4b",
+      "status": "ok"
+    },
+    "D2": {
+      "hard_valid": true,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/D2_retry01.json",
+      "sha256": "382f75c00c6ac19a41e0900d65ca298a1dafe2fb1668b852a9290b189605c642",
+      "status": "ok"
+    },
+    "D3": {
+      "hard_valid": false,
+      "path": null,
+      "sha256": null,
+      "status": "no_candidate"
+    },
+    "D4": {
+      "hard_valid": false,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/D4.json",
+      "sha256": "efde53412381bfd2090060fad2610397e0a76bd99b82a001928cdb811a903b90",
+      "status": "failed"
+    },
+    "P1": {
+      "hard_valid": false,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/P1.json",
+      "sha256": "c4b8e962f9e037cc4cc6657fbdb49e8603a43b9029fc37cceba897dcd2641d46",
+      "status": "failed"
+    },
+    "P2": {
+      "hard_valid": false,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/P2.json",
+      "sha256": "1ccca11add382452a063a8bcfc17e865d09a96e055f06f56b49d2d5e1745c7a3",
+      "status": "failed"
+    },
+    "P3": {
+      "hard_valid": false,
+      "path": "runs/layer1_continuous_16rf/20260729_stage2_step47_svd_forensic/P3.json",
+      "sha256": "facb9dc123abf60ece63af9f1bb0d44faf737e9992e3f4980d41976e1d173ed7",
+      "status": "failed"
+    }
+  },
+  "cases": [
+    {
+      "action_hash": "ee7c403a4ff0340a4a105edf7155536d378291c05ab03bbd1f7a8ce86545d95c",
+      "case_id": "step47_interval1",
+      "channel_hash": "3526364ddb53121d46f1968971f8c19577857e6c0221d61a1b0803838d1bfcab",
+      "checkpoint_or_state_hash": "bbe45d080683ba4a8e6d24ae0650757991f4bc995edd2a2667ede7f56de94822",
+      "coverage": [
+        "exact_update12_step47_failed_interval1",
+        "clarabel_svd_1",
+        "identity_v8"
+      ],
+      "deduplication_hash": "afae3f9059eb37656c5bd357ccb1f9b2e0e438f4c8669445cb78d229f286cd88",
+      "kind": "record",
+      "physical_state_hash": "a40aad9ea670d9d578f1f857c4da0ca13912bb35b417af7c200eeca9553c0865",
+      "placement_hash": "619173be82d386ab2fc7558f60f0c4ae034419721f452a3d6f799335b69f737d",
+      "priority": 0,
+      "record_container": "payload",
+      "record_index": 1,
+      "records_key": "fast_records",
+      "role": "F47",
+      "schedule_hash": "28511f38b280c74cb26c26ecb7eb18b6990a69016c3fee94589f25b1a3141ee1",
+      "snapshot_key": "post_failure_environment_snapshot",
+      "solver_input_hash": "3fceb969bb2133f4a7773b556a6fcaba40ba9c6471cac6df47d3491473738616",
+      "source_failure_reason": "psd_within_tolerance",
+      "source_fast_reward": -30.0001170001003,
+      "source_file_sha256": "bbe45d080683ba4a8e6d24ae0650757991f4bc995edd2a2667ede7f56de94822",
+      "source_hbf_status": "failed",
+      "source_path": "runs/layer1_continuous_16rf/20260728_identity_stage2_medium_pilot_011_020_retry01/update_012/failed_transitions/failure_000/full_replay_package.pkl",
+      "source_sensing_utility": null,
+      "source_stage2_status": "optimal_inaccurate"
+    }
+  ],
+  "checkpoint": "runs/layer1_continuous_16rf/20260728_identity_stage2_medium_pilot_011_020_retry01/update_011/checkpoint_011",
+  "declared_arms": [
+    "P1",
+    "P2",
+    "P3",
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "diagnostic_only": true,
+  "schema_version": "stage2_step47_forensic_replay_manifest_v1",
+  "source_commit": "8fdfd17b52674eaab3d4f5751627a57a537fbba6",
+  "training_acceptance_forbidden": true
+}
