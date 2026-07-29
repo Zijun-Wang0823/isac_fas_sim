@@ -130,6 +130,7 @@ SOURCE_EXPECTED_IDENTITY = (
 SOURCE_RELOAD_EVIDENCE = (
     SOURCE_RUN_DIR / "checkpoint_007_reload_and_post_panel.json"
 )
+SOURCE_UPDATE = 7
 TRACKED_UPDATE7_SUMMARY = (
     ROOT
     / "docs"
@@ -198,10 +199,18 @@ def checkpoint_file_hashes(paths) -> dict[str, str]:
 def validate_checkpoint_location(path: Path, update: int) -> None:
     if path.resolve().name != f"checkpoint_{update:03d}":
         raise ValueError(f"checkpoint path is not checkpoint_{update:03d}")
-    if update == 7 and path.resolve() != SOURCE_CHECKPOINT.resolve():
-        raise ValueError("checkpoint_007 is not the explicit source checkpoint")
-    if update > 7 and path.resolve() == SOURCE_CHECKPOINT.resolve():
-        raise ValueError("output checkpoint collides with checkpoint_007")
+    if (
+        update == SOURCE_UPDATE
+        and path.resolve() != SOURCE_CHECKPOINT.resolve()
+    ):
+        raise ValueError(
+            f"checkpoint_{SOURCE_UPDATE:03d} is not the explicit source "
+            "checkpoint"
+        )
+    if update > SOURCE_UPDATE and path.resolve() == SOURCE_CHECKPOINT.resolve():
+        raise ValueError(
+            f"output checkpoint collides with checkpoint_{SOURCE_UPDATE:03d}"
+        )
 
 
 def compact_panel_rows(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1141,7 +1150,7 @@ def run_transaction_worker(args: argparse.Namespace) -> None:
             ],
             "critic_calibration_audit": calibration,
             "persistence_gate": gate,
-            "next_update_authorized": update < 10,
+            "next_update_authorized": update < max(UPDATES),
             "update_11_authorized": False,
         }
         progression = package["progression"]
@@ -1183,7 +1192,7 @@ def run_transaction_worker(args: argparse.Namespace) -> None:
                 "completed_update_count": update,
                 "execution_duration_overridden_for_smoke": True,
                 "duration_head_policy_gradient_masked": True,
-                "next_update_authorized": update < 10,
+                "next_update_authorized": update < max(UPDATES),
                 "update_11_authorized": False,
             },
             checkpoint_provenance=provenance,
@@ -1500,6 +1509,7 @@ def run_one_update(
     transition_hashes_by_update: dict[int, list[str]],
     baseline_snapshots: list[dict[str, Any]],
     recorder: Stage2CanonicalRecorder,
+    worker_module: str = "diagnostics.identity_stage2_minipilot_008_010",
 ) -> dict[str, Any]:
     source_update = update - 1
     update_dir = run_dir / f"update_{update:03d}"
@@ -1973,7 +1983,7 @@ def run_one_update(
         [
             sys.executable,
             "-m",
-            "diagnostics.identity_stage2_minipilot_008_010",
+            worker_module,
             "--mode",
             "transaction",
             "--update",
@@ -2013,7 +2023,7 @@ def run_one_update(
         [
             sys.executable,
             "-m",
-            "diagnostics.identity_stage2_minipilot_008_010",
+            worker_module,
             "--mode",
             "reload",
             "--update",

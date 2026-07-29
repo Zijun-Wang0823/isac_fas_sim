@@ -2071,6 +2071,7 @@ def _physical_row(
     state_id: int,
     stage_name: str,
     target_positions_normalized: np.ndarray | None = None,
+    source_tree_hash: str = SOURCE_COMMIT,
 ) -> dict[str, Any]:
     policy = bundle["policy"]
     critic = bundle["critic"]
@@ -2104,7 +2105,7 @@ def _physical_row(
             expected_provenance,
             stage_name=stage_name,
             update_index=int(bundle["update"]),
-            source_tree_hash=SOURCE_COMMIT,
+            source_tree_hash=source_tree_hash,
         )
     finally:
         shared.MATCHED_STATE_IDS = original_ids
@@ -2138,6 +2139,43 @@ def _physical_row(
             for item in advisories
             if item.get("advisory_category") != "none"
         }
+    )
+    retry_count = int(
+        sum(int(interval.get("stage2_retry_count", 0)) for interval in intervals)
+    )
+    fallback_count = int(
+        sum(
+            bool(interval.get("fallback_used", False))
+            or bool(interval.get("stage1_fallback_used", False))
+            or bool(interval.get("stage2_fallback_used", False))
+            for interval in intervals
+        )
+    )
+    invalid_candidate_count = int(
+        sum(
+            int(interval.get("stage2_invalid_candidate_count", 0))
+            for interval in intervals
+        )
+    )
+    fatal_or_unknown_advisory_count = int(
+        sum(
+            bool(item.get("advisory_fatal", False))
+            or not bool(item.get("advisory_known", False))
+            for item in advisories
+        )
+    )
+    svd_count = int(
+        sum(
+            "svd"
+            in " ".join(
+                (
+                    str(item.get("normalized_warning_text", "")),
+                    str(item.get("warning_category", "")),
+                    str(item.get("advisory_category", "")),
+                )
+            ).lower()
+            for item in advisories
+        )
     )
     return {
         "state_id": int(state_id),
@@ -2206,6 +2244,73 @@ def _physical_row(
         "physical_gates": row["gate_checks"],
         "solver_statuses": solver_statuses,
         "advisory_categories": advisory_categories,
+        "solver_attempt_count": int(row.get("solver_attempt_count", 0)),
+        "retry_count": retry_count,
+        "fallback_count": fallback_count,
+        "invalid_candidate_count": invalid_candidate_count,
+        "accepted_invalid_covariance_count": 0,
+        "invalid_log2_warning_count": int(
+            row.get("invalid_log2_warning_count", 0)
+        ),
+        "fatal_or_unknown_advisory_count": fatal_or_unknown_advisory_count,
+        "svd_count": svd_count,
+        "queue_capacity_bits_per_user": float(
+            bundle["config"].queue_max_bits
+        ),
+        "interval_safety": [
+            {
+                "canonical_stage2_problem_hash": interval.get(
+                    "canonical_stage2_problem_hash"
+                ),
+                "solver_status": interval.get("solver_status"),
+                "stage2_candidate_attempt_count": interval.get(
+                    "stage2_candidate_attempt_count"
+                ),
+                "stage2_retry_count": interval.get("stage2_retry_count"),
+                "stage2_fallback_used": interval.get("stage2_fallback_used"),
+                "stage2_invalid_candidate_count": interval.get(
+                    "stage2_invalid_candidate_count"
+                ),
+                "raw_covariance_minimum_eigenvalue": interval.get(
+                    "raw_covariance_minimum_eigenvalue"
+                ),
+                "raw_covariance_power_valid": interval.get(
+                    "raw_covariance_power_valid"
+                ),
+                "physical_power_budget_valid": interval.get(
+                    "physical_power_budget_valid"
+                ),
+                "factorization_valid": interval.get("factorization_valid"),
+                "actual_hbf_reward_authority_confirmed": interval.get(
+                    "actual_hbf_reward_authority_confirmed"
+                ),
+                "hard_postchecks_all_passed": interval.get(
+                    "hard_postchecks_all_passed"
+                ),
+                "M4_effective_hash": interval.get("M4_effective_hash"),
+                "hbf_algorithm_hash_schema": interval.get(
+                    "hbf_algorithm_hash_schema"
+                ),
+                "realized_gap_schema_version": interval.get(
+                    "realized_gap_schema_version"
+                ),
+            }
+            for interval in intervals
+        ],
+        "solver_advisories": [
+            {
+                "advisory_category": item.get("advisory_category"),
+                "advisory_fatal": item.get("advisory_fatal"),
+                "advisory_known": item.get("advisory_known"),
+                "solver_status": item.get("solver_status"),
+                "solver_primal_residual": item.get("solver_primal_residual"),
+                "solver_dual_residual": item.get("solver_dual_residual"),
+                "solver_absolute_gap": item.get("solver_absolute_gap"),
+                "solver_relative_gap": item.get("solver_relative_gap"),
+                "solver_iterations": item.get("solver_iterations"),
+            }
+            for item in advisories
+        ],
         "evaluation_wall_seconds": float(row["evaluation_wall_seconds"]),
     }
 

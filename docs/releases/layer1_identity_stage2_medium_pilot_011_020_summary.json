@@ -1,0 +1,1263 @@
+{
+  "accepted_updates": [
+    11
+  ],
+  "attempted_updates": [
+    11,
+    12
+  ],
+  "closeout_checks": {
+    "accepted_updates_exact": true,
+    "attempted_updates_exact": true,
+    "checkpoint_011_valid": true,
+    "classification_exact": true,
+    "endpoint_policy_audit_exact": true,
+    "full_tests_pass": true,
+    "no_checkpoint_012": true,
+    "no_update_21": true,
+    "partial_batch_exact": true,
+    "source_protected": true,
+    "terminal_failure_exact": true,
+    "update_011_passed": true
+  },
+  "convergence_claimed": false,
+  "evaluation_checkpoints_reached": [],
+  "evaluations": [],
+  "failure": {
+    "classification": "FAIL_NUMERICAL_OR_SAFETY",
+    "failed_action_discarded": false,
+    "incomplete_batch_consumed": false,
+    "partial_package_paths": [
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_000.pkl",
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_001.pkl",
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_002.pkl"
+    ],
+    "partial_unconsumed_batch_exists": true,
+    "reason": "RuntimeError: null HBF utility cannot enter on-policy rollout",
+    "replacement_action_collected": false,
+    "stage": "update_012"
+  },
+  "focused_test_summary": {
+    "all_passed": true,
+    "collected": 20,
+    "errors": 0,
+    "failed": 0,
+    "passed": 20,
+    "runs": 1,
+    "skipped": 0
+  },
+  "forensic_endpoint_policy_audit": {
+    "all_checks_pass": true,
+    "all_finite": true,
+    "baseline_checkpoint": 10,
+    "checkpoint": 11,
+    "checks": {
+      "all_values_finite": true,
+      "baseline_exact": true,
+      "checkpoint_011_unmutated": true,
+      "exact_32_states": true,
+      "manifest_exact": true,
+      "source_checkpoint_unmutated": true
+    },
+    "definition": "mean/max over 32 states of KL_position(pi_010||pi_current) + KL_stay(pi_010||pi_current); duration KL excluded",
+    "endpoint_max_kl": 0.0029725322850078055,
+    "endpoint_mean_kl": 0.002752979387529212,
+    "evaluation_kind": "read_only_closeout_policy_projection_not_scheduled_physical_gate",
+    "heldout_manifest_hash": "0ebd89bdaa587a10acda0f6b2bdba40f8b20bbfeb7b679bb0fc125308d0ea4fc",
+    "rows_semantic_hash": "dfae95f2cde99b34215c45d61c7c9e64f1d40c8eae2abe11b7643a57a0d882e0",
+    "state_count": 32,
+    "stay_bit_change_count": 0
+  },
+  "fresh_source_protection": {
+    "all_checks_pass": true,
+    "checks": {
+      "fresh_checkpoint_audit_passed": true,
+      "pilot_before_equals_after": true,
+      "pilot_before_equals_fresh_closeout": true
+    },
+    "fresh_closeout": {
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+      "eligible_for_automatic_selection": false,
+      "files": {
+        "continuous_layer1_g00000040_e0005_s00000.actor.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.actor.npz",
+          "mtime_ns": 1785123828331288300,
+          "mtime_utc": "2026-07-27T03:43:48.331288+00:00",
+          "sha256": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+          "size_bytes": 7003204
+        },
+        "continuous_layer1_g00000040_e0005_s00000.critic.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.critic.npz",
+          "mtime_ns": 1785123828343561600,
+          "mtime_utc": "2026-07-27T03:43:48.343562+00:00",
+          "sha256": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+          "size_bytes": 6016852
+        },
+        "continuous_layer1_g00000040_e0005_s00000.json": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.json",
+          "mtime_ns": 1785123828527955400,
+          "mtime_utc": "2026-07-27T03:43:48.527955+00:00",
+          "sha256": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+          "size_bytes": 21075
+        },
+        "continuous_layer1_g00000040_e0005_s00000.state.pkl": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.state.pkl",
+          "mtime_ns": 1785123828407529700,
+          "mtime_utc": "2026-07-27T03:43:48.407530+00:00",
+          "sha256": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167",
+          "size_bytes": 59965731
+        }
+      },
+      "output_directory": false,
+      "preexisting": true,
+      "source_learner": false
+    },
+    "pilot_after": {
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+      "eligible_for_automatic_selection": false,
+      "files": {
+        "continuous_layer1_g00000040_e0005_s00000.actor.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.actor.npz",
+          "mtime_ns": 1785123828331288300,
+          "mtime_utc": "2026-07-27T03:43:48.331288+00:00",
+          "sha256": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+          "size_bytes": 7003204
+        },
+        "continuous_layer1_g00000040_e0005_s00000.critic.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.critic.npz",
+          "mtime_ns": 1785123828343561600,
+          "mtime_utc": "2026-07-27T03:43:48.343562+00:00",
+          "sha256": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+          "size_bytes": 6016852
+        },
+        "continuous_layer1_g00000040_e0005_s00000.json": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.json",
+          "mtime_ns": 1785123828527955400,
+          "mtime_utc": "2026-07-27T03:43:48.527955+00:00",
+          "sha256": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+          "size_bytes": 21075
+        },
+        "continuous_layer1_g00000040_e0005_s00000.state.pkl": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.state.pkl",
+          "mtime_ns": 1785123828407529700,
+          "mtime_utc": "2026-07-27T03:43:48.407530+00:00",
+          "sha256": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167",
+          "size_bytes": 59965731
+        }
+      },
+      "output_directory": false,
+      "preexisting": true,
+      "source_learner": false
+    },
+    "pilot_before": {
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+      "eligible_for_automatic_selection": false,
+      "files": {
+        "continuous_layer1_g00000040_e0005_s00000.actor.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.actor.npz",
+          "mtime_ns": 1785123828331288300,
+          "mtime_utc": "2026-07-27T03:43:48.331288+00:00",
+          "sha256": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+          "size_bytes": 7003204
+        },
+        "continuous_layer1_g00000040_e0005_s00000.critic.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.critic.npz",
+          "mtime_ns": 1785123828343561600,
+          "mtime_utc": "2026-07-27T03:43:48.343562+00:00",
+          "sha256": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+          "size_bytes": 6016852
+        },
+        "continuous_layer1_g00000040_e0005_s00000.json": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.json",
+          "mtime_ns": 1785123828527955400,
+          "mtime_utc": "2026-07-27T03:43:48.527955+00:00",
+          "sha256": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+          "size_bytes": 21075
+        },
+        "continuous_layer1_g00000040_e0005_s00000.state.pkl": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.state.pkl",
+          "mtime_ns": 1785123828407529700,
+          "mtime_utc": "2026-07-27T03:43:48.407530+00:00",
+          "sha256": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167",
+          "size_bytes": 59965731
+        }
+      },
+      "output_directory": false,
+      "preexisting": true,
+      "source_learner": false
+    }
+  },
+  "git_diff_check_passed": true,
+  "git_preflight": {
+    "active_operations": [],
+    "all_checks_pass": true,
+    "checks": {
+      "no_active_git_operation": true,
+      "output_branch_exact": true,
+      "remote_source_hash_exact": true,
+      "source_commit_present": true,
+      "source_commit_readable": true,
+      "worktree_changes_preservable": true
+    },
+    "output_branch": "codex/identity-stage2-medium-pilot-011-020",
+    "source_branch": "codex/policy-projection-diagnostic-007-010",
+    "source_commit": "4cb621b6e393e714c6ad00dfde8a4fbfbaf8b4c7",
+    "status_rows": [
+      " M diagnostics/identity_stage2_minipilot_008_010.py",
+      " M diagnostics/policy_projection_diagnostic_007_010.py",
+      "?? .vscode/",
+      "?? diagnostics/identity_stage2_medium_pilot_011_020.py",
+      "?? tests/test_identity_stage2_medium_pilot_011_020.py"
+    ],
+    "verified_remote_source_hash": "4cb621b6e393e714c6ad00dfde8a4fbfbaf8b4c7"
+  },
+  "historical_transition_hash_audit": {
+    "accepted_update_011_hashes_added": [
+      "2fbf70964fc9fb0b17404d153f64b34f1424bead927be2f18f28ee9cddc7e33d",
+      "9afa95d8ec1722f922b8291fa9d4f96ebc37d57f1537b12425905a7facf09b17",
+      "dbfbff5cd91de1e05dba41bbaa903cfb7be22d3eb3c86de4cc1458ba9f18d078",
+      "edac87f0cd3c0faccb8b02bd29fc6e49d94c138dafc2fd739f3ed23720514217"
+    ],
+    "exact_scanned_source_count": 104,
+    "exact_scanned_sources_semantic_hash": "04ce90d301a7d63e42f2232874392c4be4e620f2fa8870d4389ea483438b8b10",
+    "historical_helper_sources": [
+      "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260725_identity_stage2_update6_retry04\\rollout_transitions_update_006.csv"
+    ],
+    "prior_hash_count": 47
+  },
+  "implementation_identity": {
+    "critical_files": [
+      {
+        "relative_path": "solvers/hbf_full_covariance.py",
+        "sha256": "676ccfee175eb02c68c6b846686f43ec7e47ade2c0892961c35e557f405f74b4",
+        "size_bytes": 276573
+      },
+      {
+        "relative_path": "solvers/hbf_grouped_ttd.py",
+        "sha256": "1275a34467b5b6d8b3b8f765099c27a5d45f012cc6b610bb3b3d110eddf28580",
+        "size_bytes": 47878
+      },
+      {
+        "relative_path": "solvers/codeword_gap.py",
+        "sha256": "a7afff8c37d6142a50002d87ccbdd6b852ff521677b90b96853c4ea055575a49",
+        "size_bytes": 41962
+      },
+      {
+        "relative_path": "solvers/hbf_communication_preservation.py",
+        "sha256": "d1d3cdbe16c939efc875df4ee4872e059eea6925e8216de8b1ff938aa6e7c97e",
+        "size_bytes": 82755
+      },
+      {
+        "relative_path": "core/rate_domain.py",
+        "sha256": "476dc80f1c4a066a3bd286098c4409d3bbbd9b2681ac492d9da20a49ec5c9a30",
+        "size_bytes": 13487
+      },
+      {
+        "relative_path": "policies/continuous_top_policy.py",
+        "sha256": "d421d458a3dd59541fd42d7543fa7cad254eca846c3151b5932823ea826a18a2",
+        "size_bytes": 46932
+      },
+      {
+        "relative_path": "train/continuous_stage1_common.py",
+        "sha256": "afaef6b60b417ef127dfeb37253fe6873ca440f65c8bc63ce161c9446cb83f46",
+        "size_bytes": 73767
+      },
+      {
+        "relative_path": "train/train_continuous_layer1.py",
+        "sha256": "688a0ac5962475e199213c6d2097ce0e582a732c8df61b5a15afd524138089e1",
+        "size_bytes": 72950
+      },
+      {
+        "relative_path": "envs/protocol_env.py",
+        "sha256": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+        "size_bytes": 109519
+      },
+      {
+        "relative_path": "diagnostics/layer1_five_update_smoke.py",
+        "sha256": "e31c59f493503f958b551b866d1212cac317991977bd8089c2a4049e5b97332b",
+        "size_bytes": 66763
+      },
+      {
+        "relative_path": "core/solver_advisory.py",
+        "sha256": "0fb8524a1007d64803e40e240b7686ed32a54d9d3bfb26cae83aecf34b97823c",
+        "size_bytes": 7750
+      },
+      {
+        "relative_path": "solvers/fd_reduced_sdp.py",
+        "sha256": "293f415df6a63155f3650fca9c94a2de705f8d0ff2010a933d61aa38c6c8ff5a",
+        "size_bytes": 18133
+      },
+      {
+        "relative_path": "envs/protocol_env.py",
+        "sha256": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+        "size_bytes": 109519
+      },
+      {
+        "relative_path": "diagnostics/identity_stage2_minipilot_008_010.py",
+        "sha256": "6826fb88096f427d62e3989585798b3293eeb619e3128baa10ddfa446fef7004",
+        "size_bytes": 101748
+      },
+      {
+        "relative_path": "diagnostics/policy_projection_diagnostic_007_010.py",
+        "sha256": "e023a469bc8cdec09fede79d6261d968a48c092c659262b5d2a4355ab86b91fc",
+        "size_bytes": 133820
+      },
+      {
+        "relative_path": "diagnostics/identity_stage2_medium_pilot_011_020.py",
+        "sha256": "21deb12bb2c86fa80c396c5943534d6a78b943b139f90ceb94ed60189b069d04",
+        "size_bytes": 69341
+      }
+    ],
+    "critical_solver_file_hash": "6dff2396b0a8db5d7e9b128fb77ca9a531f247bb6f377c6b621de79281b1ec2a",
+    "environment_file_hash": "9fbdd7d6e847a736e0870d97f9fdd24a9d15a0826d872fd49be498afe30ce94b",
+    "policy_file_hash": "d421d458a3dd59541fd42d7543fa7cad254eca846c3151b5932823ea826a18a2",
+    "schema_version": "source_implementation_identity_v1",
+    "source_tree_hash": "0148837d49dc8907ef7c329ea1ba87cb8d0d85e228be828e6d81acfc7aa5c45a",
+    "tracked_diff_hash": "d54dbbfb55a6f68d890efa83e266ed50f018ca09e82519c03f54621776419613",
+    "trainer_file_hash": "afaef6b60b417ef127dfeb37253fe6873ca440f65c8bc63ce161c9446cb83f46",
+    "untracked_file_manifest_hash": "76a954a1eab110bff97eacdc7d9a7e6c2fb1e990190b8122a453002e6febeb34"
+  },
+  "last_valid_update": 11,
+  "latest_checkpoint_audit": {
+    "after": {
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+      "eligible_for_automatic_selection": false,
+      "files": {
+        "continuous_layer1_g00000044_e0005_s00004.actor.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.actor.npz",
+          "mtime_ns": 1785298611749494400,
+          "mtime_utc": "2026-07-29T04:16:51.749494+00:00",
+          "sha256": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+          "size_bytes": 7003204
+        },
+        "continuous_layer1_g00000044_e0005_s00004.critic.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.critic.npz",
+          "mtime_ns": 1785298611759423600,
+          "mtime_utc": "2026-07-29T04:16:51.759423+00:00",
+          "sha256": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+          "size_bytes": 6016852
+        },
+        "continuous_layer1_g00000044_e0005_s00004.json": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.json",
+          "mtime_ns": 1785298611940255300,
+          "mtime_utc": "2026-07-29T04:16:51.940255+00:00",
+          "sha256": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+          "size_bytes": 21302
+        },
+        "continuous_layer1_g00000044_e0005_s00004.state.pkl": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.state.pkl",
+          "mtime_ns": 1785298611832016900,
+          "mtime_utc": "2026-07-29T04:16:51.832017+00:00",
+          "sha256": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8",
+          "size_bytes": 59835593
+        }
+      },
+      "output_directory": false,
+      "preexisting": true,
+      "source_learner": false
+    },
+    "all_checks_pass": true,
+    "before": {
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+      "eligible_for_automatic_selection": false,
+      "files": {
+        "continuous_layer1_g00000044_e0005_s00004.actor.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.actor.npz",
+          "mtime_ns": 1785298611749494400,
+          "mtime_utc": "2026-07-29T04:16:51.749494+00:00",
+          "sha256": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+          "size_bytes": 7003204
+        },
+        "continuous_layer1_g00000044_e0005_s00004.critic.npz": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.critic.npz",
+          "mtime_ns": 1785298611759423600,
+          "mtime_utc": "2026-07-29T04:16:51.759423+00:00",
+          "sha256": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+          "size_bytes": 6016852
+        },
+        "continuous_layer1_g00000044_e0005_s00004.json": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.json",
+          "mtime_ns": 1785298611940255300,
+          "mtime_utc": "2026-07-29T04:16:51.940255+00:00",
+          "sha256": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+          "size_bytes": 21302
+        },
+        "continuous_layer1_g00000044_e0005_s00004.state.pkl": {
+          "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011\\continuous_layer1_g00000044_e0005_s00004.state.pkl",
+          "mtime_ns": 1785298611832016900,
+          "mtime_utc": "2026-07-29T04:16:51.832017+00:00",
+          "sha256": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8",
+          "size_bytes": 59835593
+        }
+      },
+      "output_directory": false,
+      "preexisting": true,
+      "source_learner": false
+    },
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+    "checks": {
+      "actor_counter_exact": true,
+      "checkpoint_file_hashes_exact": true,
+      "checkpoint_number_exact": true,
+      "checkpoint_provenance_exact": true,
+      "completed_global_step_exact": true,
+      "critic_counter_exact": true,
+      "environment_semantic_hash_exact": true,
+      "explicit_checkpoint_path": true,
+      "identity_basis_exact": true,
+      "identity_v8_exact": true,
+      "learner_and_optimizer_finite": true,
+      "metadata_rollout_empty": true,
+      "metadata_total_consumed_exact": true,
+      "next_global_step_exact": true,
+      "no_v7_or_whitened_metadata": true,
+      "numpy_rng_exact": true,
+      "optimizer_states_present": true,
+      "policy_rng_exact": true,
+      "python_rng_exact": true,
+      "rollout_empty": true,
+      "rollout_state_exact": true,
+      "rollout_total_consumed_exact": true,
+      "scheduler_calibration_exact": true,
+      "training_hashes_exact": true
+    },
+    "environment_snapshot_semantic_hashes": {
+      "expected": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68",
+      "loaded": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68",
+      "stored": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68"
+    },
+    "file_hashes": {
+      "actor": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+      "critic": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+      "metadata": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+      "state": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8"
+    },
+    "learner_state": {
+      "actor_optimizer_hash": "7f1b1581463963ced27e3bb6535a63b8cad96e4bc3a07e2b955507e5e8514bb6",
+      "actor_optimizer_step": 11,
+      "actor_parameter_hash": "7e63c0b095625b2a34af2c88591705050701fbb1db94b545137fd12345507a05",
+      "actor_parameter_l2_norm": 22.357756830518998,
+      "actor_parameter_max_abs": 6.238424590541382,
+      "all_finite": true,
+      "critic_optimizer_hash": "930e899ec73b0c26173d58f3ef4627066b07013f4b6c3aa70a3651219e8aa932",
+      "critic_optimizer_step": 11,
+      "critic_parameter_hash": "cea0a5f7d0be0b4a9dee1c1f824ef360df5e760a2830ca50a065aab2d7d5d4b8",
+      "critic_parameter_l2_norm": 11.633493562683956,
+      "critic_parameter_max_abs": 0.24635009230495733,
+      "normalization_state_hash": "ec0995a687b0c47756147e935842a802b0433deb422493d37ff97e7a589eca1a",
+      "rollout_buffer_hash": "83297c8d76a3c6efb3faa397e67e5804be4645cb8eee65c48e36e8398092ddba",
+      "rollout_size": 0,
+      "rollout_total_consumed": 44
+    },
+    "runtime_identity": {
+      "canonical_hbf_algorithm_mode": "fixed_analog_full_covariance_sensing_first",
+      "effective_hbf_algorithm_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+      "hbf_algorithm_hash_schema": "mode_specific_v8",
+      "hbf_execution_required": true,
+      "hbf_mode_source": "explicit_config",
+      "layer2_gap_input_mode": "predecision",
+      "legacy_normalized_config_hash": "5a9f495e6872018599c66b3034d992beff1d2ec0c5684b1feef48959f2a6d909",
+      "persisted_hbf_mode": "fixed_analog_full_covariance_sensing_first",
+      "realized_gap_schema_name": "covariance_semantic_realized_gap",
+      "realized_gap_schema_version": "v2",
+      "use_hbf": true
+    },
+    "schema_version": "identity_minipilot_checkpoint_audit_v1",
+    "training_hashes": {
+      "actor_optimizer_hash": "7f1b1581463963ced27e3bb6535a63b8cad96e4bc3a07e2b955507e5e8514bb6",
+      "actor_optimizer_step": 11,
+      "actor_parameter_hash": "7e63c0b095625b2a34af2c88591705050701fbb1db94b545137fd12345507a05",
+      "critic_optimizer_hash": "930e899ec73b0c26173d58f3ef4627066b07013f4b6c3aa70a3651219e8aa932",
+      "critic_optimizer_step": 11,
+      "critic_parameter_hash": "cea0a5f7d0be0b4a9dee1c1f824ef360df5e760a2830ca50a065aab2d7d5d4b8"
+    },
+    "unchanged_during_closeout": true,
+    "update": 11
+  },
+  "latest_frozen_panel": {
+    "all_valid": true,
+    "panel_order": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "rows": [
+      {
+        "action_hash": "b539facf251767d024f18829d828a06d5d7b43378535286ca9cdc4a17f3e3a3c",
+        "action_hash_checkpoint010": "1461c1673a0e87736d9d7f6024664c8760b3418ab9058eb5ebea871d600a2f2f",
+        "communication_rate_checkpoint010_bps": 51842298.81813372,
+        "communication_rate_delta_from_checkpoint010_bps": 0.0,
+        "evaluation_state_id": 2,
+        "evaluation_valid": true,
+        "fairness_deficit_by_interval": [
+          0.0,
+          0.0
+        ],
+        "fairness_penalty_by_interval": [
+          0.0,
+          0.0
+        ],
+        "identity_v8": true,
+        "invalid_log2_warning_count": 0,
+        "maximum_element_displacement_m": 0.0,
+        "mean_communication_rate_bps": 51842298.81813372,
+        "mean_element_displacement_m": 0.0,
+        "observation_hash": "0f97d548252b8730485911129891f89477833fa6675aefd04fe9f4762221c1ca",
+        "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+        "placement_hash_changed_from_checkpoint010": false,
+        "placement_hash_checkpoint010": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+        "q_abs_by_target_by_interval": [
+          [
+            0.25614095985250807,
+            0.40891519450481956,
+            0.432273369071762,
+            0.25614095984971097
+          ],
+          [
+            0.2430629761711216,
+            0.2502074275517401,
+            0.24306297576036584,
+            0.24306297578457237
+          ]
+        ],
+        "q_rel_by_target_by_interval": [
+          [
+            0.25815794222797267,
+            0.23749992581836799,
+            0.23749992581856028,
+            0.26684189345357034
+          ],
+          [
+            0.2430555588991853,
+            0.23749941521025722,
+            0.2758904325488917,
+            0.2435521306415594
+          ]
+        ],
+        "raw_target_displacement_l2_normalized": 7.524557516784551e-05,
+        "raw_target_max_abs_displacement_normalized": 7.242537281515471e-06,
+        "reward": 0.2305836810147415,
+        "reward_checkpoint010": 0.2305836810147415,
+        "reward_delta_from_checkpoint010": 0.0,
+        "sensing_utility": 0.240165805041777,
+        "sensing_utility_checkpoint010": 0.240165805041777,
+        "sensing_utility_delta_from_checkpoint010": 0.0,
+        "stay": true,
+        "stay_probability": 0.6569901438047125,
+        "stay_probability_checkpoint010": 0.6422579814193152
+      },
+      {
+        "action_hash": "1fc6d1fe5be2ce977f687fa92b27e51f59f3956686b7721261afa5e4420a9f62",
+        "action_hash_checkpoint010": "b029d923d0993f317e75073f4bcd555dda2503490342bedc6cd66c336a8f9f81",
+        "communication_rate_checkpoint010_bps": 68091415.37620683,
+        "communication_rate_delta_from_checkpoint010_bps": 0.0,
+        "evaluation_state_id": 1,
+        "evaluation_valid": true,
+        "fairness_deficit_by_interval": [
+          0.0,
+          0.0
+        ],
+        "fairness_penalty_by_interval": [
+          0.0,
+          0.0
+        ],
+        "identity_v8": true,
+        "invalid_log2_warning_count": 0,
+        "maximum_element_displacement_m": 1.3877787807814457e-17,
+        "mean_communication_rate_bps": 68091415.37620683,
+        "mean_element_displacement_m": 3.469446951953614e-18,
+        "observation_hash": "6dba83612048e75fbc9959827289ec4fccaec48424336996945d817f59cf67d0",
+        "placement_hash": "a2d8850f606e8a1fb54243700efc67fcd0a3bbee1d249e846f67fe9969ef2b20",
+        "placement_hash_changed_from_checkpoint010": false,
+        "placement_hash_checkpoint010": "a2d8850f606e8a1fb54243700efc67fcd0a3bbee1d249e846f67fe9969ef2b20",
+        "q_abs_by_target_by_interval": [
+          [
+            0.28938981173150885,
+            1.841615592591038,
+            0.3553285703383409,
+            0.28938981175591033
+          ],
+          [
+            0.2698415838545585,
+            40.872742783875594,
+            0.5725456951920391,
+            0.26984158385705165
+          ]
+        ],
+        "q_rel_by_target_by_interval": [
+          [
+            0.27396979884912837,
+            0.23749956452478826,
+            0.2374995645371277,
+            0.2510292369830556
+          ],
+          [
+            0.26600084314657907,
+            0.23749993394969146,
+            0.23749993395701177,
+            0.2589990103561646
+          ]
+        ],
+        "raw_target_displacement_l2_normalized": 0.0006459397846191739,
+        "raw_target_max_abs_displacement_normalized": 5.645828438477496e-05,
+        "reward": 0.26796199689868977,
+        "reward_checkpoint010": 0.26796199689868977,
+        "reward_delta_from_checkpoint010": 0.0,
+        "sensing_utility": 0.2771866403614477,
+        "sensing_utility_checkpoint010": 0.2771866403614477,
+        "sensing_utility_delta_from_checkpoint010": 0.0,
+        "stay": true,
+        "stay_probability": 0.6111013228321291,
+        "stay_probability_checkpoint010": 0.5987971472957657
+      },
+      {
+        "action_hash": "39fb0f3e320562ca3c1eb5349d0f85c3260130945894931ad9e07df57b38b097",
+        "action_hash_checkpoint010": "eeb4a9a034ab41ef561417bfdff6253330df2af04c870c41db4e89788a5767b3",
+        "communication_rate_checkpoint010_bps": 117054765.98245297,
+        "communication_rate_delta_from_checkpoint010_bps": -18075472.255130574,
+        "evaluation_state_id": 0,
+        "evaluation_valid": true,
+        "fairness_deficit_by_interval": [
+          0.0,
+          0.0
+        ],
+        "fairness_penalty_by_interval": [
+          0.0,
+          0.0
+        ],
+        "identity_v8": true,
+        "invalid_log2_warning_count": 0,
+        "maximum_element_displacement_m": 5.9244551011656404e-05,
+        "mean_communication_rate_bps": 98979293.7273224,
+        "mean_element_displacement_m": 3.4566223647944105e-05,
+        "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+        "placement_hash": "caeed116c8f125e4cdd7101fec9cc97e8352e36803427068c0437ed3c51bf2aa",
+        "placement_hash_changed_from_checkpoint010": true,
+        "placement_hash_checkpoint010": "d8630335de40d3b41228fab4f7c31efdb8040dad58ba170d00f5c5fad8174b92",
+        "q_abs_by_target_by_interval": [
+          [
+            0.276264536482557,
+            47.560013907873405,
+            0.29200839002965073,
+            0.2762645365176071
+          ],
+          [
+            0.29273334209010343,
+            0.6151238119487097,
+            0.20911016370138943,
+            0.26643131358722283
+          ]
+        ],
+        "q_rel_by_target_by_interval": [
+          [
+            0.27139196360591716,
+            0.23749933645089272,
+            0.23749933648910218,
+            0.25360656467789017
+          ],
+          [
+            0.237498977129205,
+            0.23749897713169443,
+            0.2874987613187191,
+            0.23749897713785142
+          ]
+        ],
+        "raw_target_displacement_l2_normalized": 0.00016903953781412858,
+        "raw_target_max_abs_displacement_normalized": 1.3620492051562224e-05,
+        "reward": 0.2298660008067393,
+        "reward_checkpoint010": 0.19191732221341187,
+        "reward_delta_from_checkpoint010": 0.03794867859332743,
+        "sensing_utility": 0.23853246725696858,
+        "sensing_utility_checkpoint010": 0.20065451496154996,
+        "sensing_utility_delta_from_checkpoint010": 0.037877952295418627,
+        "stay": false,
+        "stay_probability": 0.46195834118485885,
+        "stay_probability_checkpoint010": 0.45818376804012323
+      },
+      {
+        "action_hash": "a63c80590e58664fa47b8090ad1f3d6ebf50ad52208223ed6c00ac266c53b4f9",
+        "action_hash_checkpoint010": "69bafbd568e8de6f14422a01bd551f8ba1a6a06b238ba0252bc59456d2ccab55",
+        "communication_rate_checkpoint010_bps": 48114158.79965205,
+        "communication_rate_delta_from_checkpoint010_bps": 0.0,
+        "evaluation_state_id": 3,
+        "evaluation_valid": true,
+        "fairness_deficit_by_interval": [
+          0.0,
+          1.3568723394498635e-10
+        ],
+        "fairness_penalty_by_interval": [
+          0.0,
+          6.784361697249318e-12
+        ],
+        "identity_v8": true,
+        "invalid_log2_warning_count": 0,
+        "maximum_element_displacement_m": 0.0,
+        "mean_communication_rate_bps": 48114158.79965205,
+        "mean_element_displacement_m": 0.0,
+        "observation_hash": "880efaae71b64f8fa9a0d08566cbfa78c7ca63feebd900ada8e1f0782f8efc27",
+        "placement_hash": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+        "placement_hash_changed_from_checkpoint010": false,
+        "placement_hash_checkpoint010": "2177341df310469f2a6c200409d5be4b385891e482962f021274a2f81af743cc",
+        "q_abs_by_target_by_interval": [
+          [
+            0.24989216379770585,
+            0.29890664346395424,
+            5.380655661837758,
+            0.24989216325057834
+          ],
+          [
+            0.2468151864697626,
+            0.4315840874356559,
+            0.24681518529942872,
+            0.2468151853790007
+          ]
+        ],
+        "q_rel_by_target_by_interval": [
+          [
+            0.266401381123405,
+            0.23749980096798817,
+            0.23749980095520648,
+            0.25859817848976846
+          ],
+          [
+            0.24022811137182953,
+            0.23749880232703244,
+            0.2778870880943986,
+            0.24438095550887826
+          ]
+        ],
+        "raw_target_displacement_l2_normalized": 4.1004609911868313e-05,
+        "raw_target_max_abs_displacement_normalized": 3.2023658920188325e-06,
+        "reward": 0.2353714345644497,
+        "reward_checkpoint010": 0.2353714345644497,
+        "reward_delta_from_checkpoint010": 0.0,
+        "sensing_utility": 0.2426551619236017,
+        "sensing_utility_checkpoint010": 0.2426551619236017,
+        "sensing_utility_delta_from_checkpoint010": 0.0,
+        "stay": true,
+        "stay_probability": 0.6519129179608254,
+        "stay_probability_checkpoint010": 0.6370500267545695
+      }
+    ],
+    "state0_watch": {
+      "action_hash": "39fb0f3e320562ca3c1eb5349d0f85c3260130945894931ad9e07df57b38b097",
+      "action_hash_checkpoint010": "eeb4a9a034ab41ef561417bfdff6253330df2af04c870c41db4e89788a5767b3",
+      "communication_rate_checkpoint010_bps": 117054765.98245297,
+      "communication_rate_delta_from_checkpoint010_bps": -18075472.255130574,
+      "evaluation_state_id": 0,
+      "evaluation_valid": true,
+      "fairness_deficit_by_interval": [
+        0.0,
+        0.0
+      ],
+      "fairness_penalty_by_interval": [
+        0.0,
+        0.0
+      ],
+      "identity_v8": true,
+      "invalid_log2_warning_count": 0,
+      "maximum_element_displacement_m": 5.9244551011656404e-05,
+      "mean_communication_rate_bps": 98979293.7273224,
+      "mean_element_displacement_m": 3.4566223647944105e-05,
+      "observation_hash": "83ab5634b873a4e4e19f004ff5e4af76ee6d452b088798e9e5d243ce96cdd621",
+      "placement_hash": "caeed116c8f125e4cdd7101fec9cc97e8352e36803427068c0437ed3c51bf2aa",
+      "placement_hash_changed_from_checkpoint010": true,
+      "placement_hash_checkpoint010": "d8630335de40d3b41228fab4f7c31efdb8040dad58ba170d00f5c5fad8174b92",
+      "q_abs_by_target_by_interval": [
+        [
+          0.276264536482557,
+          47.560013907873405,
+          0.29200839002965073,
+          0.2762645365176071
+        ],
+        [
+          0.29273334209010343,
+          0.6151238119487097,
+          0.20911016370138943,
+          0.26643131358722283
+        ]
+      ],
+      "q_rel_by_target_by_interval": [
+        [
+          0.27139196360591716,
+          0.23749933645089272,
+          0.23749933648910218,
+          0.25360656467789017
+        ],
+        [
+          0.237498977129205,
+          0.23749897713169443,
+          0.2874987613187191,
+          0.23749897713785142
+        ]
+      ],
+      "raw_target_displacement_l2_normalized": 0.00016903953781412858,
+      "raw_target_max_abs_displacement_normalized": 1.3620492051562224e-05,
+      "reward": 0.2298660008067393,
+      "reward_checkpoint010": 0.19191732221341187,
+      "reward_delta_from_checkpoint010": 0.03794867859332743,
+      "sensing_utility": 0.23853246725696858,
+      "sensing_utility_checkpoint010": 0.20065451496154996,
+      "sensing_utility_delta_from_checkpoint010": 0.037877952295418627,
+      "stay": false,
+      "stay_probability": 0.46195834118485885,
+      "stay_probability_checkpoint010": 0.45818376804012323
+    }
+  },
+  "latest_valid_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "limitations": [
+    "The fixed eight-state physical panel is not a significance test.",
+    "The medium pilot does not establish convergence or policy superiority."
+  ],
+  "next_unattempted_update": 12,
+  "output_branch": "codex/identity-stage2-medium-pilot-011-020",
+  "partial_batch_audit": {
+    "actor_optimizer_steps": 0,
+    "all_checks_pass": true,
+    "checks": {
+      "all_packages_pass": true,
+      "continuation_chain_exact": true,
+      "exact_complete_package_count": true,
+      "exact_steps": true,
+      "no_historical_or_accepted_overlap": true,
+      "no_transaction_or_checkpoint_output": true,
+      "unique_transition_hashes": true
+    },
+    "complete_unconsumed_package_count": 3,
+    "critic_optimizer_steps": 0,
+    "expected_complete_batch_size": 4,
+    "failed_action_discarded": false,
+    "forbidden_outputs": {
+      "checkpoint": false,
+      "expected_identity": false,
+      "transaction_package": false,
+      "transaction_worker_result": false
+    },
+    "gae_attempted": false,
+    "global_steps": [
+      44,
+      45,
+      46
+    ],
+    "incomplete_batch_consumed": false,
+    "package_audits": [
+      {
+        "all_checks_pass": true,
+        "checks": {
+          "compact_links_exact_package": true,
+          "complete_pre_post_and_rng_state": true,
+          "duration_exact_and_masked": true,
+          "hard_gates_passed": true,
+          "identity_v8_every_interval": true,
+          "interval_provenance_complete": true,
+          "no_optimizer_or_gae_attachment": true,
+          "path_and_compact_exact": true,
+          "reward_done_bootstrap_present": true,
+          "sample_and_log_probability_present": true,
+          "schema_exact": true,
+          "solver_advisories_nonfatal": true,
+          "source_checkpoint_exact": true,
+          "source_checkpoint_hashes_exact": true,
+          "source_policy_and_critic_exact": true,
+          "transition_hash_exact": true,
+          "update_index_step_exact": true
+        },
+        "compact_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_000.json",
+        "compact_sha256": "c168e7ce37e9dea59fe51bb72af216c1e00feaff6c27b9481bd376468aec506b",
+        "global_step": 44,
+        "package_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_000.pkl",
+        "package_sha256": "6c6e70e4ad4fa655d109277c47578eace35b3941f1fadda3fdea7fafd6509a99",
+        "post_state_semantic_hash": "7a8e3007b5b0d23d9b72dfc3bfe39d547f057ae77c053bffc7a9cddb8e2ea4e7",
+        "pre_state_semantic_hash": "8530ca96a2178107de26716dfb309e1d4bb964056874aaac2d5a90831b510eee",
+        "transition_hash": "066c8c2dd5b0c7a92ef7a1d8908002510ed29e03be97dd8cab224494948c8590",
+        "transition_index": 0
+      },
+      {
+        "all_checks_pass": true,
+        "checks": {
+          "compact_links_exact_package": true,
+          "complete_pre_post_and_rng_state": true,
+          "duration_exact_and_masked": true,
+          "hard_gates_passed": true,
+          "identity_v8_every_interval": true,
+          "interval_provenance_complete": true,
+          "no_optimizer_or_gae_attachment": true,
+          "path_and_compact_exact": true,
+          "reward_done_bootstrap_present": true,
+          "sample_and_log_probability_present": true,
+          "schema_exact": true,
+          "solver_advisories_nonfatal": true,
+          "source_checkpoint_exact": true,
+          "source_checkpoint_hashes_exact": true,
+          "source_policy_and_critic_exact": true,
+          "transition_hash_exact": true,
+          "update_index_step_exact": true
+        },
+        "compact_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_001.json",
+        "compact_sha256": "16b73aff3ad5360858a17189cb93bb720330241a1a86940d4c1667821a1ee18e",
+        "global_step": 45,
+        "package_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_001.pkl",
+        "package_sha256": "715035350151ab27345802e25f634755ec130368c0d8794df2b1009ae31d37f4",
+        "post_state_semantic_hash": "a417faf948e57f47c894a969de834a8dc05b1885da20424194f99c58b14e1fbc",
+        "pre_state_semantic_hash": "7a8e3007b5b0d23d9b72dfc3bfe39d547f057ae77c053bffc7a9cddb8e2ea4e7",
+        "transition_hash": "92c1c4d1726ae45c9c82769ce1453f15608fa425f137dc0bff2c561d59089175",
+        "transition_index": 1
+      },
+      {
+        "all_checks_pass": true,
+        "checks": {
+          "compact_links_exact_package": true,
+          "complete_pre_post_and_rng_state": true,
+          "duration_exact_and_masked": true,
+          "hard_gates_passed": true,
+          "identity_v8_every_interval": true,
+          "interval_provenance_complete": true,
+          "no_optimizer_or_gae_attachment": true,
+          "path_and_compact_exact": true,
+          "reward_done_bootstrap_present": true,
+          "sample_and_log_probability_present": true,
+          "schema_exact": true,
+          "solver_advisories_nonfatal": true,
+          "source_checkpoint_exact": true,
+          "source_checkpoint_hashes_exact": true,
+          "source_policy_and_critic_exact": true,
+          "transition_hash_exact": true,
+          "update_index_step_exact": true
+        },
+        "compact_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_002.json",
+        "compact_sha256": "c9dfd054b843dcf664c2152048e3505e05200c7897fc94075a5965934916e3c1",
+        "global_step": 46,
+        "package_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_002.pkl",
+        "package_sha256": "74abc0855cec4132ec3d58f8984c955e110c7365365920b1df45ca8f0f73992d",
+        "post_state_semantic_hash": "ac79bea3f1518678d20f15a2abb1b17ff7cefb6f91bf5bd241aa56f23e3c772a",
+        "pre_state_semantic_hash": "a417faf948e57f47c894a969de834a8dc05b1885da20424194f99c58b14e1fbc",
+        "transition_hash": "3f1de62efd851e85dfec03edce6dc79eeefa54b5d6dfb5ea351282d3bd77ea26",
+        "transition_index": 2
+      }
+    ],
+    "replacement_action_collected": false,
+    "schema_version": "identity_stage2_partial_update012_audit_v1",
+    "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+    "transition_hashes": [
+      "066c8c2dd5b0c7a92ef7a1d8908002510ed29e03be97dd8cab224494948c8590",
+      "92c1c4d1726ae45c9c82769ce1453f15608fa425f137dc0bff2c561d59089175",
+      "3f1de62efd851e85dfec03edce6dc79eeefa54b5d6dfb5ea351282d3bd77ea26"
+    ],
+    "update": 12
+  },
+  "partial_unconsumed_batch_exists": true,
+  "pending_evaluation_checkpoint": null,
+  "policy_superiority_claimed": false,
+  "primary_classification": "FAIL_NUMERICAL_OR_SAFETY",
+  "remaining_wall_seconds": 38274.107545137405,
+  "resumable": false,
+  "resume_update": null,
+  "scheduled_evaluations_not_reached": [
+    12,
+    14,
+    16,
+    18,
+    20
+  ],
+  "schema_version": "identity_stage2_medium_pilot_011_020_v1",
+  "source_branch": "codex/policy-projection-diagnostic-007-010",
+  "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+  "source_checkpoint_010_unchanged": true,
+  "source_checkpoint_after": {
+    "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+    "eligible_for_automatic_selection": false,
+    "files": {
+      "continuous_layer1_g00000040_e0005_s00000.actor.npz": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.actor.npz",
+        "mtime_ns": 1785123828331288300,
+        "mtime_utc": "2026-07-27T03:43:48.331288+00:00",
+        "sha256": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+        "size_bytes": 7003204
+      },
+      "continuous_layer1_g00000040_e0005_s00000.critic.npz": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.critic.npz",
+        "mtime_ns": 1785123828343561600,
+        "mtime_utc": "2026-07-27T03:43:48.343562+00:00",
+        "sha256": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+        "size_bytes": 6016852
+      },
+      "continuous_layer1_g00000040_e0005_s00000.json": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.json",
+        "mtime_ns": 1785123828527955400,
+        "mtime_utc": "2026-07-27T03:43:48.527955+00:00",
+        "sha256": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+        "size_bytes": 21075
+      },
+      "continuous_layer1_g00000040_e0005_s00000.state.pkl": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.state.pkl",
+        "mtime_ns": 1785123828407529700,
+        "mtime_utc": "2026-07-27T03:43:48.407530+00:00",
+        "sha256": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167",
+        "size_bytes": 59965731
+      }
+    },
+    "output_directory": false,
+    "preexisting": true,
+    "source_learner": false
+  },
+  "source_checkpoint_audit": {
+    "all_checks_pass": true,
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+    "checkpoint_checks": {
+      "actor_counter_exact": true,
+      "checkpoint_file_hashes_exact": true,
+      "checkpoint_number_exact": true,
+      "checkpoint_provenance_exact": true,
+      "completed_global_step_exact": true,
+      "critic_counter_exact": true,
+      "environment_semantic_hash_exact": true,
+      "explicit_checkpoint_path": true,
+      "identity_basis_exact": true,
+      "identity_v8_exact": true,
+      "learner_and_optimizer_finite": true,
+      "metadata_rollout_empty": true,
+      "metadata_total_consumed_exact": true,
+      "next_global_step_exact": true,
+      "no_v7_or_whitened_metadata": true,
+      "numpy_rng_exact": true,
+      "optimizer_states_present": true,
+      "policy_rng_exact": true,
+      "python_rng_exact": true,
+      "rollout_empty": true,
+      "rollout_state_exact": true,
+      "rollout_total_consumed_exact": true,
+      "scheduler_calibration_exact": true,
+      "training_hashes_exact": true
+    },
+    "checks": {
+      "actor_counter_10": true,
+      "actor_optimizer_hash_exact": true,
+      "checkpoint_audit_passed": true,
+      "checkpoint_path_exact": true,
+      "consumed_40": true,
+      "critic_counter_10": true,
+      "critic_optimizer_hash_exact": true,
+      "diagnostic_checkpoint_protection": true,
+      "diagnostic_publication_branch_exact": true,
+      "file_hashes_exact": true,
+      "identity_v8": true,
+      "no_v7_or_whitened": true,
+      "rollout_empty": true
+    },
+    "environment_snapshot_semantic_hashes": {
+      "expected": "55a624d8d0488d66e342a817a719c3f5de3d4729759697763b6841efabba3134",
+      "loaded": "55a624d8d0488d66e342a817a719c3f5de3d4729759697763b6841efabba3134",
+      "stored": "55a624d8d0488d66e342a817a719c3f5de3d4729759697763b6841efabba3134"
+    },
+    "file_hashes": {
+      "actor": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+      "critic": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+      "metadata": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+      "state": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167"
+    },
+    "runtime_identity": {
+      "canonical_hbf_algorithm_mode": "fixed_analog_full_covariance_sensing_first",
+      "effective_hbf_algorithm_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+      "hbf_algorithm_hash_schema": "mode_specific_v8",
+      "hbf_execution_required": true,
+      "hbf_mode_source": "explicit_config",
+      "layer2_gap_input_mode": "predecision",
+      "legacy_normalized_config_hash": "5a9f495e6872018599c66b3034d992beff1d2ec0c5684b1feef48959f2a6d909",
+      "persisted_hbf_mode": "fixed_analog_full_covariance_sensing_first",
+      "realized_gap_schema_name": "covariance_semantic_realized_gap",
+      "realized_gap_schema_version": "v2",
+      "use_hbf": true
+    },
+    "training_hashes": {
+      "actor_optimizer_hash": "9479482f46ba0c48213c8d217b021049ce0a1684150a864e36a2b99d3f86a936",
+      "actor_optimizer_step": 10,
+      "actor_parameter_hash": "cd6d7e9ba8863c807d4d185153449aa6388eea90fa40216c484b9cfab35abb71",
+      "critic_optimizer_hash": "6a4d5ddd3bacc0c27d248f6bddbe2b25619379a5ff790b3f74c8d99cd214e14f",
+      "critic_optimizer_step": 10,
+      "critic_parameter_hash": "cb177b1610499fbf6d3ea94f0dfe676fa0536e6b3cd3a160bc438a464db66b87"
+    }
+  },
+  "source_checkpoint_before": {
+    "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+    "eligible_for_automatic_selection": false,
+    "files": {
+      "continuous_layer1_g00000040_e0005_s00000.actor.npz": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.actor.npz",
+        "mtime_ns": 1785123828331288300,
+        "mtime_utc": "2026-07-27T03:43:48.331288+00:00",
+        "sha256": "16bbb590ea0580d4fe52d974e83dd59c9148129c11734f927685777dbd832956",
+        "size_bytes": 7003204
+      },
+      "continuous_layer1_g00000040_e0005_s00000.critic.npz": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.critic.npz",
+        "mtime_ns": 1785123828343561600,
+        "mtime_utc": "2026-07-27T03:43:48.343562+00:00",
+        "sha256": "4e66beef0233fb51805c73d9de01e832418f5749c0b55bee54dc7618d4435199",
+        "size_bytes": 6016852
+      },
+      "continuous_layer1_g00000040_e0005_s00000.json": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.json",
+        "mtime_ns": 1785123828527955400,
+        "mtime_utc": "2026-07-27T03:43:48.527955+00:00",
+        "sha256": "28ac8abf74f9f97ae53a239164bb6512a85101dbb514f16d4e0e44e6e9c84677",
+        "size_bytes": 21075
+      },
+      "continuous_layer1_g00000040_e0005_s00000.state.pkl": {
+        "absolute_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010\\continuous_layer1_g00000040_e0005_s00000.state.pkl",
+        "mtime_ns": 1785123828407529700,
+        "mtime_utc": "2026-07-27T03:43:48.407530+00:00",
+        "sha256": "44d9a92bdbad6cc8b07cb3ccb55bafd14d5075b05940cfb0ae56cdcdf6b45167",
+        "size_bytes": 59965731
+      }
+    },
+    "output_directory": false,
+    "preexisting": true,
+    "source_learner": false
+  },
+  "source_commit": "4cb621b6e393e714c6ad00dfde8a4fbfbaf8b4c7",
+  "stop_reason": "RuntimeError: null HBF utility cannot enter on-policy rollout",
+  "terminal_failure_audit": {
+    "accepted_invalid_covariance_count": 0,
+    "all_checks_pass": true,
+    "checks": {
+      "failed_action_exact": true,
+      "failed_action_not_discarded": true,
+      "fallback_material_psd_failure_exact": true,
+      "no_replacement_or_consumption": true,
+      "null_hbf_utility_exact": true,
+      "optimizer_forbidden": true,
+      "primary_clarabel_svd_exact": true
+    },
+    "exception_message": "null HBF utility cannot enter on-policy rollout",
+    "exception_type": "RuntimeError",
+    "failed_interval_index": 1,
+    "failure_context_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\transition_packages\\update_012_transition_003_failure_context.json",
+    "failure_context_sha256": "047a4dd7774e86a50961d5cbc7d3bf1120655bc5e0c5a1239bfc8dda43a2f9fe",
+    "failure_summary_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\failed_transitions\\failure_000\\failure_summary.json",
+    "failure_summary_sha256": "0faab1d8bd45273ebf76710853e6c90faf39580238562bc405dd34adfb26dfb3",
+    "fallback_count": 1,
+    "fallback_minimum_eigenvalue": -1.317001909393735e-06,
+    "fallback_psd_acceptance_tolerance_effective": 4.784696342807458e-14,
+    "fallback_status": "fallback_candidate_material_psd_failure",
+    "first_failed_invariant": "psd_within_tolerance",
+    "global_step": 47,
+    "invalid_candidate_count": 1,
+    "pre_state_hash": "1aabb5c1fdc1b7d0294b1bc9bd2aa2e0396312f08a590da4fb07cb41674a719d",
+    "primary_solver": "CLARABEL",
+    "primary_solver_exception": "PanicException: SVD error: SVD(1)",
+    "retry_count": 0,
+    "schema_version": "identity_stage2_update012_terminal_failure_v1",
+    "solver_attempts_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012\\failed_transitions\\failure_000\\solver_attempts.json",
+    "solver_attempts_sha256": "aae08344807469a6ad0aee8652090c34b705666f491b984f718d8f4863ffe992",
+    "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+    "source_critic_hash": "cea0a5f7d0be0b4a9dee1c1f824ef360df5e760a2830ca50a065aab2d7d5d4b8",
+    "source_policy_hash": "7e63c0b095625b2a34af2c88591705050701fbb1db94b545137fd12345507a05",
+    "svd_count": 1,
+    "transition_index": 3,
+    "update": 12
+  },
+  "tests": {
+    "closeout_focused_validation": {
+      "collected": 43,
+      "command": ".venv\\Scripts\\python.exe -m pytest -q tests\\test_identity_stage2_medium_pilot_011_020.py tests\\test_identity_stage2_resume_update10.py tests\\test_identity_stage2_minipilot_008_010.py tests\\test_policy_projection_diagnostic_007_010.py",
+      "errors": 0,
+      "failed": 0,
+      "passed": 43,
+      "skipped": 0,
+      "warnings": 0,
+      "xfailed": 0
+    },
+    "collected": 637,
+    "command": ".venv\\Scripts\\python.exe -m pytest -ra --junitxml=runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\pytest_full_final.xml",
+    "errors": 0,
+    "failed": 0,
+    "full_suite_runs_after_early_stop": 1,
+    "junit": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\pytest_full_final.xml",
+    "passed": 633,
+    "passed_gate": true,
+    "returncode": 0,
+    "skip_reasons": [
+      "untracked rate-calibration audit artifact is unavailable",
+      "untracked final Tier-1 audit artifact is unavailable",
+      "untracked Tier-1 case manifest is unavailable",
+      "untracked historical pilot launcher is unavailable"
+    ],
+    "skipped": 4,
+    "wall_seconds": 702.058,
+    "warning_details": [
+      "CVXPY solution may be inaccurate in the explicit zero-power test",
+      "CVXPY nested-list Constant warning",
+      "Intentional synthetic invalid-log2 warning test"
+    ],
+    "warnings": 3,
+    "xfailed": 0
+  },
+  "update_21_attempted": false,
+  "updates": [
+    {
+      "accepted_invalid_covariance_count": 0,
+      "actor_gradient_norm": 2.9527522085188918,
+      "actor_loss": -0.09104181310536964,
+      "all_phase_mean_fairness_deficit": 1.1307269495415529e-11,
+      "all_phase_mean_fairness_penalty": 5.653634747707765e-13,
+      "checkpoint": "011",
+      "checkpoint_path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+      "checkpoint_reload_passed": true,
+      "checkpoint_reload_seconds": 0.19486960000358522,
+      "critic_gradient_norm": 3.295748858563951,
+      "critic_loss": 0.06805494706644406,
+      "critic_post_mse": 0.020381051855957455,
+      "critic_post_to_pre_mse_ratio": 0.14973967899834548,
+      "critic_pre_mse": 0.13610989413288813,
+      "duration_head_gradient_norm": 0.0,
+      "entropy": 0.643638900434827,
+      "full_actor_relative_delta": 0.0003951147364858476,
+      "full_critic_relative_delta": 0.018648973605118052,
+      "global_steps": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "maximum_element_displacement_m": 0.005617147155667312,
+      "maximum_user_queue_bits": 24370.869533691213,
+      "mean_communication_rate_bps": 71184196.14454883,
+      "mean_element_displacement_m": 0.0003535790071475399,
+      "mean_fairness_deficit": 0.0,
+      "mean_fairness_penalty": 0.0,
+      "mean_queue_bits": 10520.930863348429,
+      "mean_rollout_reward": 0.2648274064373368,
+      "mean_sensing_utility": 0.26484581902245885,
+      "mean_switching_time_seconds": 0.00014042867889168278,
+      "move_count": 1,
+      "on_policy_gate_passed": true,
+      "position_trunk_gradient_norm": 0.001623605600356074,
+      "position_trunk_relative_delta": 0.00020697616620083352,
+      "post_evaluation_seconds": 1416.060552699957,
+      "rollout_collection_seconds": 1426.901168900018,
+      "rollout_mean_combined_kl": 0.009399507675562285,
+      "solver_gate_passed": true,
+      "stage2_advisory_count": 8,
+      "stage2_fallback_count": 0,
+      "stage2_invalid_candidate_count": 0,
+      "stage2_retry_count": 0,
+      "stage2_svd_count": 0,
+      "stay_count": 3,
+      "total_arrived_bits": 528000.0,
+      "total_dropped_bits": 0.0,
+      "total_served_bits": 528863.5861261997,
+      "total_switching_energy_joules": 3.5104759732923444e-05,
+      "transaction_worker_seconds": 2.246426999976393,
+      "transition_hashes": [
+        "dbfbff5cd91de1e05dba41bbaa903cfb7be22d3eb3c86de4cc1458ba9f18d078",
+        "edac87f0cd3c0faccb8b02bd29fc6e49d94c138dafc2fd739f3ed23720514217",
+        "9afa95d8ec1722f922b8291fa9d4f96ebc37d57f1537b12425905a7facf09b17",
+        "2fbf70964fc9fb0b17404d153f64b34f1424bead927be2f18f28ee9cddc7e33d"
+      ],
+      "update": 11
+    }
+  ],
+  "wall_budget_seconds": 43200.0,
+  "wall_time_usage_seconds": 4925.892454862595
+}
