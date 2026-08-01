@@ -1,0 +1,380 @@
+{
+  "candidate_contract": {
+    "basis_name": "identity_zero_slack_static_block_equilibrated",
+    "candidate_contract_hash": "e52773c8195944763442a000c546005ba5f05c7f1c4ee1ca23c37a626ad867a8",
+    "constants": {
+      "eps64": 2.220446049250313e-16,
+      "hermitian_residual_multiplier": 1e-12,
+      "normalized_negative_eigenvalue_limit": 1e-07,
+      "normalized_negative_mass_limit": 2e-07,
+      "tau_abs": 1e-12,
+      "tau_cap_absolute": 1e-12,
+      "tau_cap_relative": 1e-07,
+      "tau_machine_multiplier": 1000.0,
+      "tau_solver_multiplier": 10.0
+    },
+    "eligibility_conditions": [
+      "tau_uncapped <= tau_cap",
+      "lambda_min >= -tau_uncapped",
+      "normalized_negative_eigenvalue <= 1e-7",
+      "normalized_negative_mass <= 2e-7",
+      "hermitian_residual <= 1e-12*max(1.0, frobenius_norm(W_H))"
+    ],
+    "formulas": {
+      "W_H": "(W + W^H) / 2",
+      "already_psd": "W_clean = W_H",
+      "eligible_cleaning": "V diag(max(lambda_i, 0)) V^H",
+      "residual_quality": "max(abs(primal_residual), abs(dual_residual), abs_gap/max(1.0, abs(mapped_objective)))",
+      "scale_W": "max(spectral_norm(W_H), abs(trace(W_H))/n, 1e-12)",
+      "tau_cap": "1e-7*scale_W + 1e-12",
+      "tau_machine": "1000*n*eps64*scale_W",
+      "tau_solver": "10*residual_quality*scale_W",
+      "tau_uncapped": "max(1e-12, tau_machine, tau_solver)"
+    },
+    "impact_gates": {
+      "absolute_sensing_utility_change": 1e-06,
+      "absolute_total_power_change_w": 1e-08,
+      "aggregate_relative_frobenius_correction": 1e-07,
+      "maximum_per_user_absolute_rate_change_bps": 1000.0,
+      "maximum_per_user_relative_rate_change": 1e-05
+    },
+    "mapping": [
+      "hermitian_symmetrization",
+      "uniform_block_eligibility_test",
+      "zero_clip_eligible_negative_eigenvalues"
+    ],
+    "placement": "after_inverse_mapping_before_factorization",
+    "schema_version": "mode_specific_v10_scaled_identity_psd_sanitized",
+    "solver_behavior": {
+      "fallback": false,
+      "result_selection": false,
+      "retry": false,
+      "scs_production": false
+    },
+    "status": "CANDIDATE_NOT_INSTALLED"
+  },
+  "candidate_schema_installed": false,
+  "checkpoint_011_aggregate_hash": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645",
+  "checkpoint_011_counters": {
+    "actor": 11,
+    "consumed": 44,
+    "critic": 11,
+    "rollout_size": 0
+  },
+  "checkpoint_012": "NOT_CREATED",
+  "checkpoint_012_evaluation": "NOT_RUN",
+  "claims": {
+    "convergence": false,
+    "policy_superiority": false
+  },
+  "complete_v10_canary": "NOT_RUN_AFTER_FORENSIC_FAILURE",
+  "existing_bundle_hashes_exact": 16,
+  "existing_independent_reconstructions_pass": 16,
+  "fresh_process_repeatability": "NOT_RUN_AFTER_FORENSIC_FAILURE",
+  "full_suite": {
+    "errors": 0,
+    "failures": 0,
+    "path": "runs\\layer1_continuous_16rf\\20260801_v10_psd_guard_fasttrack\\full_suite.junit.xml",
+    "skipped": 4,
+    "status": "PASS",
+    "tests": 684,
+    "time_seconds": 744.855
+  },
+  "historical_d2_audit": "80/80 numerical and 80/80 physical; not rerun",
+  "latest_valid_checkpoint": "runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "material_fallback_test": {
+    "historical_artifact_disposition": "REJECTED_UNCHANGED_UNCONSUMED",
+    "historical_minimum_eigenvalue": -0.0007771954305350767,
+    "historical_relative_minimum_eigenvalue": -0.2968292657208325,
+    "status": "NOT_RUN_AFTER_PHASE_D_FAILURE"
+  },
+  "migration_checkpoint_011_v10": "NOT_CREATED",
+  "native_solver_residual_records": 3,
+  "owned_block_rows": 96,
+  "pretraining_v10_baseline": "NOT_RUN",
+  "primary_classification": "FAIL_V10_PSD_SANITATION_MATERIAL",
+  "prospective_manifest_hash": "7bd38ce56d51c459ddffff77eb19800c71456857d910f2656a625bff08aa9feb",
+  "protected_source": {
+    "all_exact": true,
+    "checks": {
+      "checkpoint_011": {
+        "actual": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645",
+        "exact": true,
+        "expected": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645"
+      },
+      "d2_artifacts": {
+        "layer1_stage2_d2_case_results.csv": {
+          "actual": "2b8c6ca15265546485e76f3c4ccd9a1702b37503ada3331ee93c93f0a4a5fa03",
+          "exact": true,
+          "expected": "2b8c6ca15265546485e76f3c4ccd9a1702b37503ada3331ee93c93f0a4a5fa03"
+        },
+        "layer1_stage2_d2_corpus_manifest.json": {
+          "actual": "3dbf3d3e63a40e5f515a155b14a600421b1bb3630298905374a0c4a8a696e98e",
+          "exact": true,
+          "expected": "3dbf3d3e63a40e5f515a155b14a600421b1bb3630298905374a0c4a8a696e98e"
+        },
+        "layer1_stage2_d2_failure_cases.csv": {
+          "actual": "23de720a7e51c22efbe3cc111fc5f602647059b2f18e8826eb45c591607d7645",
+          "exact": true,
+          "expected": "23de720a7e51c22efbe3cc111fc5f602647059b2f18e8826eb45c591607d7645"
+        },
+        "layer1_stage2_d2_identity_comparison.csv": {
+          "actual": "f83e3ef17a173748248968b3c6c8054736cfe36568683c45eb5368c2aeab5461",
+          "exact": true,
+          "expected": "f83e3ef17a173748248968b3c6c8054736cfe36568683c45eb5368c2aeab5461"
+        },
+        "layer1_stage2_d2_repeatability.csv": {
+          "actual": "0a03f04f07a8c8b56c33e90f4113f28eaab82d38ece777c497324f74026154ab",
+          "exact": true,
+          "expected": "0a03f04f07a8c8b56c33e90f4113f28eaab82d38ece777c497324f74026154ab"
+        },
+        "layer1_stage2_d2_scaling_statistics.csv": {
+          "actual": "64aa47f6030fbacdb07af8d9d682f3e43f4fd6c73144d0f28b93317c1ec00a6e",
+          "exact": true,
+          "expected": "64aa47f6030fbacdb07af8d9d682f3e43f4fd6c73144d0f28b93317c1ec00a6e"
+        },
+        "layer1_stage2_d2_static_scaling_audit.md": {
+          "actual": "c181aa5379f75ea3e9592abaeb5fe258166f30cd33ae31c3d6823781c314e8af",
+          "exact": true,
+          "expected": "c181aa5379f75ea3e9592abaeb5fe258166f30cd33ae31c3d6823781c314e8af"
+        },
+        "layer1_stage2_d2_static_scaling_audit_summary.json": {
+          "actual": "31245cb23e1cf2dceb39bcd2d79d6db591377f93deb090774b7275de416f87df",
+          "exact": true,
+          "expected": "31245cb23e1cf2dceb39bcd2d79d6db591377f93deb090774b7275de416f87df"
+        },
+        "layer1_stage2_v9_candidate_contract.json": {
+          "actual": "fa47fdd248337ea803b22143cd9f879564bb4ae124f283ce845ebd5970fd0f68",
+          "exact": true,
+          "expected": "fa47fdd248337ea803b22143cd9f879564bb4ae124f283ce845ebd5970fd0f68"
+        }
+      },
+      "old_v8_update_012": {
+        "actual": "ec0a5297ce96692c0066742c79c5ad1a72f7f13fe232649dae86420cf0ab7708",
+        "exact": true,
+        "expected": "ec0a5297ce96692c0066742c79c5ad1a72f7f13fe232649dae86420cf0ab7708"
+      },
+      "step47_artifacts": {
+        "layer1_stage2_step47_canonical_stats.csv": {
+          "actual": "4d02fedbc92f784d95357e61f47149959c20dff0d3b03f478a953bd3b9d3c8d6",
+          "exact": true,
+          "expected": "4d02fedbc92f784d95357e61f47149959c20dff0d3b03f478a953bd3b9d3c8d6"
+        },
+        "layer1_stage2_step47_fallback_psd_audit.csv": {
+          "actual": "6bbbcf5d568a6596dff12d61078e58b35684fce3806600850650cd2def8a153f",
+          "exact": true,
+          "expected": "6bbbcf5d568a6596dff12d61078e58b35684fce3806600850650cd2def8a153f"
+        },
+        "layer1_stage2_step47_replay_manifest.json": {
+          "actual": "89f03edf523488ddc35ec5e0b72d972a16a65c4a6d2a6e47346b5a36821f8635",
+          "exact": true,
+          "expected": "89f03edf523488ddc35ec5e0b72d972a16a65c4a6d2a6e47346b5a36821f8635"
+        },
+        "layer1_stage2_step47_solver_arms.csv": {
+          "actual": "c5a8657e413e13421450f7978195c99585c94c9a6998fc6455ba29e93281bfe4",
+          "exact": true,
+          "expected": "c5a8657e413e13421450f7978195c99585c94c9a6998fc6455ba29e93281bfe4"
+        },
+        "layer1_stage2_step47_svd_forensic.md": {
+          "actual": "63d8293aee678aaa77ea18a9da8ebfc55c797833be8e42543c589da37712844f",
+          "exact": true,
+          "expected": "63d8293aee678aaa77ea18a9da8ebfc55c797833be8e42543c589da37712844f"
+        },
+        "layer1_stage2_step47_svd_forensic_summary.json": {
+          "actual": "ae074aa02dea46c8360faaffecb9e7592bf0efb11e0d28fa5dd225d2084d882f",
+          "exact": true,
+          "expected": "ae074aa02dea46c8360faaffecb9e7592bf0efb11e0d28fa5dd225d2084d882f"
+        }
+      },
+      "v9_fasttrack_artifacts": {
+        "layer1_stage2_v8_retired_update12_manifest.json": {
+          "actual": "943e1bd925197b44252001e49fa1792d85f9071a2e00dd07a3153d92469f9067",
+          "exact": true,
+          "expected": "943e1bd925197b44252001e49fa1792d85f9071a2e00dd07a3153d92469f9067"
+        },
+        "layer1_stage2_v9_checkpoint012_evaluation.csv": {
+          "actual": "e041bee4df0f3e2b0fe42eacf745e2c4ddd4bb4fb4007f1d0e3027bed4ff7f23",
+          "exact": true,
+          "expected": "e041bee4df0f3e2b0fe42eacf745e2c4ddd4bb4fb4007f1d0e3027bed4ff7f23"
+        },
+        "layer1_stage2_v9_fasttrack_update12.md": {
+          "actual": "52ea26e1573d7deee8e23770f2a09db0ec03c64479a36642cd6f0be546b09dad",
+          "exact": true,
+          "expected": "52ea26e1573d7deee8e23770f2a09db0ec03c64479a36642cd6f0be546b09dad"
+        },
+        "layer1_stage2_v9_fasttrack_update12_summary.json": {
+          "actual": "02ef8d25a7484af7c82ea0ee1a9e13f7e07ae4a6b254b59eb6c7bea13063b4fc",
+          "exact": true,
+          "expected": "02ef8d25a7484af7c82ea0ee1a9e13f7e07ae4a6b254b59eb6c7bea13063b4fc"
+        },
+        "layer1_stage2_v9_migration_contract.json": {
+          "actual": "d4805e4638b52e67bd82de05e426f433ab7318eb903ad7d240aadc5a26749a3d",
+          "exact": true,
+          "expected": "d4805e4638b52e67bd82de05e426f433ab7318eb903ad7d240aadc5a26749a3d"
+        },
+        "layer1_stage2_v9_prospective_case_results.csv": {
+          "actual": "5a9fa0d0f3a40d2dd2c174dd70028c4974a8011f692829948db96dbcecb5f3eb",
+          "exact": true,
+          "expected": "5a9fa0d0f3a40d2dd2c174dd70028c4974a8011f692829948db96dbcecb5f3eb"
+        },
+        "layer1_stage2_v9_prospective_manifest.json": {
+          "actual": "a2ba1d71c34487022d5141f23ffd741dcca88ec547dbad2d11b530b4eb74b52f",
+          "exact": true,
+          "expected": "a2ba1d71c34487022d5141f23ffd741dcca88ec547dbad2d11b530b4eb74b52f"
+        },
+        "layer1_stage2_v9_prospective_reconstruction.csv": {
+          "actual": "49c1549ce6de18c07ed59f0cbbab2d12e4968d126d81c0aa5759252140afaa91",
+          "exact": true,
+          "expected": "49c1549ce6de18c07ed59f0cbbab2d12e4968d126d81c0aa5759252140afaa91"
+        },
+        "layer1_stage2_v9_repeatability.csv": {
+          "actual": "8d4a8200dbbecaa175fef9aaeb2a8968e4f9e0e30775b3aeadd58f681e5459a3",
+          "exact": true,
+          "expected": "8d4a8200dbbecaa175fef9aaeb2a8968e4f9e0e30775b3aeadd58f681e5459a3"
+        },
+        "layer1_stage2_v9_update12_transitions.csv": {
+          "actual": "8edfd78eba24f39671d061e43cb54a7a90b9b81158a038e32071717a6002c429",
+          "exact": true,
+          "expected": "8edfd78eba24f39671d061e43cb54a7a90b9b81158a038e32071717a6002c429"
+        }
+      },
+      "v9_prospective_bundles": {
+        "V9_FROZEN_0_I0.pkl": {
+          "actual": "ee5a20fd9540b4e7875341eca9ffe21e06372dd44b7ed862f6708999086cd8ea",
+          "exact": true,
+          "expected": "ee5a20fd9540b4e7875341eca9ffe21e06372dd44b7ed862f6708999086cd8ea"
+        },
+        "V9_FROZEN_0_I1.pkl": {
+          "actual": "daad533ca6d5cf4908210805acdab4be30f3f6921d5a97a676ce5f842b299ed7",
+          "exact": true,
+          "expected": "daad533ca6d5cf4908210805acdab4be30f3f6921d5a97a676ce5f842b299ed7"
+        },
+        "V9_FROZEN_1_I0.pkl": {
+          "actual": "6221396319188636b33756c3a7e936e2b696e22e9ed0a83f36de80176de7effe",
+          "exact": true,
+          "expected": "6221396319188636b33756c3a7e936e2b696e22e9ed0a83f36de80176de7effe"
+        },
+        "V9_FROZEN_1_I1.pkl": {
+          "actual": "2335f1294cdd89c2f5c0351bb5b55e63b988e0b380831615ac2e7e43aa842d9b",
+          "exact": true,
+          "expected": "2335f1294cdd89c2f5c0351bb5b55e63b988e0b380831615ac2e7e43aa842d9b"
+        },
+        "V9_FROZEN_2_I0.pkl": {
+          "actual": "9b358bac20abe0044c0399b8080e35ba627911ba93ece6fd745121f37e39c699",
+          "exact": true,
+          "expected": "9b358bac20abe0044c0399b8080e35ba627911ba93ece6fd745121f37e39c699"
+        },
+        "V9_FROZEN_2_I1.pkl": {
+          "actual": "f05866d3f85f7e4b5acd6aad7b3dc458a2657de83b740e47b9934913f11df27b",
+          "exact": true,
+          "expected": "f05866d3f85f7e4b5acd6aad7b3dc458a2657de83b740e47b9934913f11df27b"
+        },
+        "V9_FROZEN_3_I0.pkl": {
+          "actual": "6d9c9c882619cba814ee7596ec4d6fafca0421e2d77be33d6432e644c6248776",
+          "exact": true,
+          "expected": "6d9c9c882619cba814ee7596ec4d6fafca0421e2d77be33d6432e644c6248776"
+        },
+        "V9_FROZEN_3_I1.pkl": {
+          "actual": "f4a8012c4e462ff4f745e69287c71e7f582d3cbb675077ceeda72da492abbd97",
+          "exact": true,
+          "expected": "f4a8012c4e462ff4f745e69287c71e7f582d3cbb675077ceeda72da492abbd97"
+        },
+        "V9_HELDOUT_1000_I0.pkl": {
+          "actual": "f384d0ca1d22a5f99defef37dce4c5400d8687c88e206d01d1063139d63369ff",
+          "exact": true,
+          "expected": "f384d0ca1d22a5f99defef37dce4c5400d8687c88e206d01d1063139d63369ff"
+        },
+        "V9_HELDOUT_1000_I1.pkl": {
+          "actual": "2c89e2770779880f467132838c3d217de7522f9bf0393374e9ac1ddbf2facea6",
+          "exact": true,
+          "expected": "2c89e2770779880f467132838c3d217de7522f9bf0393374e9ac1ddbf2facea6"
+        },
+        "V9_HELDOUT_1001_I0.pkl": {
+          "actual": "b64ec00c6cb7604101efcae6f19c11d2eb7a91403d8d103d036669183019c87e",
+          "exact": true,
+          "expected": "b64ec00c6cb7604101efcae6f19c11d2eb7a91403d8d103d036669183019c87e"
+        },
+        "V9_HELDOUT_1001_I1.pkl": {
+          "actual": "76664402e558a268a0c170aa1064a3355883f45ebc2641820a42b4380634c837",
+          "exact": true,
+          "expected": "76664402e558a268a0c170aa1064a3355883f45ebc2641820a42b4380634c837"
+        },
+        "V9_HELDOUT_1002_I0.pkl": {
+          "actual": "2b155328e494cb32a9345c723b1194c5e762eff005fba6cf0c103fa416440ed6",
+          "exact": true,
+          "expected": "2b155328e494cb32a9345c723b1194c5e762eff005fba6cf0c103fa416440ed6"
+        },
+        "V9_HELDOUT_1002_I1.pkl": {
+          "actual": "f2f88b36cb52d50c78d8e8360d216ee5a9b2ee496f9616c79372dc164c0ef5b8",
+          "exact": true,
+          "expected": "f2f88b36cb52d50c78d8e8360d216ee5a9b2ee496f9616c79372dc164c0ef5b8"
+        },
+        "V9_HELDOUT_1003_I0.pkl": {
+          "actual": "e9ecfa2675aae4fae88a48775d359589842b19154b9300c7f0598bbb5e9b159d",
+          "exact": true,
+          "expected": "e9ecfa2675aae4fae88a48775d359589842b19154b9300c7f0598bbb5e9b159d"
+        },
+        "V9_HELDOUT_1003_I1.pkl": {
+          "actual": "9b208ead3e45f5d705f847736dfc773c6e7a00b2c0500d761c1886aba21dee32",
+          "exact": true,
+          "expected": "9b208ead3e45f5d705f847736dfc773c6e7a00b2c0500d761c1886aba21dee32"
+        }
+      }
+    }
+  },
+  "remaining_eight_generation": "NOT_RUN_AFTER_FORENSIC_FAILURE",
+  "runtime_seconds": 3.0433831999544054,
+  "sanitation_applied": false,
+  "sanitation_impact_gates": "NOT_APPLICABLE_INELIGIBLE",
+  "schema_version": "layer1_stage2_v10_psd_guard_closeout_v1",
+  "secondary_recommendation": "HOLD_FOR_PSD_CONTRACT_REVISION",
+  "source_branch": "codex/stage2-v9-fasttrack-update12",
+  "source_commit": "48871084fdc1882e5e42edb3911b6ec8e3f76daa",
+  "step47_production_equivalence": "NOT_RUN_AFTER_FORENSIC_FAILURE",
+  "three_case_forensic": [
+    {
+      "case_id": "V9_FROZEN_3_I0",
+      "contract_pass": false,
+      "eligible_blocks": 21,
+      "impact_gate_status": "NOT_APPLICABLE_INELIGIBLE",
+      "ineligible_blocks": 11,
+      "maximum_normalized_negative_eigenvalue": 0.0319168621933251,
+      "maximum_normalized_negative_mass": 0.0319168621933251,
+      "maximum_tau_uncapped_to_cap_ratio": 8.156089732598021,
+      "minimum_eigenvalue": -6.330239278045629e-10,
+      "owned_blocks": 32,
+      "sanitation_applied": false
+    },
+    {
+      "case_id": "V9_HELDOUT_1000_I1",
+      "contract_pass": false,
+      "eligible_blocks": 22,
+      "impact_gate_status": "NOT_APPLICABLE_INELIGIBLE",
+      "ineligible_blocks": 10,
+      "maximum_normalized_negative_eigenvalue": 2.0943090648308038e-09,
+      "maximum_normalized_negative_mass": 2.0943090648308038e-09,
+      "maximum_tau_uncapped_to_cap_ratio": 2.2198870241659265,
+      "minimum_eigenvalue": -2.099569590108394e-10,
+      "owned_blocks": 32,
+      "sanitation_applied": false
+    },
+    {
+      "case_id": "V9_HELDOUT_1003_I0",
+      "contract_pass": false,
+      "eligible_blocks": 20,
+      "impact_gate_status": "NOT_APPLICABLE_INELIGIBLE",
+      "ineligible_blocks": 12,
+      "maximum_normalized_negative_eigenvalue": 4.2715055042772196e-08,
+      "maximum_normalized_negative_mass": 4.2715055042772196e-08,
+      "maximum_tau_uncapped_to_cap_ratio": 4.955298772744944,
+      "minimum_eigenvalue": -1.410127497263048e-09,
+      "owned_blocks": 32,
+      "sanitation_applied": false
+    }
+  ],
+  "unconsumed_v10_batch_exists": false,
+  "update12": "NOT_COLLECTED_OR_OPTIMIZED",
+  "update13_attempted": false,
+  "update13_authorized": false,
+  "work_branch": "codex/stage2-v10-psd-guard-update12"
+}

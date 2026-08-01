@@ -1,0 +1,7 @@
+{
+  "learner_optimizer_rng_environment_preservation": "NOT_APPLICABLE_NO_MIGRATION",
+  "source_checkpoint": "runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "source_checkpoint_hash": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645",
+  "status": "NOT_CREATED_AFTER_FORENSIC_FAILURE",
+  "target_checkpoint": null
+}

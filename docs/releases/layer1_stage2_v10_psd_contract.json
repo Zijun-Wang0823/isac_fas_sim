@@ -1,0 +1,54 @@
+{
+  "basis_name": "identity_zero_slack_static_block_equilibrated",
+  "candidate_contract_hash": "e52773c8195944763442a000c546005ba5f05c7f1c4ee1ca23c37a626ad867a8",
+  "constants": {
+    "eps64": 2.220446049250313e-16,
+    "hermitian_residual_multiplier": 1e-12,
+    "normalized_negative_eigenvalue_limit": 1e-07,
+    "normalized_negative_mass_limit": 2e-07,
+    "tau_abs": 1e-12,
+    "tau_cap_absolute": 1e-12,
+    "tau_cap_relative": 1e-07,
+    "tau_machine_multiplier": 1000.0,
+    "tau_solver_multiplier": 10.0
+  },
+  "eligibility_conditions": [
+    "tau_uncapped <= tau_cap",
+    "lambda_min >= -tau_uncapped",
+    "normalized_negative_eigenvalue <= 1e-7",
+    "normalized_negative_mass <= 2e-7",
+    "hermitian_residual <= 1e-12*max(1.0, frobenius_norm(W_H))"
+  ],
+  "formulas": {
+    "W_H": "(W + W^H) / 2",
+    "already_psd": "W_clean = W_H",
+    "eligible_cleaning": "V diag(max(lambda_i, 0)) V^H",
+    "residual_quality": "max(abs(primal_residual), abs(dual_residual), abs_gap/max(1.0, abs(mapped_objective)))",
+    "scale_W": "max(spectral_norm(W_H), abs(trace(W_H))/n, 1e-12)",
+    "tau_cap": "1e-7*scale_W + 1e-12",
+    "tau_machine": "1000*n*eps64*scale_W",
+    "tau_solver": "10*residual_quality*scale_W",
+    "tau_uncapped": "max(1e-12, tau_machine, tau_solver)"
+  },
+  "impact_gates": {
+    "absolute_sensing_utility_change": 1e-06,
+    "absolute_total_power_change_w": 1e-08,
+    "aggregate_relative_frobenius_correction": 1e-07,
+    "maximum_per_user_absolute_rate_change_bps": 1000.0,
+    "maximum_per_user_relative_rate_change": 1e-05
+  },
+  "mapping": [
+    "hermitian_symmetrization",
+    "uniform_block_eligibility_test",
+    "zero_clip_eligible_negative_eigenvalues"
+  ],
+  "placement": "after_inverse_mapping_before_factorization",
+  "schema_version": "mode_specific_v10_scaled_identity_psd_sanitized",
+  "solver_behavior": {
+    "fallback": false,
+    "result_selection": false,
+    "retry": false,
+    "scs_production": false
+  },
+  "status": "CANDIDATE_NOT_INSTALLED"
+}

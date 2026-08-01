@@ -1234,7 +1234,11 @@ def migrate_continuous_checkpoint_hbf_implementation(
         ),
         "hbf_algorithm_hash_schema": str(runtime["hbf_algorithm_hash_schema"]),
         "realized_gap_schema_version": str(runtime["realized_gap_schema_version"]),
-        **{key: str(runtime[key]) for key in STAGE2_RUNTIME_IDENTITY_FIELDS},
+        **{
+            key: str(runtime[key])
+            for key in STAGE2_RUNTIME_IDENTITY_FIELDS
+            if key in runtime
+        },
     }
     if target_runtime["effective_hbf_algorithm_hash"] == expected_source_hbf_hash:
         raise ValueError("HBF migration target implementation is unchanged")

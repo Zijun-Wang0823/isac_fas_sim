@@ -1,0 +1,6 @@
+{
+  "diagnostic_v9_bundles": "DIAGNOSTIC_ONLY_NEVER_ENTERED_TRAINING",
+  "old_v8_update12": "SOURCE_PROTECTED_AND_UNCONSUMED",
+  "status": "NOT_EXECUTED_AFTER_FORENSIC_FAILURE",
+  "v10_training_retirement_manifest_created": false
+}
