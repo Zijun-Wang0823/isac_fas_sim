@@ -187,6 +187,149 @@ def deterministic_static_diagonal_equilibration(
     }
 
 
+def cone_block_scaling_audit(
+    cone_labels: list[str], row_scale: np.ndarray
+) -> dict[str, Any]:
+    """Verify that every complete labeled cone block has one positive scale."""
+
+    labels = np.asarray(cone_labels, dtype=object)
+    scale = np.asarray(row_scale, dtype=float).ravel()
+    if labels.size != scale.size:
+        raise ValueError("cone labels and row scales have different lengths")
+    rows: list[dict[str, Any]] = []
+    for label in dict.fromkeys(cone_labels):
+        selected = scale[labels == label]
+        unique = np.unique(selected)
+        rows.append(
+            {
+                "label": label,
+                "row_count": int(selected.size),
+                "scale": None if unique.size != 1 else float(unique[0]),
+                "finite": bool(np.all(np.isfinite(selected))),
+                "strictly_positive": bool(np.all(selected > 0.0)),
+                "uniform_within_block": bool(unique.size == 1),
+            }
+        )
+    checks = {
+        "row_count_exact": int(labels.size) == int(scale.size),
+        "all_finite": bool(np.all(np.isfinite(scale))),
+        "all_strictly_positive": bool(np.all(scale > 0.0)),
+        "uniform_within_every_block": all(
+            row["uniform_within_block"] for row in rows
+        ),
+    }
+    return {
+        "checks": checks,
+        "all_checks_pass": all(checks.values()),
+        "blocks": rows,
+    }
+
+
+def algebraic_equivalence_audit(
+    matrix: sp.spmatrix,
+    rhs: np.ndarray,
+    objective: np.ndarray,
+    cone_labels: list[str],
+    scaled_variable: np.ndarray,
+    scaled_slack: np.ndarray,
+    *,
+    absolute_tolerance: float = 1.0e-10,
+    relative_tolerance: float = 1.0e-10,
+) -> dict[str, Any]:
+    """Check the bidirectional D2 variable, slack, and objective mapping."""
+
+    A = sp.csr_matrix(matrix)
+    b = np.asarray(rhs, dtype=float).ravel()
+    c = np.asarray(objective, dtype=float).ravel()
+    z = np.asarray(scaled_variable, dtype=float).ravel()
+    s_scaled = np.asarray(scaled_slack, dtype=float).ravel()
+    scaling = deterministic_static_diagonal_equilibration(
+        A, b, c, cone_labels
+    )
+    d = np.asarray(scaling["column_scale"], dtype=float)
+    e = np.asarray(scaling["row_scale"], dtype=float)
+    if z.size != d.size or s_scaled.size != e.size:
+        raise ValueError("synthetic witness has the wrong dimensions")
+    x = d * z
+    s = s_scaled / e
+    original_equation = np.asarray(A @ x).ravel() + s
+    scaled_equation = (
+        np.asarray(scaling["matrix"] @ z).ravel() + s_scaled
+    )
+    mapped_original = e * original_equation
+    original_objective = float(c @ x)
+    scaled_objective = float(np.asarray(scaling["objective"]) @ z)
+
+    def residual(left: np.ndarray, right: np.ndarray) -> dict[str, float]:
+        delta = np.asarray(left, dtype=float) - np.asarray(right, dtype=float)
+        absolute = float(np.max(np.abs(delta), initial=0.0))
+        denominator = max(
+            float(np.max(np.abs(right), initial=0.0)), 1.0e-300
+        )
+        return {"absolute": absolute, "relative": absolute / denominator}
+
+    forward = residual(scaled_equation, e * b)
+    bidirectional = residual(scaled_equation, mapped_original)
+    inverse_variable = residual(x / d, z)
+    inverse_slack = residual(e * s, s_scaled)
+    objective_residual = abs(original_objective - scaled_objective)
+    objective_relative = objective_residual / max(
+        abs(original_objective), abs(scaled_objective), 1.0e-300
+    )
+    block_audit = cone_block_scaling_audit(cone_labels, e)
+    checks = {
+        "column_scale_finite_positive": bool(
+            np.all(np.isfinite(d)) and np.all(d > 0.0)
+        ),
+        "row_scale_finite_positive": bool(
+            np.all(np.isfinite(e)) and np.all(e > 0.0)
+        ),
+        "D_invertible": bool(np.all(d > 0.0)),
+        "E_invertible": bool(np.all(e > 0.0)),
+        "cone_blocks_preserved": block_audit["all_checks_pass"],
+        "forward_equation_exact": (
+            forward["absolute"] <= absolute_tolerance
+            or forward["relative"] <= relative_tolerance
+        ),
+        "bidirectional_equation_exact": (
+            bidirectional["absolute"] <= absolute_tolerance
+            or bidirectional["relative"] <= relative_tolerance
+        ),
+        "variable_inverse_exact": (
+            inverse_variable["absolute"] <= absolute_tolerance
+            or inverse_variable["relative"] <= relative_tolerance
+        ),
+        "slack_inverse_exact": (
+            inverse_slack["absolute"] <= absolute_tolerance
+            or inverse_slack["relative"] <= relative_tolerance
+        ),
+        "objective_mapping_exact": (
+            objective_residual <= absolute_tolerance
+            or objective_relative <= relative_tolerance
+        ),
+    }
+    return {
+        "checks": checks,
+        "all_checks_pass": all(checks.values()),
+        "forward_equation_residual": forward,
+        "bidirectional_equation_residual": bidirectional,
+        "variable_inverse_residual": inverse_variable,
+        "slack_inverse_residual": inverse_slack,
+        "objective_absolute_residual": objective_residual,
+        "objective_relative_residual": objective_relative,
+        "original_objective": original_objective,
+        "scaled_objective": scaled_objective,
+        "cone_block_audit": block_audit,
+        "scaling_hashes": {
+            "column": scaling["column_scale_hash"],
+            "row": scaling["row_scale_hash"],
+            "A": scaling["scaled_A_semantic_hash"],
+            "b": scaling["scaled_b_hash"],
+            "c": scaling["scaled_c_hash"],
+        },
+    }
+
+
 def _runtime_versions() -> dict[str, Any]:
     try:
         captured = StringIO()
@@ -216,7 +359,8 @@ def _cone_row_labels(dims: Any, row_count: int) -> list[str]:
 
     extend("zero", int(dims.zero))
     extend("nonnegative", int(dims.nonneg))
-    extend("exponential", 3 * int(dims.exp))
+    for index in range(int(dims.exp)):
+        extend(f"exponential_{index}", 3)
     for index, size in enumerate(dims.soc):
         extend(f"soc_{index}", int(size))
     for index, size in enumerate(dims.psd):

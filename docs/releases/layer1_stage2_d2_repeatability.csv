@@ -1,0 +1,8 @@
+all_hard_valid,available,case_id,mapped_dimensions_identical,minimum_eigenvalue_range,objective_range,process_ids,rate_by_user_variability,reason,repeatability_pass,role,scaling_hashes_identical,sensing_range,total_power_range_w
+True,True,STEP47,True,0.0,0.0,"[44044,18168,52824]","[0.0,0.0,0.0,0.0,0.0,0.0]",,True,step47,True,0.0,0.0
+True,True,BASIS_F,True,0.0,0.0,"[33392,8048,45572]","[0.0,0.0,0.0,0.0,0.0,0.0]",,True,historical_F,True,0.0,0.0
+True,True,BASIS_H08,True,0.0,0.0,"[18736,36628,27468]","[0.0,0.0,0.0,0.0,0.0,0.0]",,True,median_scale_identity_success,True,0.0,0.0
+True,True,BASIS_H05,True,0.0,0.0,"[11484,42748,53100]","[0.0,0.0,0.0,0.0,0.0,0.0]",,True,p90_scale_identity_success,True,0.0,0.0
+True,True,U05_G019_T03_SW,True,0.0,0.0,"[48660,8548,51076]","[0.0,0.0,0.0,0.0,0.0,0.0]",,True,switching_service,True,0.0,0.0
+,False,,,,,,,no complete direct Stage-2 reconstruction artifact persisted,False,frozen_panel,,,
+,False,,,,,,,no complete direct Stage-2 reconstruction artifact persisted,False,heldout_panel,,,

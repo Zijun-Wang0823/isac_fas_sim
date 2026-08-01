@@ -1,0 +1,855 @@
+{
+  "algebraic_equivalence": {
+    "absolute_tolerance": 1e-10,
+    "passes": true,
+    "relative_tolerance": 1e-10
+  },
+  "all_reached_cases_numerical_pass": true,
+  "all_reached_cases_physical_pass": true,
+  "audit_establishes_convergence_or_policy_superiority": false,
+  "available_repeatability_pass": true,
+  "candidate_remains_eligible_for_migration": false,
+  "checkpoint_011": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "checkpoint_011_audit": {
+    "all_checks_pass": true,
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+    "checkpoint_lineage_source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260726_identity_stage2_resumed_update_010_retry01\\update_010\\checkpoint_010",
+    "checkpoint_root_source_commit": "4cb621b6e393e714c6ad00dfde8a4fbfbaf8b4c7",
+    "checks": {
+      "actor_counter_exact": true,
+      "checkpoint_file_hashes_exact": true,
+      "checkpoint_number_exact": true,
+      "checkpoint_provenance_exact": true,
+      "completed_global_step_exact": true,
+      "critic_counter_exact": true,
+      "environment_semantic_hash_exact": true,
+      "explicit_checkpoint_path": true,
+      "identity_basis_exact": true,
+      "identity_v8_exact": true,
+      "learner_and_optimizer_finite": true,
+      "metadata_rollout_empty": true,
+      "metadata_total_consumed_exact": true,
+      "next_global_step_exact": true,
+      "no_v7_or_whitened_metadata": true,
+      "numpy_rng_exact": true,
+      "optimizer_states_present": true,
+      "policy_rng_exact": true,
+      "python_rng_exact": true,
+      "rollout_empty": true,
+      "rollout_state_exact": true,
+      "rollout_total_consumed_exact": true,
+      "scheduler_calibration_exact": true,
+      "training_hashes_exact": true
+    },
+    "environment_snapshot_semantic_hashes": {
+      "expected": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68",
+      "loaded": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68",
+      "stored": "06d17935a76a943e4bf29f3fb38ea8fdf005b7431333bf44a085d728f23a6a68"
+    },
+    "explicit_source_commit": "8fdfd17b52674eaab3d4f5751627a57a537fbba6",
+    "file_hashes": {
+      "actor": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+      "critic": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+      "metadata": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+      "state": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8"
+    },
+    "forensic_source_commit_is_descendant_publication": true,
+    "learner_state": {
+      "actor_optimizer_hash": "7f1b1581463963ced27e3bb6535a63b8cad96e4bc3a07e2b955507e5e8514bb6",
+      "actor_optimizer_step": 11,
+      "actor_parameter_hash": "7e63c0b095625b2a34af2c88591705050701fbb1db94b545137fd12345507a05",
+      "actor_parameter_l2_norm": 22.357756830518998,
+      "actor_parameter_max_abs": 6.238424590541382,
+      "all_finite": true,
+      "critic_optimizer_hash": "930e899ec73b0c26173d58f3ef4627066b07013f4b6c3aa70a3651219e8aa932",
+      "critic_optimizer_step": 11,
+      "critic_parameter_hash": "cea0a5f7d0be0b4a9dee1c1f824ef360df5e760a2830ca50a065aab2d7d5d4b8",
+      "critic_parameter_l2_norm": 11.633493562683956,
+      "critic_parameter_max_abs": 0.24635009230495733,
+      "normalization_state_hash": "ec0995a687b0c47756147e935842a802b0433deb422493d37ff97e7a589eca1a",
+      "rollout_buffer_hash": "83297c8d76a3c6efb3faa397e67e5804be4645cb8eee65c48e36e8398092ddba",
+      "rollout_size": 0,
+      "rollout_total_consumed": 44
+    },
+    "runtime_identity": {
+      "canonical_hbf_algorithm_mode": "fixed_analog_full_covariance_sensing_first",
+      "effective_hbf_algorithm_hash": "87ee6d65e192449d08a16655f2ebc838c34234b238d1a0ad79dbd745be2c7da0",
+      "hbf_algorithm_hash_schema": "mode_specific_v8",
+      "hbf_execution_required": true,
+      "hbf_mode_source": "explicit_config",
+      "layer2_gap_input_mode": "predecision",
+      "legacy_normalized_config_hash": "5a9f495e6872018599c66b3034d992beff1d2ec0c5684b1feef48959f2a6d909",
+      "persisted_hbf_mode": "fixed_analog_full_covariance_sensing_first",
+      "realized_gap_schema_name": "covariance_semantic_realized_gap",
+      "realized_gap_schema_version": "v2",
+      "use_hbf": true
+    },
+    "schema_version": "identity_minipilot_checkpoint_audit_v1",
+    "training_hashes": {
+      "actor_optimizer_hash": "7f1b1581463963ced27e3bb6535a63b8cad96e4bc3a07e2b955507e5e8514bb6",
+      "actor_optimizer_step": 11,
+      "actor_parameter_hash": "7e63c0b095625b2a34af2c88591705050701fbb1db94b545137fd12345507a05",
+      "critic_optimizer_hash": "930e899ec73b0c26173d58f3ef4627066b07013f4b6c3aa70a3651219e8aa932",
+      "critic_optimizer_step": 11,
+      "critic_parameter_hash": "cea0a5f7d0be0b4a9dee1c1f824ef360df5e760a2830ca50a065aab2d7d5d4b8"
+    },
+    "update": 11
+  },
+  "cone_block_preservation": {
+    "passes": true
+  },
+  "corpus": {
+    "canonical_replay_failure_case_ids": [
+      "U06_G020_T00_I1",
+      "U09_G032_T00_I1"
+    ],
+    "canonical_replay_failures": 2,
+    "completed": 82,
+    "completed_manifest_prefix": [
+      "STEP47",
+      "U05_G016_T00_I0",
+      "U05_G016_T00_I1",
+      "U05_G017_T01_I0",
+      "U05_G017_T01_I1",
+      "U05_G018_T02_I0",
+      "U05_G018_T02_I1",
+      "U05_G019_T03_SW",
+      "U05_G019_T03_I0",
+      "U05_G019_T03_I1",
+      "U06_G020_T00_I0",
+      "U06_G020_T00_I1",
+      "U06_G021_T01_I0",
+      "U06_G021_T01_I1",
+      "U06_G022_T02_I0",
+      "U06_G022_T02_I1",
+      "U06_G023_T03_I0",
+      "U06_G023_T03_I1",
+      "U07_G024_T00_I0",
+      "U07_G024_T00_I1",
+      "U07_G025_T01_I0",
+      "U07_G025_T01_I1",
+      "U07_G026_T02_I0",
+      "U07_G026_T02_I1",
+      "U07_G027_T03_I0",
+      "U07_G027_T03_I1",
+      "U08_G028_T00_I0",
+      "U08_G028_T00_I1",
+      "U08_G029_T01_I0",
+      "U08_G029_T01_I1",
+      "U08_G030_T02_I0",
+      "U08_G030_T02_I1",
+      "U08_G031_T03_I0",
+      "U08_G031_T03_I1",
+      "U09_G032_T00_SW",
+      "U09_G032_T00_I0",
+      "U09_G032_T00_I1",
+      "U09_G033_T01_I0",
+      "U09_G033_T01_I1",
+      "U09_G034_T02_SW",
+      "U09_G034_T02_I0",
+      "U09_G034_T02_I1",
+      "U09_G035_T03_I0",
+      "U09_G035_T03_I1",
+      "U10_G036_T00_I0",
+      "U10_G036_T00_I1",
+      "U10_G037_T01_I0",
+      "U10_G037_T01_I1",
+      "U10_G038_T02_I0",
+      "U10_G038_T02_I1",
+      "U10_G039_T03_I0",
+      "U10_G039_T03_I1",
+      "U11_G040_T00_I0",
+      "U11_G040_T00_I1",
+      "U11_G041_T01_I0",
+      "U11_G041_T01_I1",
+      "U11_G042_T02_I0",
+      "U11_G042_T02_I1",
+      "U11_G043_T03_I0",
+      "U11_G043_T03_I1",
+      "U12_G044_T00_I0",
+      "U12_G044_T00_I1",
+      "U12_G045_T01_I0",
+      "U12_G045_T01_I1",
+      "U12_G046_T02_I0",
+      "U12_G046_T02_I1",
+      "BASIS_C",
+      "BASIS_F",
+      "BASIS_H01",
+      "BASIS_H02",
+      "BASIS_H03",
+      "BASIS_H04",
+      "BASIS_H05",
+      "BASIS_H06",
+      "BASIS_H07",
+      "BASIS_H08",
+      "BASIS_H09",
+      "BASIS_H10",
+      "BASIS_H11",
+      "BASIS_H12",
+      "BASIS_H13",
+      "BASIS_S"
+    ],
+    "d2_target_solved": 80,
+    "discovered": 82,
+    "duplicates": 0,
+    "exactly_reconstructed_replayable": 80,
+    "excluded": 24,
+    "manifest_declared_replayable": 82,
+    "manifest_hash": "a1fcfdc147f4c9ab6199c4d426472ca1021414a12f6bc403c479ab7074de91f5",
+    "metadata_only": 24,
+    "unique_replayable": 82
+  },
+  "d1_reference": [
+    {
+      "case_id": "STEP47",
+      "d1_runtime_seconds": 38.07491660001688,
+      "d1_valid": true,
+      "d2_runtime_seconds": 70.57501699996646,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.004648460047964709,
+      "power_difference_d2_minus_d1": -1.6969525784560346e-10,
+      "rates_difference_d2_minus_d1": [
+        -31957.467941796407,
+        -158037560.202634,
+        946343.0487114061,
+        618848122.8210286,
+        611557438.4547466,
+        -1750594.4965781718
+      ],
+      "sensing_difference_d2_minus_d1": -0.004648459651159509
+    },
+    {
+      "case_id": "BASIS_F",
+      "d1_runtime_seconds": 35.308616299997084,
+      "d1_valid": true,
+      "d2_runtime_seconds": 31.535529399989173,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.01468777698778645,
+      "power_difference_d2_minus_d1": 6.231552052149425e-09,
+      "rates_difference_d2_minus_d1": [
+        1047533024.7608119,
+        -16620823.213910067,
+        -58002595.45263157,
+        -275621730.6492157,
+        -176214166.74796063,
+        14762752.958780989
+      ],
+      "sensing_difference_d2_minus_d1": -0.014687787063332902
+    },
+    {
+      "case_id": "BASIS_S",
+      "d1_runtime_seconds": 29.875801300047897,
+      "d1_valid": true,
+      "d2_runtime_seconds": 45.70383979997132,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0034431599450793215,
+      "power_difference_d2_minus_d1": -4.04929734187931e-09,
+      "rates_difference_d2_minus_d1": [
+        84032682.28127572,
+        1466051279.1131768,
+        311323888.1356278,
+        3819457.8726384044,
+        700567243.8135145,
+        2743956.3747809175
+      ],
+      "sensing_difference_d2_minus_d1": -0.003443157255544893
+    },
+    {
+      "case_id": "BASIS_C",
+      "d1_runtime_seconds": 23.58374329993967,
+      "d1_valid": true,
+      "d2_runtime_seconds": 22.346015200018883,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -3.705948790921898e-05,
+      "power_difference_d2_minus_d1": -1.501611068821518e-08,
+      "rates_difference_d2_minus_d1": [
+        4276009.965079805,
+        29118201.052226707,
+        107908207.81868203,
+        263265715.26420924,
+        281152409.858336,
+        85125654.79684818
+      ],
+      "sensing_difference_d2_minus_d1": -3.7130808931640225e-05
+    },
+    {
+      "case_id": "BASIS_H03",
+      "d1_runtime_seconds": 17.341732900007628,
+      "d1_valid": true,
+      "d2_runtime_seconds": 18.018084199982695,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.002366425345012524,
+      "power_difference_d2_minus_d1": 5.941032110712285e-10,
+      "rates_difference_d2_minus_d1": [
+        -19242.9311738275,
+        -7813496.0599440485,
+        957635565.7025582,
+        730460374.334981,
+        804984001.0010948,
+        788105048.5058501
+      ],
+      "sensing_difference_d2_minus_d1": -0.0023664255041925264
+    },
+    {
+      "case_id": "BASIS_H12",
+      "d1_runtime_seconds": 25.695972900022753,
+      "d1_valid": true,
+      "d2_runtime_seconds": 30.052552100038156,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0008861565909298319,
+      "power_difference_d2_minus_d1": 1.0078510248590078e-09,
+      "rates_difference_d2_minus_d1": [
+        -84943.10775211826,
+        588271600.1582893,
+        324934809.79054517,
+        -158549036.91759965,
+        529870994.9899452,
+        2893917.7957476657
+      ],
+      "sensing_difference_d2_minus_d1": -0.0008861573114930243
+    },
+    {
+      "case_id": "BASIS_H05",
+      "d1_runtime_seconds": 19.6124020999996,
+      "d1_valid": true,
+      "d2_runtime_seconds": 27.264239600044675,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0003071948745971276,
+      "power_difference_d2_minus_d1": -1.0183323073675865e-09,
+      "rates_difference_d2_minus_d1": [
+        -30191177.959749144,
+        60263939.58373205,
+        1138985356.4221551,
+        956766951.2319835,
+        682358787.5440563,
+        -20047987.608623028
+      ],
+      "sensing_difference_d2_minus_d1": -0.000307193035078146
+    },
+    {
+      "case_id": "BASIS_H02",
+      "d1_runtime_seconds": 25.4604590999661,
+      "d1_valid": true,
+      "d2_runtime_seconds": 27.510144300060347,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0014896980686869288,
+      "power_difference_d2_minus_d1": -7.969578330602189e-10,
+      "rates_difference_d2_minus_d1": [
+        -12053093.663661182,
+        -72348.49017624184,
+        -672330.0428465419,
+        -25532047.924390048,
+        -17470300.779141024,
+        954344063.8006902
+      ],
+      "sensing_difference_d2_minus_d1": -0.0014896984505143318
+    },
+    {
+      "case_id": "BASIS_H04",
+      "d1_runtime_seconds": 19.626281600096263,
+      "d1_valid": true,
+      "d2_runtime_seconds": 26.744829799979925,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0007748831548068935,
+      "power_difference_d2_minus_d1": -2.720560443592035e-10,
+      "rates_difference_d2_minus_d1": [
+        -17474156.989280015,
+        -15404383.145436168,
+        1938006.2162465975,
+        252237583.55991185,
+        30179973.91993986,
+        333890736.1001129
+      ],
+      "sensing_difference_d2_minus_d1": -0.0007748822606567507
+    },
+    {
+      "case_id": "BASIS_H06",
+      "d1_runtime_seconds": 30.509778799954802,
+      "d1_valid": true,
+      "d2_runtime_seconds": 46.85441189992707,
+      "d2_valid": true,
+      "objective_difference_d2_minus_d1": -0.0009022941867805612,
+      "power_difference_d2_minus_d1": -2.188864645091826e-10,
+      "rates_difference_d2_minus_d1": [
+        940872863.9047626,
+        387436572.2368385,
+        29277.995439996943,
+        -26468379.17791739,
+        1875784.471776031,
+        1731231531.0316186
+      ],
+      "sensing_difference_d2_minus_d1": -0.0009022943972771813
+    }
+  ],
+  "failed_case_ids": [
+    "U06_G020_T00_I1",
+    "U09_G032_T00_I1"
+  ],
+  "first_failure": "U06_G020_T00_I1",
+  "identity_comparison": {
+    "completed_d2_comparisons": 72,
+    "hard_gate_regressions": 0,
+    "maximum_objective_absolute_difference": 0.010903565335723786,
+    "persisted_baselines": 74,
+    "quality_gates_pass": true
+  },
+  "identity_quality_pass": true,
+  "limitations": [
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted aggregate metrics lack channel, schedule, reduced-FD, fixed-reference, and direct Stage-2 input objects",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "persisted endpoint row has physical metrics but no complete channel, schedule, reduced-FD, or Stage-2 reconstruction payload",
+    "U06_G020_T00_I1: exact later-interval canonical data cannot be reconstructed because the intermediate realized-gap scheduler history was not persisted",
+    "U09_G032_T00_I1: exact later-interval canonical data cannot be reconstructed because the intermediate realized-gap scheduler history was not persisted"
+  ],
+  "primary_classification": "INSUFFICIENT_D2_REPLAY_COVERAGE",
+  "protection": {
+    "all_protected_sources_unchanged": true,
+    "checkpoint_011": {
+      "aggregate_hash": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645",
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+      "file_count": 4,
+      "file_hashes": {
+        "continuous_layer1_g00000044_e0005_s00004.actor.npz": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+        "continuous_layer1_g00000044_e0005_s00004.critic.npz": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+        "continuous_layer1_g00000044_e0005_s00004.json": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+        "continuous_layer1_g00000044_e0005_s00004.state.pkl": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8"
+      }
+    },
+    "checkpoint_011_unchanged": true,
+    "forensic_artifacts": {
+      "arms": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_solver_arms.csv",
+        "sha256": "c5a8657e413e13421450f7978195c99585c94c9a6998fc6455ba29e93281bfe4"
+      },
+      "canonical": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_canonical_stats.csv",
+        "sha256": "4d02fedbc92f784d95357e61f47149959c20dff0d3b03f478a953bd3b9d3c8d6"
+      },
+      "manifest": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_replay_manifest.json",
+        "sha256": "89f03edf523488ddc35ec5e0b72d972a16a65c4a6d2a6e47346b5a36821f8635"
+      },
+      "markdown": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_svd_forensic.md",
+        "sha256": "63d8293aee678aaa77ea18a9da8ebfc55c797833be8e42543c589da37712844f"
+      },
+      "psd": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_fallback_psd_audit.csv",
+        "sha256": "6bbbcf5d568a6596dff12d61078e58b35684fce3806600850650cd2def8a153f"
+      },
+      "summary": {
+        "path": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\docs\\releases\\layer1_stage2_step47_svd_forensic_summary.json",
+        "sha256": "ae074aa02dea46c8360faaffecb9e7592bf0efb11e0d28fa5dd225d2084d882f"
+      }
+    },
+    "forensic_artifacts_unchanged": true,
+    "schema_version": "stage2_d2_protected_sources_after_v1",
+    "source_commit": "27cd96c5aff10bf86aa2dfe4599ec4790cd0d009",
+    "update_012": {
+      "aggregate_hash": "ec0a5297ce96692c0066742c79c5ad1a72f7f13fe232649dae86420cf0ab7708",
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012",
+      "file_count": 18,
+      "file_hashes": {
+        "cached_panel_audit.json": "da525b6c0038debcc35f16ffa33ae989bfb87c799f5baee52b22270b718d1545",
+        "failed_transition_manifest.json": "7d43d2bcbfb86dcff7f9dc34590d1dc6721a4619c2be19fc0062d9e0a0843c9a",
+        "failed_transitions/failure_000/failure_summary.json": "0faab1d8bd45273ebf76710853e6c90faf39580238562bc405dd34adfb26dfb3",
+        "failed_transitions/failure_000/full_replay_package.pkl": "bbe45d080683ba4a8e6d24ae0650757991f4bc995edd2a2667ede7f56de94822",
+        "failed_transitions/failure_000/phase1_solver_usage.csv": "c8d7fb759e95e63a874d1c596c2537e81d0de99c212591f6b7641e32913cb893",
+        "failed_transitions/failure_000/psd_diagnostics_by_block.csv": "7555a41f7a2c18114f255ae8398985930e73b684ba92f5d1e7485de2b6b0dfe6",
+        "failed_transitions/failure_000/rate_domain_diagnostics.csv": "b021a2e4ffb260ec442c0596d6bbdb2c61d505b164fc1ac7b783f3b131053aea",
+        "failed_transitions/failure_000/solver_attempts.json": "aae08344807469a6ad0aee8652090c34b705666f491b984f718d8f4863ffe992",
+        "rollout_transitions_update_012.csv": "8c60c4e40d0d8d6191f04a359df38e6674d7a04cca722aa69a091367d82bbed0",
+        "rollout_transitions_update_012.json": "27bb951ef00a8ef1fc0bba4f9b8572bc07f9f9fb18853297a786c53069010d7c",
+        "source_checkpoint_audit.json": "2dac84de6bad384dd066ab225d088af6a49f4bf324bbb8d025912608923edc75",
+        "transition_packages/update_012_transition_000.json": "c168e7ce37e9dea59fe51bb72af216c1e00feaff6c27b9481bd376468aec506b",
+        "transition_packages/update_012_transition_000.pkl": "6c6e70e4ad4fa655d109277c47578eace35b3941f1fadda3fdea7fafd6509a99",
+        "transition_packages/update_012_transition_001.json": "16b73aff3ad5360858a17189cb93bb720330241a1a86940d4c1667821a1ee18e",
+        "transition_packages/update_012_transition_001.pkl": "715035350151ab27345802e25f634755ec130368c0d8794df2b1009ae31d37f4",
+        "transition_packages/update_012_transition_002.json": "c9dfd054b843dcf664c2152048e3505e05200c7897fc94075a5965934916e3c1",
+        "transition_packages/update_012_transition_002.pkl": "74abc0855cec4132ec3d58f8984c955e110c7365365920b1df45ca8f0f73992d",
+        "transition_packages/update_012_transition_003_failure_context.json": "047a4dd7774e86a50961d5cbc7d3bf1120655bc5e0c5a1239bfc8dda43a2f9fe"
+      }
+    },
+    "update_012_unchanged": true
+  },
+  "repeatability": [
+    {
+      "all_hard_valid": true,
+      "available": true,
+      "case_id": "STEP47",
+      "mapped_dimensions_identical": true,
+      "minimum_eigenvalue_range": 0.0,
+      "objective_range": 0.0,
+      "process_ids": [
+        44044,
+        18168,
+        52824
+      ],
+      "rate_by_user_variability": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeatability_pass": true,
+      "role": "step47",
+      "scaling_hashes_identical": true,
+      "sensing_range": 0.0,
+      "total_power_range_w": 0.0
+    },
+    {
+      "all_hard_valid": true,
+      "available": true,
+      "case_id": "BASIS_F",
+      "mapped_dimensions_identical": true,
+      "minimum_eigenvalue_range": 0.0,
+      "objective_range": 0.0,
+      "process_ids": [
+        33392,
+        8048,
+        45572
+      ],
+      "rate_by_user_variability": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeatability_pass": true,
+      "role": "historical_F",
+      "scaling_hashes_identical": true,
+      "sensing_range": 0.0,
+      "total_power_range_w": 0.0
+    },
+    {
+      "all_hard_valid": true,
+      "available": true,
+      "case_id": "BASIS_H08",
+      "mapped_dimensions_identical": true,
+      "minimum_eigenvalue_range": 0.0,
+      "objective_range": 0.0,
+      "process_ids": [
+        18736,
+        36628,
+        27468
+      ],
+      "rate_by_user_variability": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeatability_pass": true,
+      "role": "median_scale_identity_success",
+      "scaling_hashes_identical": true,
+      "sensing_range": 0.0,
+      "total_power_range_w": 0.0
+    },
+    {
+      "all_hard_valid": true,
+      "available": true,
+      "case_id": "BASIS_H05",
+      "mapped_dimensions_identical": true,
+      "minimum_eigenvalue_range": 0.0,
+      "objective_range": 0.0,
+      "process_ids": [
+        11484,
+        42748,
+        53100
+      ],
+      "rate_by_user_variability": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeatability_pass": true,
+      "role": "p90_scale_identity_success",
+      "scaling_hashes_identical": true,
+      "sensing_range": 0.0,
+      "total_power_range_w": 0.0
+    },
+    {
+      "all_hard_valid": true,
+      "available": true,
+      "case_id": "U05_G019_T03_SW",
+      "mapped_dimensions_identical": true,
+      "minimum_eigenvalue_range": 0.0,
+      "objective_range": 0.0,
+      "process_ids": [
+        48660,
+        8548,
+        51076
+      ],
+      "rate_by_user_variability": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeatability_pass": true,
+      "role": "switching_service",
+      "scaling_hashes_identical": true,
+      "sensing_range": 0.0,
+      "total_power_range_w": 0.0
+    },
+    {
+      "available": false,
+      "case_id": null,
+      "reason": "no complete direct Stage-2 reconstruction artifact persisted",
+      "repeatability_pass": false,
+      "role": "frozen_panel"
+    },
+    {
+      "available": false,
+      "case_id": null,
+      "reason": "no complete direct Stage-2 reconstruction artifact persisted",
+      "repeatability_pass": false,
+      "role": "heldout_panel"
+    }
+  ],
+  "repeatability_coverage_complete": false,
+  "runtime": {
+    "all_jobs_attempted": true,
+    "budget_seconds": 43200,
+    "elapsed_seconds": 22568.669096946716,
+    "safe_stop": false
+  },
+  "scaling_statistics": {
+    "case_count": 80,
+    "clip_counts": {
+      "column_lower_clips": 0,
+      "column_upper_clips": 0,
+      "row_lower_clips": 0,
+      "row_upper_clips": 0
+    },
+    "column_global_maximum": 0.8408964152537146,
+    "column_global_minimum": 5.7417803346634735e-05,
+    "column_maximum_dynamic_range": 14645.220928727844,
+    "column_median_of_case_medians": 0.00041314722375050347,
+    "row_global_maximum": 93.23670207821247,
+    "row_global_minimum": 0.004424381456631342,
+    "row_maximum_dynamic_range": 19017.336806056446,
+    "row_median_of_case_medians": 45.76283806526924
+  },
+  "schema_version": "stage2_d2_static_scaling_audit_summary_v1",
+  "secondary_recommendation": "INSUFFICIENT_EVIDENCE_FOR_MIGRATION",
+  "side_effect_counters": {
+    "checkpoint_012_created": false,
+    "critic_updates": 0,
+    "gae_calls": 0,
+    "optimizer_steps": 0,
+    "policy_updates": 0,
+    "production_logic_modified": false,
+    "transitions_collected": 0,
+    "transitions_consumed": 0
+  },
+  "source_branch": "codex/stage2-step47-svd-forensic",
+  "source_commit": "27cd96c5aff10bf86aa2dfe4599ec4790cd0d009",
+  "static_contract": {
+    "failed_case_ids": [],
+    "fresh_processes_per_case": 2,
+    "passes": true
+  },
+  "step47": {
+    "hashes_pass": true,
+    "passes": true,
+    "result": {
+      "absolute_gap": 2.380432517767872e-10,
+      "active_rate_fraction": 1.0,
+      "actual_hbf_authority": true,
+      "all_checks_pass": true,
+      "candidate_attempt_count": 1,
+      "canonical_identity_hash": "ca440746dcd7007a5c9221780e9262327f345fb5b5a6308dfaa3cddea482b6bd",
+      "case_id": "STEP47",
+      "completed": true,
+      "covariance_reconstruction_error": null,
+      "d2_target_solver_invoked": true,
+      "dual_residual": 4.3096332558101854e-08,
+      "exact_replay_available": true,
+      "exception": null,
+      "factorization_valid": true,
+      "fairness": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "fallback_used": false,
+      "gamma_fraction": 1.0,
+      "global_step": null,
+      "hard_checks": {
+        "actual_hbf_authority": true,
+        "covariance_factor_power_consistency_valid": true,
+        "factorization_valid": true,
+        "finite_sensing_utility": true,
+        "gamma_fraction_is_one": true,
+        "hbf_status_ok": true,
+        "physical_power_budget_valid": true,
+        "post_factorization_constraint_valid": true,
+        "post_factorization_power_valid": true,
+        "rate_domain_valid": true,
+        "rate_fraction_is_one": true,
+        "raw_covariance_postchecks_pass": true,
+        "raw_covariance_power_valid": true
+      },
+      "invalid_log2_warning_count": 0,
+      "iterations": 148,
+      "mapped_objective": 0.2934532907276584,
+      "mapped_variables_aggregate_hash": "5a971e0e47b37912c1905daffe018f7b0f463835021ad62dabd17be4c351d8c9",
+      "minimum_active_rate_margin_bps": 4238886.753474291,
+      "minimum_eigenvalue": 0.0,
+      "minimum_eigenvalues_by_owned_block": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "minimum_gamma_margin_w": 3.754669831052749e-12,
+      "numerical_pass": true,
+      "objective_mapping_residual": 0.0,
+      "per_rb_power_margin_w": "NOT_APPLICABLE_GLOBAL_POWER_BUDGET",
+      "physical_pass": true,
+      "power_by_rb_w": [
+        3.1089291180341247e-07,
+        0.05010513664583101,
+        0.009196559369893238,
+        0.19433008677791735,
+        0.09658644117817358,
+        3.1649850944946136e-07,
+        0.0005914417070213713,
+        1.6208158800886708e-07,
+        1.4397436033643053e-07,
+        0.09832944662510977,
+        1.8093551034421036e-07,
+        0.04391244097297598,
+        4.4832761816336414e-05,
+        0.2454218545639984,
+        0.0232546793001591,
+        0.2382259639830073
+      ],
+      "primal_residual": 2.2996224074790965e-12,
+      "q_rel_by_object": [
+        0.2614291249944916,
+        0.23345730568419276,
+        0.23345730548691607,
+        0.25463439291599493
+      ],
+      "replay_coverage_failure": false,
+      "role": "historical failure",
+      "runtime_seconds": 70.57501699996646,
+      "sensing_by_object": [
+        0.2619056510728442,
+        12.436239504007418,
+        2.2289238344822313,
+        0.2619056510577168
+      ],
+      "sensing_utility": 0.29345329229794753,
+      "solver_scaled_objective": -0.29345329072765847,
+      "solver_status": "AlmostSolved",
+      "source_group": "step47_exact_failure",
+      "stage2_status": "optimal_inaccurate",
+      "static_hashes_equal": true,
+      "total_power_margin_w": 1.731216725531226e-09,
+      "total_power_w": 0.9999999982687833
+    }
+  },
+  "tests": {
+    "compilation": {
+      "errors": 0,
+      "failed": 0,
+      "passed": true
+    },
+    "established_regression": {
+      "collected": 236,
+      "errors": 0,
+      "failed": 0,
+      "junit_time_seconds": 20.222,
+      "passed": 236,
+      "skipped": 0,
+      "warnings": 2,
+      "xfailed": 0
+    },
+    "focused": {
+      "collected": 16,
+      "errors": 0,
+      "failed": 0,
+      "junit_time_seconds": 15.873,
+      "passed": 16,
+      "skipped": 0,
+      "warnings": 0,
+      "xfailed": 0
+    },
+    "full_suite": {
+      "collected": 670,
+      "errors": 0,
+      "failed": 0,
+      "junit_time_seconds": 506.114,
+      "passed": 666,
+      "skipped": 4,
+      "warnings": 3,
+      "xfailed": 0
+    },
+    "schema_version": "stage2_d2_static_scaling_audit_tests_v1"
+  },
+  "update_12_decision": "NOT_READY_FOR_UPDATE12_RECOLLECTION"
+}

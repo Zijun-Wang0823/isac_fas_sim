@@ -1,0 +1,37 @@
+{
+  "basis_name": "identity_zero_slack_static_block_equilibrated",
+  "candidate_contract_hash": "d0a1f21f8fd85a9193aa4d61e8112bf6388d0756da7ff60d564c9294effafaf5",
+  "candidate_eligible": false,
+  "checkpoint_011_metadata_modified": false,
+  "column_rule": "clip(1/sqrt(max(||[A_:j,c_j]||2,1e-12)),1e-6,1e6)",
+  "cone_contract": "uniform positive scaling within every complete block",
+  "constants": {
+    "norm_floor": 1e-12,
+    "scale_maximum": 1000000.0,
+    "scale_minimum": 1e-06
+  },
+  "dynamic_basis_selection": false,
+  "fallback": false,
+  "hard_postchecks": "all existing transformed, original, factorization, and actual-HBF gates",
+  "mathematical_objective_and_constraints": "unchanged",
+  "migrated_checkpoint_created": false,
+  "numerical_schema_name": "mode_specific_v9_scaled_identity",
+  "objective_mapping": "c^T x = (D c)^T z",
+  "per_case_diagnostics": [
+    "column_scale_hash",
+    "row_scale_hash",
+    "scaled_A_hash",
+    "scaled_b_hash",
+    "scaled_c_hash"
+  ],
+  "physical_covariance_basis": "unchanged_identity_zero_slack",
+  "production_installed": false,
+  "proposed_environment_hash": "5191c9e4d41c37b48765ac1b08fcb7e95297b8a2023e8c5fcde5cbd287dc00bc",
+  "proposed_numerical_schema_hash": "a7716cfab8b04167b35820bf01505b0fc9d9a7adc46a2e4107b724a1b221b318",
+  "result_dependent_selection": false,
+  "retry": false,
+  "row_rule": "one positive scalar per complete cone/equality label: clip(1/sqrt(max(median_positive(||[(A D)_i,b_i]||2),1e-12)),1e-6,1e6)",
+  "schema_version": "stage2_v9_candidate_contract_v1",
+  "slack_mapping": "s_scaled = E s",
+  "variable_mapping": "x = D z"
+}
