@@ -1,0 +1,31 @@
+{
+  "aggregate_hash": "ec0a5297ce96692c0066742c79c5ad1a72f7f13fe232649dae86420cf0ab7708",
+  "file_hashes": {
+    "cached_panel_audit.json": "da525b6c0038debcc35f16ffa33ae989bfb87c799f5baee52b22270b718d1545",
+    "failed_transition_manifest.json": "7d43d2bcbfb86dcff7f9dc34590d1dc6721a4619c2be19fc0062d9e0a0843c9a",
+    "failed_transitions/failure_000/failure_summary.json": "0faab1d8bd45273ebf76710853e6c90faf39580238562bc405dd34adfb26dfb3",
+    "failed_transitions/failure_000/full_replay_package.pkl": "bbe45d080683ba4a8e6d24ae0650757991f4bc995edd2a2667ede7f56de94822",
+    "failed_transitions/failure_000/phase1_solver_usage.csv": "c8d7fb759e95e63a874d1c596c2537e81d0de99c212591f6b7641e32913cb893",
+    "failed_transitions/failure_000/psd_diagnostics_by_block.csv": "7555a41f7a2c18114f255ae8398985930e73b684ba92f5d1e7485de2b6b0dfe6",
+    "failed_transitions/failure_000/rate_domain_diagnostics.csv": "b021a2e4ffb260ec442c0596d6bbdb2c61d505b164fc1ac7b783f3b131053aea",
+    "failed_transitions/failure_000/solver_attempts.json": "aae08344807469a6ad0aee8652090c34b705666f491b984f718d8f4863ffe992",
+    "rollout_transitions_update_012.csv": "8c60c4e40d0d8d6191f04a359df38e6674d7a04cca722aa69a091367d82bbed0",
+    "rollout_transitions_update_012.json": "27bb951ef00a8ef1fc0bba4f9b8572bc07f9f9fb18853297a786c53069010d7c",
+    "source_checkpoint_audit.json": "2dac84de6bad384dd066ab225d088af6a49f4bf324bbb8d025912608923edc75",
+    "transition_packages/update_012_transition_000.json": "c168e7ce37e9dea59fe51bb72af216c1e00feaff6c27b9481bd376468aec506b",
+    "transition_packages/update_012_transition_000.pkl": "6c6e70e4ad4fa655d109277c47578eace35b3941f1fadda3fdea7fafd6509a99",
+    "transition_packages/update_012_transition_001.json": "16b73aff3ad5360858a17189cb93bb720330241a1a86940d4c1667821a1ee18e",
+    "transition_packages/update_012_transition_001.pkl": "715035350151ab27345802e25f634755ec130368c0d8794df2b1009ae31d37f4",
+    "transition_packages/update_012_transition_002.json": "c9dfd054b843dcf664c2152048e3505e05200c7897fc94075a5965934916e3c1",
+    "transition_packages/update_012_transition_002.pkl": "74abc0855cec4132ec3d58f8984c955e110c7365365920b1df45ca8f0f73992d",
+    "transition_packages/update_012_transition_003_failure_context.json": "047a4dd7774e86a50961d5cbc7d3bf1120655bc5e0c5a1239bfc8dda43a2f9fe"
+  },
+  "old_artifacts_consumed": false,
+  "old_artifacts_modified": false,
+  "old_directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012",
+  "old_numerical_schema": "mode_specific_v8",
+  "reason": "FAIL_V9_NUMERICAL_OR_PHYSICAL_CANARY",
+  "replacement_policy": "full_recollection_only_after_valid_v9_migration",
+  "schema_version": "layer1_stage2_v8_retired_update12_manifest_v1",
+  "status": "NOT_EXECUTED_MIGRATION_NOT_CREATED"
+}

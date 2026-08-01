@@ -11,9 +11,11 @@ from solvers.hbf_communication_preservation import (
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
+    SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     effective_hbf_algorithm_hash,
     full_covariance_sensing_first_hbf_config,
     resolve_hbf_algorithm_provenance,
+    scaled_identity_v9_hbf_config,
 )
 from solvers.hbf_full_covariance import (
     _failed_result,
@@ -71,6 +73,7 @@ def _certified_case(
     parameterization: str,
     *,
     analog: np.ndarray | None = None,
+    preservation_config=None,
 ):
     config = _config()
     if analog is None:
@@ -95,7 +98,11 @@ def _certified_case(
         np.ascontiguousarray(analog).view(np.uint8)
     ).hexdigest()
     preservation = dataclasses.replace(
-        full_covariance_sensing_first_hbf_config(),
+        (
+            full_covariance_sensing_first_hbf_config()
+            if preservation_config is None
+            else preservation_config
+        ),
         m4_stage2_parameterization=parameterization,
         full_covariance_solver_tolerance=1.0e-10,
     )
@@ -354,6 +361,33 @@ def test_certified_identity_path_uses_metric_power_and_no_slack():
     assert result.audit["gram_inverse_square_root_used_by_rb"] == [False]
     assert result.audit["raw_covariance_power_valid"] is True
     assert result.audit["factorization_valid"] is True
+
+
+def test_certified_v9_path_runs_one_scaled_solve_and_executes_hard_postchecks():
+    _, _, result = _certified_case(
+        SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        analog=np.eye(2, dtype=complex)[None, :, :],
+        preservation_config=scaled_identity_v9_hbf_config(),
+    )
+    assert result.status == (
+        "stage2_gram_whitened_primary_candidate_failed_postchecks"
+    )
+    assert result.audit["stage2_numerical_schema"] == (
+        "mode_specific_v9_scaled_identity"
+    )
+    assert result.audit["stage2_solver_invocations"] == 1
+    assert result.audit["stage2_retry_count"] == 0
+    assert result.audit["stage2_fallback_count"] == 0
+    assert result.audit["stage2_scs_call_count"] == 0
+    assert result.audit["stage2_inverse_mapping_valid"] is True
+    assert result.audit["stage2_cone_block_audit"]["all_checks_pass"] is True
+    assert result.audit["stage2_objective_mapping_absolute_residual"] <= 1.0e-10
+    assert result.audit["stage2_candidate_attempt_count"] == 1
+    assert result.audit["stage2_candidate_recovery_used"] is False
+    assert result.audit["hard_postchecks_all_passed"] is False
+    assert result.audit["stage2_candidate_attempts"][0][
+        "candidate_failure_reason"
+    ] == "psd_within_tolerance"
 
 
 def test_full_covariance_default_uses_stable_identity_coordinates():

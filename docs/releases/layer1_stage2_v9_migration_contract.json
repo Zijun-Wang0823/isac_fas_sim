@@ -1,0 +1,12 @@
+{
+  "learner_or_rng_state_mutated": false,
+  "reason": "FAIL_V9_NUMERICAL_OR_PHYSICAL_CANARY",
+  "schema_version": "layer1_stage2_v9_migration_contract_v1",
+  "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "source_numerical_schema": "mode_specific_v8",
+  "status": "NOT_CREATED_AFTER_CANARY_FAILURE",
+  "target_basis": "identity_zero_slack_static_block_equilibrated",
+  "target_checkpoint": null,
+  "target_numerical_contract_hash": "a9fd473567bcf160d25179aaf32cf948b5cd0415e3e585949cdba65836f1f6e9",
+  "target_numerical_schema": "mode_specific_v9_scaled_identity"
+}

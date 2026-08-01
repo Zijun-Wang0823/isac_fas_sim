@@ -1,0 +1,5 @@
+global_step,status,transition_hash,consumed,numerical_schema
+44,NOT_COLLECTED_AFTER_CANARY_FAILURE,,False,mode_specific_v9_scaled_identity
+45,NOT_COLLECTED_AFTER_CANARY_FAILURE,,False,mode_specific_v9_scaled_identity
+46,NOT_COLLECTED_AFTER_CANARY_FAILURE,,False,mode_specific_v9_scaled_identity
+47,NOT_COLLECTED_AFTER_CANARY_FAILURE,,False,mode_specific_v9_scaled_identity

@@ -28,7 +28,14 @@ from solvers.hbf_communication_preservation import (
     HBFCommunicationPreservationConfig,
     IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
+    SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     SCALED_SCALAR_PHASE1_SENSING_EPIGRAPH,
+    stage2_numerical_schema_for_config,
+)
+from solvers.stage2_scaled_identity import (
+    ScaledIdentityStage2Problem,
+    V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
+    stage2_numerical_contract_metadata,
 )
 
 
@@ -982,6 +989,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
     )
     total_slack_lock = minimum_total_normalized_slack + total_lock_tolerance
     requested_stage2_parameterization = preservation.m4_stage2_parameterization
+    stage2_numerical_schema = stage2_numerical_schema_for_config(preservation)
+    v9_scaled_identity = (
+        stage2_numerical_schema
+        == V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
+    )
     rate_constraint_coverage = _stage2_rate_constraint_coverage(
         schedule=schedule,
         gamma_design=gamma_design,
@@ -1008,6 +1020,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
             GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
             GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
             IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+            SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         }
         and all(zero_slack_elimination_conditions.values())
     )
@@ -1038,6 +1051,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
             else "stage2_zero_slack_elimination_not_applicable"
         ),
         **rate_constraint_coverage,
+        **(
+            stage2_numerical_contract_metadata(stage2_numerical_schema)
+            if v9_scaled_identity
+            else {}
+        ),
     }
     whitened_stage2: dict[str, Any] | None = None
     gram_whitening_transforms: list[GramWhiteningTransform] = []
@@ -1051,6 +1069,9 @@ def solve_fixed_analog_full_covariance_sensing_first(
                     _gram_orthonormal_transform
                 ),
                 IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION: (
+                    _gram_identity_transform
+                ),
+                SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION: (
                     _gram_identity_transform
                 ),
             }[requested_stage2_parameterization]
@@ -1833,7 +1854,10 @@ def solve_fixed_analog_full_covariance_sensing_first(
     legacy_stage2_profile = profile_override == "legacy_v1"
     stage2_primary_warm_start = profile_override in {None, "legacy_v1"}
     stage2_numerical_profile = "configured_warm_start_v1"
-    if legacy_stage2_profile:
+    if v9_scaled_identity:
+        stage2_primary_warm_start = False
+        stage2_numerical_profile = V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
+    elif legacy_stage2_profile:
         stage2_numerical_profile = "legacy_warm_start_equilibrated_v1"
     elif profile_override is not None and primary_stage2_solver == "CLARABEL":
         stage2_solver_options["equilibrate_enable"] = False
@@ -1871,9 +1895,12 @@ def solve_fixed_analog_full_covariance_sensing_first(
     cold_retry_after_primary_exception = False
     cold_primary_stage2_status = "not_run"
     stage2_started_at = time.perf_counter()
+    scaled_stage2_problem = (
+        ScaledIdentityStage2Problem(problem) if v9_scaled_identity else None
+    )
     try:
         solve_problem_with_advisory_capture(
-            problem,
+            problem if scaled_stage2_problem is None else scaled_stage2_problem,
             solver=primary_stage2_solver,
             warm_start=stage2_primary_warm_start,
             phase="stage2",
@@ -2151,6 +2178,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "fallback_explicitly_configured": bool(
             preservation.full_covariance_fallback_on_numerical_error
             and preservation.full_covariance_fallback_solver
+        ),
+        **(
+            {}
+            if scaled_stage2_problem is None
+            else scaled_stage2_problem.audit
         ),
     }
     if raw_status in {cp.INFEASIBLE, cp.INFEASIBLE_INACCURATE}:
@@ -3603,7 +3635,10 @@ def _gram_whitening_construction_audit(
         ],
         "gram_identity_basis_used_by_rb": [
             transform.parameterization
-            == IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+            in {
+                IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+                SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+            }
             for transform in transforms
         ],
         "gram_deterministic_eigenvector_phase_normalization_by_rb": [

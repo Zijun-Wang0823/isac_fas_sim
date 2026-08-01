@@ -478,7 +478,7 @@ class ProtocolEnv:
         self._validate_restored_scheduler_runtime(restore_audit)
 
     def _hbf_runtime_metadata(self) -> dict[str, Any]:
-        return {
+        runtime = {
             "hbf_execution_required": bool(self.hbf_execution_required),
             "use_hbf": bool(self.use_hbf),
             "layer2_gap_input_mode": str(self.config.layer2_gap_input_mode),
@@ -499,6 +499,18 @@ class ProtocolEnv:
             "realized_gap_schema_name": str(self.realized_gap_schema_name),
             "realized_gap_schema_version": str(self.realized_gap_schema_version),
         }
+        if "stage2_numerical_schema" in self.hbf_algorithm_metadata:
+            for key in (
+                "stage2_numerical_schema",
+                "stage2_basis_name",
+                "stage2_numerical_contract_hash",
+                "stage2_candidate_contract_hash",
+                "stage2_scaling_rule_version",
+                "stage2_cone_label_schema",
+                "stage2_inverse_mapping_schema",
+            ):
+                runtime[key] = str(self.hbf_algorithm_metadata[key])
+        return runtime
 
     def _validate_hbf_restore_metadata(
         self, saved_state: dict[str, Any], scheduler_state: dict[str, Any]
@@ -533,6 +545,32 @@ class ProtocolEnv:
             or nested.get("realized_gap_schema_version")
             or ""
         )
+        saved_numerical_schema = str(
+            runtime.get("stage2_numerical_schema")
+            or nested.get("stage2_numerical_schema")
+            or "mode_specific_v8"
+        )
+        active_numerical_schema = str(
+            self.hbf_algorithm_metadata.get(
+                "stage2_numerical_schema", "mode_specific_v8"
+            )
+        )
+        if saved_numerical_schema != active_numerical_schema:
+            raise ValueError(
+                "snapshot Stage-2 numerical schema conflicts with active environment"
+            )
+        saved_contract_hash = str(
+            runtime.get("stage2_numerical_contract_hash")
+            or nested.get("stage2_numerical_contract_hash")
+            or ""
+        )
+        active_contract_hash = str(
+            self.hbf_algorithm_metadata.get("stage2_numerical_contract_hash", "")
+        )
+        if saved_contract_hash != active_contract_hash:
+            raise ValueError(
+                "snapshot Stage-2 numerical contract conflicts with active environment"
+            )
         has_calibration = self._scheduler_state_has_hbf_calibration(scheduler_state)
         return {
             "missing_mode_with_calibration": bool(
@@ -1240,6 +1278,10 @@ class ProtocolEnv:
             q_buf = self.queue_lengths.copy()
             rate_violation = self.violation_history.copy()
             sensing_schedule_count_history = self.sensing_schedule_count_history.copy()
+            realized_gap_history = self.previous_realized_gap_summary.copy()
+            predecision_scheduler_state = copy.deepcopy(
+                getattr(self.scheduler, "__dict__", {})
+            )
             scheduler_started = time.perf_counter()
             schedule = self._schedule_layer2(
                 csi,
@@ -1429,6 +1471,8 @@ class ProtocolEnv:
                     "q_buf": q_buf,
                     "rate_violation": rate_violation,
                     "sensing_schedule_count_history": sensing_schedule_count_history,
+                    "realized_gap_history": realized_gap_history,
+                    "predecision_scheduler_state": predecision_scheduler_state,
                     "schedule": schedule,
                     "fd_result": fd_result,
                     "fd_fast_metric": fd_fast_metric,
@@ -1448,6 +1492,7 @@ class ProtocolEnv:
                         if self.last_fixed_sensing_references
                         else None
                     ),
+                    "available_array_view": post_array_view,
                     "queue_ledger": data_ledger,
                     "queue_after": self.queue_lengths.copy(),
                     "fd_status": fd_result.status,
@@ -1654,8 +1699,18 @@ class ProtocolEnv:
             )
             metric = None
             channel = None
+            csi = None
+            pre_gap = None
             fd_result = None
             realized = None
+            fixed_sensing_reference = None
+            switching_state_hash = ""
+            predecision_scheduler_state = copy.deepcopy(
+                getattr(self.scheduler, "__dict__", {})
+            )
+            q_buf = self.queue_lengths.copy()
+            rate_violation = self.violation_history.copy()
+            sensing_history = self.sensing_schedule_count_history.copy()
             if not blackout:
                 channel_started = time.perf_counter()
                 users = self.user_positions + elapsed * self.user_velocities
@@ -1690,9 +1745,9 @@ class ProtocolEnv:
                 if adaptive or fixed_schedule is None:
                     schedule = self._schedule_layer2(
                         csi,
-                        q_buf=self.queue_lengths.copy(),
-                        rate_violation=self.violation_history.copy(),
-                        sensing_history=self.sensing_schedule_count_history.copy(),
+                        q_buf=q_buf,
+                        rate_violation=rate_violation,
+                        sensing_history=sensing_history,
                     )
                     if fixed_schedule is None:
                         fixed_schedule = schedule
@@ -1918,6 +1973,20 @@ class ProtocolEnv:
                         self.last_predecision_reference_audit
                     ),
                     "current_realized_gap_in_current_observation": False,
+                    "channel": channel,
+                    "csi": csi,
+                    "pre_gap": pre_gap,
+                    "q_buf": q_buf,
+                    "rate_violation": rate_violation,
+                    "sensing_schedule_count_history": sensing_history,
+                    "predecision_scheduler_state": predecision_scheduler_state,
+                    "fd_result": fd_result,
+                    "realized_gap": realized,
+                    "fixed_sensing_reference": copy.deepcopy(
+                        fixed_sensing_reference
+                    ),
+                    "available_array_view": survivor_view,
+                    "physical_state_hash": switching_state_hash,
                 }
             )
             elapsed += interval_duration

@@ -1,0 +1,286 @@
+{
+  "checkpoint012": "NOT_CREATED",
+  "checkpoint013": "NOT_CREATED",
+  "fasttrack_establishes_convergence_or_policy_superiority": false,
+  "focused_compatibility_after_review": {
+    "collected": 11,
+    "failed": 0,
+    "passed": 11
+  },
+  "focused_tests_after_stop": {
+    "collected": 76,
+    "errors": 0,
+    "failed": 0,
+    "passed": 76,
+    "skipped": 0,
+    "warnings": 1,
+    "xfailed": 0
+  },
+  "focused_tests_before_canary": {
+    "failed": 0,
+    "passed": 52
+  },
+  "fresh_process_repeatability": "NOT_RUN_AFTER_CANARY_FAILURE",
+  "full_suite": {
+    "collected": 680,
+    "errors": 0,
+    "failed": 2,
+    "failures_repaired_after_run": true,
+    "passed": 674,
+    "run_count": 1,
+    "skipped": 4,
+    "warnings": 3,
+    "xfailed": 0
+  },
+  "historical_d2_evidence": {
+    "historical_full_replay_coverage_completed": false,
+    "historical_replay_gaps_remain": [
+      "U06_G020_T00_I1",
+      "U09_G032_T00_I1"
+    ],
+    "numerical_passes": 80,
+    "physical_passes": 80,
+    "reconstructed_and_solved": 80
+  },
+  "latest_valid_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "manifest_file_sha256": "a2ba1d71c34487022d5141f23ffd741dcca88ec547dbad2d11b530b4eb74b52f",
+  "manifest_hash": "7bd38ce56d51c459ddffff77eb19800c71456857d910f2656a625bff08aa9feb",
+  "migration": {
+    "learner_or_rng_state_mutated": false,
+    "reason": "FAIL_V9_NUMERICAL_OR_PHYSICAL_CANARY",
+    "schema_version": "layer1_stage2_v9_migration_contract_v1",
+    "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+    "source_numerical_schema": "mode_specific_v8",
+    "status": "NOT_CREATED_AFTER_CANARY_FAILURE",
+    "target_basis": "identity_zero_slack_static_block_equilibrated",
+    "target_checkpoint": null,
+    "target_numerical_contract_hash": "a9fd473567bcf160d25179aaf32cf948b5cd0415e3e585949cdba65836f1f6e9",
+    "target_numerical_schema": "mode_specific_v9_scaled_identity"
+  },
+  "pretraining_baseline": "NOT_RUN_AFTER_CANARY_FAILURE",
+  "primary_classification": "FAIL_V9_NUMERICAL_OR_PHYSICAL_CANARY",
+  "prospective": {
+    "actual_hbf_passes": 13,
+    "composition": {
+      "difficult_reference": 4,
+      "switching_service": 4,
+      "two_interval_normal": 16
+    },
+    "exact_canonical_hash_matches": 16,
+    "failed_cases": [
+      {
+        "actual_hbf_pass": false,
+        "case_id": "V9_FROZEN_3_I0",
+        "failed_psd_tolerance": 1e-14,
+        "failure_reason": "psd_within_tolerance",
+        "fallback_count": 0,
+        "generated": true,
+        "generated_after_first_failure_due_to_runner_bug": false,
+        "group": "two_interval_normal",
+        "hbf_status": "failed",
+        "interval": 0,
+        "invalid_log2_warning_count": 0,
+        "minimum_failed_psd_eigenvalue": -6.330239278045629e-10,
+        "numerical_checks": {
+          "cone_blocks": true,
+          "independent_reconstruction": true,
+          "inverse_mapping": true,
+          "no_fallback": true,
+          "no_retry": true,
+          "no_scs": true,
+          "objective_mapping": true,
+          "one_solver_invocation": true
+        },
+        "numerical_pass": true,
+        "observation_hash": "b650747a97522047b0cbae2c0b23b439d62f677fa5aaa88abcedff19f6277670",
+        "physical_pass": false,
+        "planned_input_hash": "c7e3033dfae11998e9e958d6c9570fede99f22ccdde4344ae52133c29d240b9f",
+        "retry_count": 0,
+        "role": "frozen_interval_0",
+        "scs_call_count": 0,
+        "solver_invocations": 1,
+        "stage2_objective": 0.2709409357973411,
+        "stage2_status": "optimal_inaccurate",
+        "state_id": 3,
+        "status": "FAILED_HARD_GATE"
+      },
+      {
+        "actual_hbf_pass": false,
+        "case_id": "V9_HELDOUT_1000_I1",
+        "failed_psd_tolerance": 1.0025118189888629e-13,
+        "failure_reason": "psd_within_tolerance",
+        "fallback_count": 0,
+        "generated": true,
+        "generated_after_first_failure_due_to_runner_bug": true,
+        "group": "two_interval_normal",
+        "hbf_status": "failed",
+        "interval": 1,
+        "invalid_log2_warning_count": 0,
+        "minimum_failed_psd_eigenvalue": -2.099569590108394e-10,
+        "numerical_checks": {
+          "cone_blocks": true,
+          "independent_reconstruction": true,
+          "inverse_mapping": true,
+          "no_fallback": true,
+          "no_retry": true,
+          "no_scs": true,
+          "objective_mapping": true,
+          "one_solver_invocation": true
+        },
+        "numerical_pass": true,
+        "observation_hash": "fa727275f0eb3c8de42fcf18621c5c4687b9b49e61b955c2ec3bab3c5be659c8",
+        "physical_pass": false,
+        "planned_input_hash": "ff76a5a7f361bb67043293c3c946dbfc524efdbb7770ae9cf4587f4e982a8c5c",
+        "retry_count": 0,
+        "role": "heldout_interval_1",
+        "scs_call_count": 0,
+        "solver_invocations": 1,
+        "stage2_objective": 0.25675160578935663,
+        "stage2_status": "optimal_inaccurate",
+        "state_id": 1000,
+        "status": "FAILED_HARD_GATE"
+      },
+      {
+        "actual_hbf_pass": false,
+        "case_id": "V9_HELDOUT_1003_I0",
+        "failed_psd_tolerance": 3.3012423742660145e-14,
+        "failure_reason": "psd_within_tolerance",
+        "fallback_count": 0,
+        "generated": true,
+        "generated_after_first_failure_due_to_runner_bug": true,
+        "group": "two_interval_normal",
+        "hbf_status": "failed",
+        "interval": 0,
+        "invalid_log2_warning_count": 0,
+        "minimum_failed_psd_eigenvalue": -1.410127497263048e-09,
+        "numerical_checks": {
+          "cone_blocks": true,
+          "independent_reconstruction": true,
+          "inverse_mapping": true,
+          "no_fallback": true,
+          "no_retry": true,
+          "no_scs": true,
+          "objective_mapping": true,
+          "one_solver_invocation": true
+        },
+        "numerical_pass": true,
+        "observation_hash": "253b984b136e5294564fe22d74c551a502c86fb9c5248dbd5c32a9fcbc71c5d3",
+        "physical_pass": false,
+        "planned_input_hash": "8d5a6f6c848f36d92d65b6113ba8fef3e72e8388752a91b3cbb926ea5c0157c0",
+        "retry_count": 0,
+        "role": "heldout_interval_0",
+        "scs_call_count": 0,
+        "solver_invocations": 1,
+        "stage2_objective": 0.22590924795266917,
+        "stage2_status": "optimal_inaccurate",
+        "state_id": 1003,
+        "status": "FAILED_HARD_GATE"
+      }
+    ],
+    "generated": 16,
+    "independently_reconstructed": 16,
+    "not_run": 8,
+    "numerical_passes": 16,
+    "physical_passes": 13,
+    "planned": 24,
+    "runner_stop_defect": "The first runner version continued normal cases after the first hard failure; no migration or training followed. The runner now persists progress and stops immediately."
+  },
+  "protection": {
+    "all_checks_pass": true,
+    "checkpoint_011": {
+      "aggregate_hash": "92538056254a7577d3c03e843bbe3451f01326a1903f545e9bd0ddad5b4d1645",
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+      "file_count": 4,
+      "file_hashes": {
+        "continuous_layer1_g00000044_e0005_s00004.actor.npz": "8fff737b648374977f46b7fbf7ccc41d3a03f6ba95c71116130b752df25cd2aa",
+        "continuous_layer1_g00000044_e0005_s00004.critic.npz": "c5dccbe452084a7176e4aba7bf30066903f854d8221b2395eadf3cfb556bacea",
+        "continuous_layer1_g00000044_e0005_s00004.json": "b55e657961de14e5b0079ea314c38d65387630b0f0d42fa60acca8c3fdde9c55",
+        "continuous_layer1_g00000044_e0005_s00004.state.pkl": "fa67a266b16593067eff15dbcc215cb9904710bfd67fe5ced50008dc6332a8d8"
+      }
+    },
+    "checkpoint_011_matches_expected": true,
+    "nine_d2_artifact_hashes_after": {
+      "layer1_stage2_d2_case_results.csv": "2b8c6ca15265546485e76f3c4ccd9a1702b37503ada3331ee93c93f0a4a5fa03",
+      "layer1_stage2_d2_corpus_manifest.json": "3dbf3d3e63a40e5f515a155b14a600421b1bb3630298905374a0c4a8a696e98e",
+      "layer1_stage2_d2_failure_cases.csv": "23de720a7e51c22efbe3cc111fc5f602647059b2f18e8826eb45c591607d7645",
+      "layer1_stage2_d2_identity_comparison.csv": "f83e3ef17a173748248968b3c6c8054736cfe36568683c45eb5368c2aeab5461",
+      "layer1_stage2_d2_repeatability.csv": "0a03f04f07a8c8b56c33e90f4113f28eaab82d38ece777c497324f74026154ab",
+      "layer1_stage2_d2_scaling_statistics.csv": "64aa47f6030fbacdb07af8d9d682f3e43f4fd6c73144d0f28b93317c1ec00a6e",
+      "layer1_stage2_d2_static_scaling_audit.md": "c181aa5379f75ea3e9592abaeb5fe258166f30cd33ae31c3d6823781c314e8af",
+      "layer1_stage2_d2_static_scaling_audit_summary.json": "31245cb23e1cf2dceb39bcd2d79d6db591377f93deb090774b7275de416f87df",
+      "layer1_stage2_v9_candidate_contract.json": "fa47fdd248337ea803b22143cd9f879564bb4ae124f283ce845ebd5970fd0f68"
+    },
+    "nine_d2_artifacts_have_no_content_diff": true,
+    "old_update_012": {
+      "aggregate_hash": "ec0a5297ce96692c0066742c79c5ad1a72f7f13fe232649dae86420cf0ab7708",
+      "directory": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_012",
+      "file_count": 18,
+      "file_hashes": {
+        "cached_panel_audit.json": "da525b6c0038debcc35f16ffa33ae989bfb87c799f5baee52b22270b718d1545",
+        "failed_transition_manifest.json": "7d43d2bcbfb86dcff7f9dc34590d1dc6721a4619c2be19fc0062d9e0a0843c9a",
+        "failed_transitions/failure_000/failure_summary.json": "0faab1d8bd45273ebf76710853e6c90faf39580238562bc405dd34adfb26dfb3",
+        "failed_transitions/failure_000/full_replay_package.pkl": "bbe45d080683ba4a8e6d24ae0650757991f4bc995edd2a2667ede7f56de94822",
+        "failed_transitions/failure_000/phase1_solver_usage.csv": "c8d7fb759e95e63a874d1c596c2537e81d0de99c212591f6b7641e32913cb893",
+        "failed_transitions/failure_000/psd_diagnostics_by_block.csv": "7555a41f7a2c18114f255ae8398985930e73b684ba92f5d1e7485de2b6b0dfe6",
+        "failed_transitions/failure_000/rate_domain_diagnostics.csv": "b021a2e4ffb260ec442c0596d6bbdb2c61d505b164fc1ac7b783f3b131053aea",
+        "failed_transitions/failure_000/solver_attempts.json": "aae08344807469a6ad0aee8652090c34b705666f491b984f718d8f4863ffe992",
+        "rollout_transitions_update_012.csv": "8c60c4e40d0d8d6191f04a359df38e6674d7a04cca722aa69a091367d82bbed0",
+        "rollout_transitions_update_012.json": "27bb951ef00a8ef1fc0bba4f9b8572bc07f9f9fb18853297a786c53069010d7c",
+        "source_checkpoint_audit.json": "2dac84de6bad384dd066ab225d088af6a49f4bf324bbb8d025912608923edc75",
+        "transition_packages/update_012_transition_000.json": "c168e7ce37e9dea59fe51bb72af216c1e00feaff6c27b9481bd376468aec506b",
+        "transition_packages/update_012_transition_000.pkl": "6c6e70e4ad4fa655d109277c47578eace35b3941f1fadda3fdea7fafd6509a99",
+        "transition_packages/update_012_transition_001.json": "16b73aff3ad5360858a17189cb93bb720330241a1a86940d4c1667821a1ee18e",
+        "transition_packages/update_012_transition_001.pkl": "715035350151ab27345802e25f634755ec130368c0d8794df2b1009ae31d37f4",
+        "transition_packages/update_012_transition_002.json": "c9dfd054b843dcf664c2152048e3505e05200c7897fc94075a5965934916e3c1",
+        "transition_packages/update_012_transition_002.pkl": "74abc0855cec4132ec3d58f8984c955e110c7365365920b1df45ca8f0f73992d",
+        "transition_packages/update_012_transition_003_failure_context.json": "047a4dd7774e86a50961d5cbc7d3bf1120655bc5e0c5a1239bfc8dda43a2f9fe"
+      }
+    },
+    "old_update_012_matches_expected": true,
+    "six_step47_forensic_hashes_after": {
+      "arms": "c5a8657e413e13421450f7978195c99585c94c9a6998fc6455ba29e93281bfe4",
+      "canonical": "4d02fedbc92f784d95357e61f47149959c20dff0d3b03f478a953bd3b9d3c8d6",
+      "manifest": "89f03edf523488ddc35ec5e0b72d972a16a65c4a6d2a6e47346b5a36821f8635",
+      "markdown": "63d8293aee678aaa77ea18a9da8ebfc55c797833be8e42543c589da37712844f",
+      "psd": "6bbbcf5d568a6596dff12d61078e58b35684fce3806600850650cd2def8a153f",
+      "summary": "ae074aa02dea46c8360faaffecb9e7592bf0efb11e0d28fa5dd225d2084d882f"
+    },
+    "six_step47_forensic_hashes_exact": true
+  },
+  "retirement": "NOT_EXECUTED_MIGRATION_NOT_CREATED",
+  "runtime": {
+    "accepted_canary_process_seconds": 3245.4,
+    "full_suite_seconds": 737.6,
+    "remaining_budget_seconds_at_closeout": 21715.0,
+    "task_elapsed_seconds_at_closeout": 7085.0,
+    "wall_budget_seconds": 28800.0
+  },
+  "schema_version": "layer1_stage2_v9_fasttrack_update12_summary_v1",
+  "secondary_recommendation": "HOLD_FOR_V9_NUMERICAL_FIX",
+  "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260728_identity_stage2_medium_pilot_011_020_retry01\\update_011\\checkpoint_011",
+  "source_commit": "53c11e77ae0dff25919ee27cf407d21e65b79b14",
+  "stage2_basis": "identity_zero_slack_static_block_equilibrated",
+  "stage2_numerical_contract_hash": "a9fd473567bcf160d25179aaf32cf948b5cd0415e3e585949cdba65836f1f6e9",
+  "stage2_numerical_schema": "mode_specific_v9_scaled_identity",
+  "step47_production_equivalence": "NOT_RUN_AFTER_CANARY_FAILURE",
+  "targeted_after_full_suite_repair": {
+    "collected": 12,
+    "errors": 0,
+    "failed": 0,
+    "passed": 12,
+    "skipped": 0,
+    "warnings": 0,
+    "xfailed": 0
+  },
+  "update12": {
+    "new_v9_partial_batch_exists": false,
+    "optimizer_steps": {
+      "actor": 0,
+      "critic": 0
+    },
+    "status": "NOT_STARTED",
+    "unconsumed_v9_partial_batch_exists": false
+  },
+  "update13_attempted": false,
+  "update13_authorized": false
+}

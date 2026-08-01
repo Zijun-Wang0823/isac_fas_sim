@@ -17,6 +17,12 @@ from core.sensing_objective import (
     SENSING_OBJECTIVE_SCHEMA_VERSION,
 )
 from core.types import FDFactorResult, ScheduleAction, SystemConfig
+from solvers.stage2_scaled_identity import (
+    V8_STAGE2_NUMERICAL_SCHEMA,
+    V9_SCALED_IDENTITY_BASIS_NAME,
+    V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
+    stage2_numerical_contract_metadata,
+)
 
 
 LEGACY_HBF_OBJECTIVE = "legacy_unweighted_frobenius"
@@ -68,12 +74,16 @@ GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION = (
     "gram_orthonormal_zero_slack"
 )
 IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION = "identity_zero_slack"
+SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION = (
+    V9_SCALED_IDENTITY_BASIS_NAME
+)
 M4_STAGE2_PARAMETERIZATIONS = frozenset(
     {
         LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION,
         GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
         IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     }
 )
 LEGACY_NORMALIZED_MATRIX_SENSING_EPIGRAPH = "legacy_normalized_matrix"
@@ -340,6 +350,25 @@ class HBFCommunicationPreservationConfig:
             and not self.m4_phase1_enabled
         ):
             raise ValueError("scaled sensing epigraph requires Phase I")
+        if (
+            stage2_parameterization
+            == SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ):
+            if self.repair_solver != "CLARABEL":
+                raise ValueError("v9 scaled identity supports Clarabel only")
+            if self.full_covariance_fallback_solver:
+                raise ValueError("v9 scaled identity forbids a fallback solver")
+            if self.full_covariance_fallback_on_numerical_error:
+                raise ValueError("v9 scaled identity forbids numerical fallback")
+            if any(
+                (
+                    self.m4_primary_candidate_postcheck_retry,
+                    self.m4_primary_candidate_retry_cold_start,
+                    self.m4_postcheck_failed_candidate_use_fallback,
+                    self.m4_tiny_psd_repair_enabled,
+                )
+            ):
+                raise ValueError("v9 scaled identity forbids retry, fallback, and PSD repair")
 
     @property
     def normalized_hash(self) -> str:
@@ -504,6 +533,24 @@ def full_covariance_sensing_first_hbf_config() -> HBFCommunicationPreservationCo
     )
 
 
+def scaled_identity_v9_hbf_config() -> HBFCommunicationPreservationConfig:
+    """Return M4 with the cache-free, single-attempt v9 D2 representation."""
+
+    values = asdict(full_covariance_sensing_first_hbf_config())
+    values.update(
+        m4_stage2_parameterization=(
+            SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        ),
+        full_covariance_fallback_solver="",
+        full_covariance_fallback_on_numerical_error=False,
+        m4_primary_candidate_postcheck_retry=False,
+        m4_primary_candidate_retry_cold_start=False,
+        m4_postcheck_failed_candidate_use_fallback=False,
+        m4_tiny_psd_repair_enabled=False,
+    )
+    return HBFCommunicationPreservationConfig(**values)
+
+
 def hbf_mode_config(mode: str) -> HBFCommunicationPreservationConfig:
     """Resolve a persisted canonical mode or a historical readable alias."""
 
@@ -647,7 +694,7 @@ def hbf_algorithm_metadata(
         system_config=system_config,
         realized_gap_schema_version=realized_gap_schema_version,
     )
-    return {
+    metadata = {
         "persisted_hbf_mode": persisted,
         "canonical_hbf_algorithm_mode": config.algorithm_mode,
         "normalized_hbf_algorithm_hash": config.normalized_hash,
@@ -657,6 +704,21 @@ def hbf_algorithm_metadata(
         "legacy_source_hash": source_hash,
         "hbf_mode_source": str(mode_source),
     }
+    numerical_schema = stage2_numerical_schema_for_config(config)
+    if numerical_schema != V8_STAGE2_NUMERICAL_SCHEMA:
+        metadata.update(stage2_numerical_contract_metadata(numerical_schema))
+    return metadata
+
+
+def stage2_numerical_schema_for_config(
+    config: HBFCommunicationPreservationConfig,
+) -> str:
+    return (
+        V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
+        if config.m4_stage2_parameterization
+        == SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+        else V8_STAGE2_NUMERICAL_SCHEMA
+    )
 
 
 def resolve_hbf_algorithm_provenance(
@@ -968,7 +1030,10 @@ def _hbf_algorithm_hash_schema(
         ):
             if (
                 config.m4_stage2_parameterization
-                == IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+                in {
+                    IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+                    SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+                }
             ):
                 return STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA
             return SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA

@@ -59,6 +59,15 @@ CONTINUOUS_INITIAL_PLACEMENT_MODES = (
     "compact_left",
     "compact_center",
 )
+STAGE2_RUNTIME_IDENTITY_FIELDS = (
+    "stage2_numerical_schema",
+    "stage2_basis_name",
+    "stage2_numerical_contract_hash",
+    "stage2_candidate_contract_hash",
+    "stage2_scaling_rule_version",
+    "stage2_cone_label_schema",
+    "stage2_inverse_mapping_schema",
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -637,6 +646,11 @@ def save_continuous_checkpoint(
         "realized_gap_schema_version": str(
             hbf_runtime_metadata["realized_gap_schema_version"]
         ),
+        **{
+            key: str(hbf_runtime_metadata[key])
+            for key in STAGE2_RUNTIME_IDENTITY_FIELDS
+            if key in hbf_runtime_metadata
+        },
         "sensing_objective_mode": str(config.sensing_objective_mode),
         "sensing_objective_schema_version": (
             resolve_sensing_objective_schema_version(config)
@@ -682,6 +696,11 @@ def save_continuous_checkpoint(
         "realized_gap_schema_version": str(
             hbf_runtime_metadata["realized_gap_schema_version"]
         ),
+        **{
+            key: str(hbf_runtime_metadata[key])
+            for key in STAGE2_RUNTIME_IDENTITY_FIELDS
+            if key in hbf_runtime_metadata
+        },
         "sensing_objective_mode": str(config.sensing_objective_mode),
         "sensing_objective_schema_version": (
             resolve_sensing_objective_schema_version(config)
@@ -814,6 +833,15 @@ def load_continuous_checkpoint(
         "reward_contract": _continuous_reward_contract(config),
         "normalization_state": _continuous_normalization_state(config),
     }
+    if hbf_runtime_metadata.get(
+        "stage2_numerical_schema", "mode_specific_v8"
+    ) != "mode_specific_v8":
+        expected.update(
+            {
+                key: str(hbf_runtime_metadata[key])
+                for key in STAGE2_RUNTIME_IDENTITY_FIELDS
+            }
+        )
     mismatches = {
         key: (metadata.get(key), value)
         for key, value in expected.items()
@@ -1206,6 +1234,7 @@ def migrate_continuous_checkpoint_hbf_implementation(
         ),
         "hbf_algorithm_hash_schema": str(runtime["hbf_algorithm_hash_schema"]),
         "realized_gap_schema_version": str(runtime["realized_gap_schema_version"]),
+        **{key: str(runtime[key]) for key in STAGE2_RUNTIME_IDENTITY_FIELDS},
     }
     if target_runtime["effective_hbf_algorithm_hash"] == expected_source_hbf_hash:
         raise ValueError("HBF migration target implementation is unchanged")
