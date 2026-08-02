@@ -1891,7 +1891,10 @@ def evaluate_fixed_matched_states(
                 1.0,
             ),
             "raw_power_valid": all(
-                row.get("raw_covariance_power_valid") is True for row in intervals
+                row.get("stage2_numerical_schema")
+                == "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
+                or row.get("raw_covariance_power_valid") is True
+                for row in intervals
             ),
             "actual_hbf_power_valid": all(
                 row.get("physical_power_budget_valid") is True for row in intervals

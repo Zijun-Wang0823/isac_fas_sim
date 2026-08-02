@@ -758,6 +758,9 @@ def validate_interval_rows(
     if not rows:
         raise RuntimeError("transition has no actual HBF intervals")
     for row in rows:
+        v11 = row.get("stage2_numerical_schema") == (
+            "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
+        )
         values = {
             "gamma": row.get("factorized_hbf_gamma_fraction"),
             "rate": row.get("active_user_rate_target_fraction"),
@@ -775,11 +778,24 @@ def validate_interval_rows(
             raise RuntimeError(f"invalid factorized gamma fraction: {values}")
         if not np.isclose(float(values["rate"]), 1.0):
             raise RuntimeError(f"invalid active-user rate fraction: {values}")
-        if not all(
-            values[name] is True
-            for name in ("raw_power", "physical_power", "factorization", "authority")
-        ):
+        final_names = ("physical_power", "factorization", "authority")
+        if not all(values[name] is True for name in final_names):
             raise RuntimeError(f"invalid actual-HBF transition: {values}")
+        if not v11 and values["raw_power"] is not True:
+            raise RuntimeError(f"invalid legacy raw covariance power: {values}")
+        if v11 and not all(
+            row.get(name) is True
+            for name in (
+                "v11_solver_contract_valid",
+                "all_realized_covariances_finite",
+                "all_realized_covariances_hermitian",
+                "all_realized_covariances_psd",
+                "actual_hbf_sensing_quality_valid",
+                "actual_hbf_authoritative_acceptance_valid",
+                "actual_rate_domain_valid",
+            )
+        ):
+            raise RuntimeError(f"invalid v11 actual-HBF authority: {row}")
         if row.get("M4_effective_hash") != expected_provenance["M4_effective_hash"]:
             raise ValueError("incompatible reward/M4 replay provenance in HBF interval")
 

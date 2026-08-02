@@ -2266,8 +2266,17 @@ def _physical_row(
                 "stage2_candidate_attempt_count": interval.get(
                     "stage2_candidate_attempt_count"
                 ),
+                "stage2_solver_invocations": interval.get(
+                    "stage2_solver_invocations"
+                ),
                 "stage2_retry_count": interval.get("stage2_retry_count"),
                 "stage2_fallback_used": interval.get("stage2_fallback_used"),
+                "stage2_fallback_count": interval.get(
+                    "stage2_fallback_count"
+                ),
+                "stage2_scs_call_count": interval.get(
+                    "stage2_scs_call_count"
+                ),
                 "stage2_invalid_candidate_count": interval.get(
                     "stage2_invalid_candidate_count"
                 ),
@@ -2276,6 +2285,64 @@ def _physical_row(
                 ),
                 "raw_covariance_power_valid": interval.get(
                     "raw_covariance_power_valid"
+                ),
+                "stage2_numerical_schema": interval.get(
+                    "stage2_numerical_schema"
+                ),
+                "stage2_numerical_contract_hash": interval.get(
+                    "stage2_numerical_contract_hash"
+                ),
+                "covariance_realization_mapping": interval.get(
+                    "covariance_realization_mapping"
+                ),
+                "projection_applied": interval.get("projection_applied"),
+                "projection_applied_block_count": interval.get(
+                    "projection_applied_block_count"
+                ),
+                "aggregate_projection_correction": interval.get(
+                    "aggregate_projection_correction"
+                ),
+                "raw_negative_spectral_mass": interval.get(
+                    "raw_negative_spectral_mass"
+                ),
+                "all_realized_covariances_finite": interval.get(
+                    "all_realized_covariances_finite"
+                ),
+                "all_realized_covariances_hermitian": interval.get(
+                    "all_realized_covariances_hermitian"
+                ),
+                "all_realized_covariances_psd": interval.get(
+                    "all_realized_covariances_psd"
+                ),
+                "provisional_covariance_sensing_utility": interval.get(
+                    "provisional_covariance_sensing_utility"
+                ),
+                "actual_hbf_sensing_utility": interval.get(
+                    "actual_hbf_sensing_utility"
+                ),
+                "actual_hbf_sensing_quality_valid": interval.get(
+                    "actual_hbf_sensing_quality_valid"
+                ),
+                "actual_hbf_authoritative_acceptance_valid": interval.get(
+                    "actual_hbf_authoritative_acceptance_valid"
+                ),
+                "v11_solver_contract_valid": interval.get(
+                    "v11_solver_contract_valid"
+                ),
+                "actual_rate_domain_valid": interval.get(
+                    "actual_rate_domain_valid"
+                ),
+                "actual_hbf_q_metrics_finite": interval.get(
+                    "actual_hbf_q_metrics_finite"
+                ),
+                "covariance_reconstruction_valid": interval.get(
+                    "covariance_reconstruction_valid"
+                ),
+                "actual_user_rates_bps": interval.get(
+                    "actual_user_rates_bps"
+                ),
+                "factorized_hbf_power_w": interval.get(
+                    "factorized_hbf_power_w"
                 ),
                 "physical_power_budget_valid": interval.get(
                     "physical_power_budget_valid"

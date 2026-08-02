@@ -1,0 +1,25 @@
+{
+  "actual_hbf_sensing_quality_gate": "actual >= provisional - max(0.01, 0.05*abs(provisional))",
+  "canary_24_of_24_passed": true,
+  "covariance_basis": "identity_zero_slack_static_block_equilibrated",
+  "dynamic_candidate_selection": false,
+  "fallback_solver": false,
+  "final_metric_and_reward_authority": "actual_hbf_only",
+  "historical_material_negative_control_rejected_by_final_use_gate": true,
+  "mapping": [
+    "Hermitian symmetrization",
+    "eigendecomposition",
+    "deterministic zero clipping of every negative eigenvalue",
+    "grouped-TTD factorization of realized covariance only"
+  ],
+  "provisional_covariance_authority": "diagnostic_design_object",
+  "realization_mapping": "actual_hbf_authoritative_psd_projection_v1",
+  "realized_covariance_authority": "factorization_input",
+  "schema_version": "stage2_v11_actual_hbf_realization_contract_v1",
+  "scs_production_path": false,
+  "solver_retry": false,
+  "stage2_numerical_contract_hash": "824e8742e2f207adbc4c9298684f7fecbe2e6576febafe96fb399941ec4905fb",
+  "stage2_numerical_schema": "mode_specific_v11_scaled_identity_actual_hbf_authoritative",
+  "stage2_scaling": "exact_audited_D2_fixed_diagonal_scaling",
+  "three_case_final_effect_passed": true
+}

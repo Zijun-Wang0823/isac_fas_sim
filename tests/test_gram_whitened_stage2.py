@@ -15,6 +15,7 @@ from solvers.hbf_communication_preservation import (
     effective_hbf_algorithm_hash,
     full_covariance_sensing_first_hbf_config,
     resolve_hbf_algorithm_provenance,
+    scaled_identity_v11_hbf_config,
     scaled_identity_v9_hbf_config,
 )
 from solvers.hbf_full_covariance import (
@@ -388,6 +389,31 @@ def test_certified_v9_path_runs_one_scaled_solve_and_executes_hard_postchecks():
     assert result.audit["stage2_candidate_attempts"][0][
         "candidate_failure_reason"
     ] == "psd_within_tolerance"
+
+
+def test_certified_v11_path_realizes_psd_then_uses_actual_hbf_authority():
+    _, _, result = _certified_case(
+        SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION,
+        analog=np.eye(2, dtype=complex)[None, :, :],
+        preservation_config=scaled_identity_v11_hbf_config(),
+    )
+    assert result.status in {
+        "full_covariance_optimal",
+        "full_covariance_optimal_inaccurate",
+    }
+    assert result.audit["stage2_numerical_schema"] == (
+        "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
+    )
+    assert result.audit["stage2_solver_invocations"] == 1
+    assert result.audit["stage2_retry_count"] == 0
+    assert result.audit["stage2_fallback_count"] == 0
+    assert result.audit["stage2_scs_call_count"] == 0
+    assert result.audit["covariance_realization_mandatory"] is True
+    assert result.audit["all_realized_covariances_psd"] is True
+    assert result.audit["raw_covariance_psd_advisory_only"] is True
+    assert result.audit["actual_hbf_sensing_quality_valid"] is True
+    assert result.audit["actual_hbf_authoritative_acceptance_valid"] is True
+    assert result.audit["actual_hbf_reward_authority_confirmed"] is True
 
 
 def test_full_covariance_default_uses_stable_identity_coordinates():

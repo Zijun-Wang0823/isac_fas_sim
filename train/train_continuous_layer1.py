@@ -875,9 +875,21 @@ def hbf_interval_audit_rows(
                 "stage2_candidate_attempt_count": audit.get(
                     "stage2_candidate_attempt_count"
                 ),
+                "stage2_solver_invocations": audit.get(
+                    "stage2_solver_invocations"
+                ),
+                "stage2_fallback_count": audit.get(
+                    "stage2_fallback_count"
+                ),
+                "stage2_scs_call_count": audit.get(
+                    "stage2_scs_call_count"
+                ),
                 "stage2_retry_count": max(
-                    int(audit.get("stage2_candidate_attempt_count", 1)) - 1,
-                    0,
+                    int(audit.get("stage2_retry_count", 0)),
+                    max(
+                        int(audit.get("stage2_candidate_attempt_count", 1)) - 1,
+                        0,
+                    ),
                 ),
                 "stage2_invalid_candidate_count": sum(
                     bool(attempt.get("candidate_checked", False))
@@ -1039,6 +1051,65 @@ def hbf_interval_audit_rows(
                 ),
                 "raw_covariance_minimum_eigenvalue": audit.get(
                     "raw_stage2_candidate_minimum_eigenvalue"
+                ),
+                "stage2_numerical_schema": audit.get(
+                    "stage2_numerical_schema"
+                ),
+                "stage2_numerical_contract_hash": audit.get(
+                    "stage2_numerical_contract_hash"
+                ),
+                "covariance_realization_mapping": audit.get(
+                    "covariance_realization_mapping"
+                ),
+                "projection_applied": audit.get("projection_applied"),
+                "projection_applied_block_count": audit.get(
+                    "projection_applied_block_count"
+                ),
+                "aggregate_projection_correction": audit.get(
+                    "aggregate_frobenius_correction"
+                ),
+                "raw_negative_spectral_mass": (
+                    sum(
+                        float(row.get("raw_negative_spectral_mass", 0.0))
+                        for row in audit.get(
+                            "realization_diagnostics_by_block", []
+                        )
+                    )
+                    if "realization_diagnostics_by_block" in audit
+                    else None
+                ),
+                "all_realized_covariances_finite": audit.get(
+                    "all_realized_covariances_finite"
+                ),
+                "all_realized_covariances_hermitian": audit.get(
+                    "all_realized_covariances_hermitian"
+                ),
+                "all_realized_covariances_psd": audit.get(
+                    "all_realized_covariances_psd"
+                ),
+                "provisional_covariance_sensing_utility": audit.get(
+                    "provisional_covariance_sensing_utility"
+                ),
+                "actual_hbf_sensing_utility": audit.get(
+                    "actual_hbf_sensing_utility"
+                ),
+                "actual_hbf_sensing_quality_valid": audit.get(
+                    "actual_hbf_sensing_quality_valid"
+                ),
+                "actual_hbf_authoritative_acceptance_valid": audit.get(
+                    "actual_hbf_authoritative_acceptance_valid"
+                ),
+                "v11_solver_contract_valid": audit.get(
+                    "v11_solver_contract_valid"
+                ),
+                "actual_rate_domain_valid": audit.get(
+                    "actual_hbf_rate_domain_valid"
+                ),
+                "actual_hbf_q_metrics_finite": audit.get(
+                    "actual_hbf_q_metrics_finite"
+                ),
+                "covariance_reconstruction_valid": audit.get(
+                    "post_factorization_covariance_reconstruction_valid"
                 ),
                 "raw_covariance_power_w": audit.get(
                     "raw_covariance_power_w"

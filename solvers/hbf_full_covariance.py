@@ -22,6 +22,7 @@ from core.sensing_objective import (
 from core.types import FDFactorResult, ScheduleAction, SystemConfig
 from solvers.fd_sdp import _gamma_matrix, _sensing_weights
 from solvers.hbf_communication_preservation import (
+    ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION,
     FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE,
     GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     GRAM_WHITENED_ZERO_SLACK_STAGE2_PARAMETERIZATION,
@@ -34,6 +35,7 @@ from solvers.hbf_communication_preservation import (
 )
 from solvers.stage2_scaled_identity import (
     ScaledIdentityStage2Problem,
+    V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     stage2_numerical_contract_metadata,
 )
@@ -990,9 +992,13 @@ def solve_fixed_analog_full_covariance_sensing_first(
     total_slack_lock = minimum_total_normalized_slack + total_lock_tolerance
     requested_stage2_parameterization = preservation.m4_stage2_parameterization
     stage2_numerical_schema = stage2_numerical_schema_for_config(preservation)
-    v9_scaled_identity = (
+    scaled_identity_stage2 = stage2_numerical_schema in {
+        V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
+        V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
+    }
+    v11_actual_hbf_authority = (
         stage2_numerical_schema
-        == V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
+        == V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA
     )
     rate_constraint_coverage = _stage2_rate_constraint_coverage(
         schedule=schedule,
@@ -1053,7 +1059,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         **rate_constraint_coverage,
         **(
             stage2_numerical_contract_metadata(stage2_numerical_schema)
-            if v9_scaled_identity
+            if scaled_identity_stage2
             else {}
         ),
     }
@@ -1854,9 +1860,9 @@ def solve_fixed_analog_full_covariance_sensing_first(
     legacy_stage2_profile = profile_override == "legacy_v1"
     stage2_primary_warm_start = profile_override in {None, "legacy_v1"}
     stage2_numerical_profile = "configured_warm_start_v1"
-    if v9_scaled_identity:
+    if scaled_identity_stage2:
         stage2_primary_warm_start = False
-        stage2_numerical_profile = V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
+        stage2_numerical_profile = stage2_numerical_schema
     elif legacy_stage2_profile:
         stage2_numerical_profile = "legacy_warm_start_equilibrated_v1"
     elif profile_override is not None and primary_stage2_solver == "CLARABEL":
@@ -1896,7 +1902,12 @@ def solve_fixed_analog_full_covariance_sensing_first(
     cold_primary_stage2_status = "not_run"
     stage2_started_at = time.perf_counter()
     scaled_stage2_problem = (
-        ScaledIdentityStage2Problem(problem) if v9_scaled_identity else None
+        ScaledIdentityStage2Problem(
+            problem,
+            numerical_schema=stage2_numerical_schema,
+        )
+        if scaled_identity_stage2
+        else None
     )
     try:
         solve_problem_with_advisory_capture(
@@ -2259,10 +2270,18 @@ def solve_fixed_analog_full_covariance_sensing_first(
                             "S_BB": S_value,
                             "xi": np.zeros_like(pair_scale_w),
                         }
-                    X_kb = _hermitian(variable.value)
+                    X_kb_raw = np.asarray(variable.value, dtype=complex)
+                    X_kb = (
+                        X_kb_raw
+                        if v11_actual_hbf_authority
+                        else _hermitian(X_kb_raw)
+                    )
                     C_values_by_user[int(k)] = X_kb
-                    C_value[int(k), b] = _hermitian(
-                        W_b @ X_kb @ W_b.conjugate().T
+                    mapped = W_b @ X_kb @ W_b.conjugate().T
+                    C_value[int(k), b] = (
+                        mapped
+                        if v11_actual_hbf_authority
+                        else _hermitian(mapped)
                     )
                 sensing_variable = whitened_stage2["S_vars"][b]
                 if sensing_variable.value is None:
@@ -2274,8 +2293,18 @@ def solve_fixed_analog_full_covariance_sensing_first(
                         "S_BB": S_value,
                         "xi": np.zeros_like(pair_scale_w),
                     }
-                X_s = _hermitian(sensing_variable.value)
-                S_value[b] = _hermitian(W_b @ X_s @ W_b.conjugate().T)
+                X_s_raw = np.asarray(sensing_variable.value, dtype=complex)
+                X_s = (
+                    X_s_raw
+                    if v11_actual_hbf_authority
+                    else _hermitian(X_s_raw)
+                )
+                mapped_sensing = W_b @ X_s @ W_b.conjugate().T
+                S_value[b] = (
+                    mapped_sensing
+                    if v11_actual_hbf_authority
+                    else _hermitian(mapped_sensing)
+                )
                 whitened_C_values.append(C_values_by_user)
                 whitened_S_values.append(X_s)
             zeta_candidate = np.zeros(
@@ -2444,7 +2473,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
                     )
             if not transformed_audit[
                 "whitened_stage2_candidate_passed_all_postchecks"
-            ]:
+            ] and not v11_actual_hbf_authority:
                 return {
                     "passed": False,
                     "failure_reason": transformed_audit[
@@ -2455,6 +2484,282 @@ def solve_fixed_analog_full_covariance_sensing_first(
                     "S_BB": S_value,
                     "xi": xi_candidate,
                 }
+
+        if v11_actual_hbf_authority:
+            transformed_checks = transformed_audit[
+                "whitened_stage2_candidate_postcheck_checks"
+            ]
+            required_mapping_checks = {
+                name: bool(transformed_checks[name])
+                for name in (
+                    "finite",
+                    "gram_whitening_residual",
+                    "gram_whitening_power_identity",
+                    "communication_trace_equivalence",
+                    "sensing_trace_equivalence",
+                    "sensing_finite",
+                )
+            }
+            required_mapping_checks["finite_stage2_slack"] = bool(
+                np.all(np.isfinite(zeta_candidate))
+            )
+            candidate_audit.update(
+                {
+                    "v11_provisional_mapping_checks": required_mapping_checks,
+                    "v11_provisional_mapping_checks_passed": all(
+                        required_mapping_checks.values()
+                    ),
+                    "v11_raw_psd_advisory_only": True,
+                    "v11_raw_power_gamma_rate_advisory_only": True,
+                }
+            )
+            if not all(required_mapping_checks.values()):
+                return {
+                    "passed": False,
+                    "failure_reason": "v11_provisional_inverse_mapping_invalid",
+                    "audit": candidate_audit,
+                    "C_BB": C_value,
+                    "S_BB": S_value,
+                    "xi": xi_candidate,
+                }
+
+            provisional_C_value = np.asarray(C_value, dtype=complex).copy()
+            provisional_S_value = np.asarray(S_value, dtype=complex).copy()
+            provisional_original = _original_candidate_pre_rate_checks(
+                C_BB=provisional_C_value,
+                S_BB=provisional_S_value,
+                schedule=schedule,
+                preservation=preservation,
+            )
+            provisional_power = exact_rf_covariance_power(
+                provisional_C_value, provisional_S_value, gram
+            )
+            provisional_power_audit = _power_validity_audit(
+                raw_covariance_power_w=provisional_power,
+                factorized_hbf_power_w=np.nan,
+                power_budget_w=power_budget,
+                preservation=preservation,
+            )
+            provisional_metrics = evaluate_full_covariance_performance(
+                provisional_C_value,
+                provisional_S_value,
+                effective_comm,
+                effective_sensing,
+                schedule,
+                config,
+                gamma,
+                weights,
+                sensing_context=sensing_context,
+            )
+            provisional_design_metrics = evaluate_full_covariance_performance(
+                provisional_C_value,
+                provisional_S_value,
+                effective_comm,
+                effective_sensing,
+                schedule,
+                config,
+                gamma_design,
+                weights,
+                sensing_context=sensing_context,
+            )
+            provisional_postcheck = _raw_stage2_candidate_postcheck(
+                C_BB=provisional_C_value,
+                S_BB=provisional_S_value,
+                raw_metrics=provisional_metrics,
+                design_metrics=provisional_design_metrics,
+                schedule=schedule,
+                config=config,
+                gamma=gamma,
+                gamma_design=gamma_design,
+                rate_target_bps=rate_target,
+                zeta_value=zeta_candidate,
+                pair_scale_w=pair_scale_w,
+                total_slack_lock=total_slack_lock,
+                pairwise_slack_locks=pairwise_slack_locks,
+                pairwise_locks_enabled=pairwise_locks_enabled,
+                raw_power_audit=provisional_power_audit,
+                preservation=preservation,
+                gram_by_rb=gram,
+                effective_sensing=effective_sensing,
+                sensing_weights=weights,
+            )
+            candidate_audit.update(provisional_postcheck)
+            candidate_audit.update(
+                {
+                    "provisional_original_candidate_pre_rate_checks": (
+                        provisional_original
+                    ),
+                    "provisional_covariance_power_w": float(provisional_power),
+                    "provisional_covariance_power_audit": provisional_power_audit,
+                    "provisional_covariance_metrics": provisional_metrics,
+                    "provisional_covariance_design_metrics": (
+                        provisional_design_metrics
+                    ),
+                    "provisional_covariance_postcheck": provisional_postcheck,
+                }
+            )
+
+            provisional_communication = [
+                {
+                    int(k): provisional_C_value[int(k), b]
+                    for k in np.flatnonzero(schedule.M_c[b])
+                }
+                for b in range(config.num_rb)
+            ]
+            provisional_sensing = [
+                provisional_S_value[b] for b in range(config.num_rb)
+            ]
+            realized_communication, realized_sensing, realization_audit = (
+                _realize_owned_covariances_psd(
+                    communication_by_rb=provisional_communication,
+                    sensing_by_rb=provisional_sensing,
+                    preservation=preservation,
+                )
+            )
+            C_value.fill(0.0)
+            S_value.fill(0.0)
+            for b in range(config.num_rb):
+                for k, matrix in realized_communication[b].items():
+                    C_value[int(k), b] = matrix
+                S_value[b] = realized_sensing[b]
+            candidate_audit.update(realization_audit)
+
+            realized_original = _original_candidate_pre_rate_checks(
+                C_BB=C_value,
+                S_BB=S_value,
+                schedule=schedule,
+                preservation=preservation,
+            )
+            realized_structural_checks = {
+                "all_blocks_finite": bool(
+                    realization_audit["all_realized_covariances_finite"]
+                ),
+                "all_blocks_hermitian": bool(
+                    realization_audit["all_realized_covariances_hermitian"]
+                ),
+                "all_blocks_psd": bool(
+                    realization_audit["all_realized_covariances_psd"]
+                ),
+                "original_basis_structural_checks": bool(
+                    realized_original["original_candidate_pre_rate_checks_passed"]
+                ),
+                "factorization_input_finite": bool(
+                    np.all(np.isfinite(C_value))
+                    and np.all(np.isfinite(S_value))
+                ),
+                "total_realized_covariance_finite": bool(
+                    all(
+                        np.all(
+                            np.isfinite(
+                                S_value[b] + np.sum(C_value[:, b], axis=0)
+                            )
+                        )
+                        for b in range(config.num_rb)
+                    )
+                ),
+            }
+            candidate_audit.update(
+                {
+                    "realized_original_candidate_pre_rate_checks": (
+                        realized_original
+                    ),
+                    "v11_realized_covariance_structural_checks": (
+                        realized_structural_checks
+                    ),
+                    "v11_realized_covariance_structural_checks_passed": all(
+                        realized_structural_checks.values()
+                    ),
+                }
+            )
+            if not all(realized_structural_checks.values()):
+                return {
+                    "passed": False,
+                    "failure_reason": "v11_realized_covariance_invalid",
+                    "audit": candidate_audit,
+                    "C_BB": C_value,
+                    "S_BB": S_value,
+                    "xi": xi_candidate,
+                }
+
+            realized_power = exact_rf_covariance_power(C_value, S_value, gram)
+            realized_power_audit = _power_validity_audit(
+                raw_covariance_power_w=realized_power,
+                factorized_hbf_power_w=np.nan,
+                power_budget_w=power_budget,
+                preservation=preservation,
+            )
+            realized_metrics = evaluate_full_covariance_performance(
+                C_value,
+                S_value,
+                effective_comm,
+                effective_sensing,
+                schedule,
+                config,
+                gamma,
+                weights,
+                sensing_context=sensing_context,
+            )
+            realized_design_metrics = evaluate_full_covariance_performance(
+                C_value,
+                S_value,
+                effective_comm,
+                effective_sensing,
+                schedule,
+                config,
+                gamma_design,
+                weights,
+                sensing_context=sensing_context,
+            )
+            realized_postcheck = _raw_stage2_candidate_postcheck(
+                C_BB=C_value,
+                S_BB=S_value,
+                raw_metrics=realized_metrics,
+                design_metrics=realized_design_metrics,
+                schedule=schedule,
+                config=config,
+                gamma=gamma,
+                gamma_design=gamma_design,
+                rate_target_bps=rate_target,
+                zeta_value=zeta_candidate,
+                pair_scale_w=pair_scale_w,
+                total_slack_lock=total_slack_lock,
+                pairwise_slack_locks=pairwise_slack_locks,
+                pairwise_locks_enabled=pairwise_locks_enabled,
+                raw_power_audit=realized_power_audit,
+                preservation=preservation,
+                gram_by_rb=gram,
+                effective_sensing=effective_sensing,
+                sensing_weights=weights,
+            )
+            candidate_audit.update(
+                {
+                    "realized_covariance_power_w": float(realized_power),
+                    "realized_covariance_power_audit": realized_power_audit,
+                    "realized_covariance_metrics": realized_metrics,
+                    "realized_covariance_design_metrics": realized_design_metrics,
+                    "realized_covariance_postcheck": realized_postcheck,
+                    "realized_covariance_metrics_advisory_until_factorization": True,
+                }
+            )
+            return {
+                "passed": True,
+                "failure_reason": "",
+                "audit": candidate_audit,
+                "C_BB": C_value,
+                "S_BB": S_value,
+                "xi": xi_candidate,
+                "zeta": zeta_candidate,
+                "solved_power": realized_power,
+                "raw_power_audit": realized_power_audit,
+                "raw_metrics": realized_metrics,
+                "design_metrics": realized_design_metrics,
+                "raw_postcheck": provisional_postcheck,
+                "provisional_C_BB": provisional_C_value,
+                "provisional_S_BB": provisional_S_value,
+                "provisional_power": provisional_power,
+                "provisional_metrics": provisional_metrics,
+                "provisional_design_metrics": provisional_design_metrics,
+            }
 
         original_pre_rate = _original_candidate_pre_rate_checks(
             C_BB=C_value,
@@ -2868,6 +3173,12 @@ def solve_fixed_analog_full_covariance_sensing_first(
     raw_candidate_metrics = dict(candidate["raw_metrics"])
     raw_design_candidate_metrics = dict(candidate["design_metrics"])
     raw_candidate_postcheck = dict(candidate["raw_postcheck"])
+    provisional_candidate_metrics = dict(
+        candidate.get("provisional_metrics", raw_candidate_metrics)
+    )
+    provisional_candidate_power = float(
+        candidate.get("provisional_power", solved_power)
+    )
     reconciliation_factor = 1.0
 
     factorization_started = time.perf_counter()
@@ -2974,6 +3285,18 @@ def solve_fixed_analog_full_covariance_sensing_first(
         if factor_sensing_value is not None
         else float("nan")
     )
+    provisional_sensing_value = provisional_candidate_metrics.get(
+        "sensing_utility"
+    )
+    provisional_sensing = (
+        float(provisional_sensing_value)
+        if provisional_sensing_value is not None
+        else float("nan")
+    )
+    sensing_quality_audit = _actual_hbf_sensing_quality_gate(
+        provisional_sensing,
+        factor_sensing,
+    )
     sensing_error = (
         abs(factor_sensing - covariance_sensing)
         / max(abs(covariance_sensing), config.epsilon)
@@ -3045,6 +3368,17 @@ def solve_fixed_analog_full_covariance_sensing_first(
         if np.any(scheduled)
         else 1.0
     )
+    provisional_gamma_valid = np.ones_like(gamma, dtype=bool)
+    provisional_gamma_valid.T[scheduled] = (
+        np.asarray(provisional_candidate_metrics["sinr"], dtype=float)[scheduled]
+        + gamma_comparison_epsilon.T[scheduled]
+        >= gamma.T[scheduled]
+    )
+    provisional_gamma_fraction = float(
+        np.mean(provisional_gamma_valid.T[scheduled])
+        if np.any(scheduled)
+        else 1.0
+    )
     normalized_constraint_margin = (
         design_covariance_metrics["constraint_margin_w"] / pair_scale_w
         + zeta_value
@@ -3080,6 +3414,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
     )
     finite_metrics = bool(
         np.all(np.isfinite(factor_metrics["sinr"]))
+        and np.all(np.isfinite(actual_rate_bps))
         and np.isfinite(factor_sensing)
         and np.isfinite(final_power)
         and np.all(np.isfinite(xi_value))
@@ -3087,7 +3422,59 @@ def solve_fixed_analog_full_covariance_sensing_first(
             "relative_fairness_diagnostics_finite", False
         )
     )
+    actual_hbf_rate_domain_valid = bool(
+        factor_metrics.get("rate_domain_finite", False)
+        and factor_metrics.get("rate_domain_positive_denominator", False)
+        and factor_metrics.get("rate_domain_log2_argument_valid", False)
+        and factor_metrics.get("rate_finite", False)
+        and factor_metrics.get("rate_domain_valid", False)
+        and np.all(np.isfinite(actual_rate_bps))
+    )
+    actual_hbf_q_metrics_finite = bool(
+        all(
+            value is None or np.isfinite(float(value))
+            for field in ("q_abs_by_object", "q_rel_by_object")
+            for value in factor_metrics.get(field, [])
+        )
+    )
+    actual_hbf_sensing_valid = bool(
+        factor_metrics.get("sensing_metric_valid", False)
+        and np.isfinite(factor_sensing)
+        and actual_hbf_q_metrics_finite
+    )
     solver_status_valid = raw_status in {cp.OPTIMAL, cp.OPTIMAL_INACCURATE}
+    v11_solver_contract_checks = {
+        "cvxpy_status": solver_status_valid,
+        "clarabel_status": str(
+            stage2_audit.get("stage2_raw_solver_status", "")
+        ).lower()
+        in {"solved", "almostsolved"},
+        "one_solver_invocation": int(
+            stage2_audit.get("stage2_solver_invocations", 0)
+        )
+        == 1,
+        "finite_primal_residual": np.isfinite(
+            float(stage2_audit.get("stage2_raw_solver_primal_residual", np.nan))
+        ),
+        "finite_dual_residual": np.isfinite(
+            float(stage2_audit.get("stage2_raw_solver_dual_residual", np.nan))
+        ),
+        "finite_primal_objective": np.isfinite(
+            float(stage2_audit.get("stage2_raw_solver_objective_primal", np.nan))
+        ),
+        "finite_dual_objective": np.isfinite(
+            float(stage2_audit.get("stage2_raw_solver_objective_dual", np.nan))
+        ),
+        "finite_mapped_objective": np.isfinite(
+            float(stage2_audit.get("stage2_objective_mapping_original", np.nan))
+        ),
+        "no_retry_or_fallback": bool(
+            not fallback_used
+            and len(candidate_attempts) == 1
+        ),
+        "no_scs": bool(primary_stage2_solver == "CLARABEL"),
+    }
+    v11_solver_contract_valid = bool(all(v11_solver_contract_checks.values()))
     m3_certificate_consistent = bool(
         not certificate["available"] or certificate["valid"]
     )
@@ -3126,7 +3513,53 @@ def solve_fixed_analog_full_covariance_sensing_first(
             and factor_sensing <= fd_upper_value + fd_upper_tolerance
         )
     )
-    if not factor_metrics.get(
+    actual_hbf_fd_upper_valid = bool(
+        not fd_upper_comparable
+        or (
+            np.isfinite(fd_upper_value)
+            and factor_sensing <= fd_upper_value + fd_upper_tolerance
+        )
+    )
+    if v11_actual_hbf_authority:
+        if not v11_solver_contract_valid:
+            status = "fixed_analog_full_covariance_numerical_failure"
+        elif not factor_metrics.get(
+            "relative_fairness_diagnostics_finite", False
+        ) or not actual_hbf_q_metrics_finite:
+            status = "post_factorization_relative_sensing_nonfinite"
+        elif (
+            not m3_certificate_consistent
+            or not post_m3_sensing_lower_bound_valid
+            or not actual_hbf_fd_upper_valid
+        ):
+            status = "fixed_analog_full_covariance_numerical_failure"
+        elif not psd_projection_valid or not factorization_ok:
+            status = "factorization_failed"
+        elif not power_audit["power_accounting_finite"]:
+            status = "post_factorization_power_accounting_nonfinite"
+        elif not power_audit["physical_power_budget_valid"]:
+            status = "post_factorization_physical_power_budget_failed"
+        elif not power_audit["covariance_factor_power_consistency_valid"]:
+            status = "post_factorization_covariance_power_consistency_failed"
+        elif not post_gamma_ok:
+            status = "post_factorization_gamma_failed"
+        elif active_rate_target_fraction != 1.0:
+            status = "post_factorization_active_rate_failed"
+        elif not actual_hbf_rate_domain_valid:
+            status = "post_factorization_rate_domain_failed"
+        elif not actual_hbf_sensing_valid:
+            status = "post_factorization_sensing_invalid"
+        elif not sensing_quality_audit["actual_hbf_sensing_quality_valid"]:
+            status = "post_factorization_sensing_quality_failed"
+        elif not finite_metrics:
+            status = "post_factorization_metrics_nonfinite"
+        else:
+            status = (
+                "full_covariance_optimal"
+                if raw_status == cp.OPTIMAL
+                else "full_covariance_optimal_inaccurate"
+            )
+    elif not factor_metrics.get(
         "relative_fairness_diagnostics_finite", False
     ):
         status = "post_factorization_relative_sensing_nonfinite"
@@ -3165,6 +3598,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         **factor_audit,
         **sensing_metric_audit,
         **decomposition_audit,
+        **sensing_quality_audit,
         "algorithm_mode": FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE,
         "objective_semantics": "lexicographic_minimum_slack_then_sensing_first",
         "full_covariance_slack_penalty": None,
@@ -3173,6 +3607,19 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "compact_fd_available_for_analog_oracle": fd_factors is not None,
         "exact_power_constraint_uses_analog_gram": True,
         "solved_exact_power_w": solved_power,
+        "provisional_covariance_C_BB": np.asarray(
+            candidate.get("provisional_C_BB", C_BB), dtype=complex
+        ),
+        "provisional_covariance_S_BB": np.asarray(
+            candidate.get("provisional_S_BB", S_BB), dtype=complex
+        ),
+        "realized_covariance_C_BB": C_BB,
+        "realized_covariance_S_BB": S_BB,
+        "provisional_covariance_power_w": provisional_candidate_power,
+        "realized_covariance_power_w": solved_power,
+        "realized_covariance_power_correction_w": (
+            solved_power - provisional_candidate_power
+        ),
         "reconciliation_factor": reconciliation_factor,
         "reconciliation_applied": False,
         **power_audit,
@@ -3190,10 +3637,26 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "raw_covariance_gamma_margin_w": covariance_gamma_margin_w,
         "raw_covariance_gamma_valid": raw_covariance_gamma_valid,
         "raw_covariance_gamma_fraction": raw_covariance_gamma_fraction,
-        "raw_covariance_sinr": covariance_metrics["sinr"],
-        "raw_covariance_rate_per_user_bps": covariance_metrics[
+        "provisional_covariance_gamma_valid": provisional_gamma_valid,
+        "provisional_covariance_gamma_fraction": provisional_gamma_fraction,
+        "provisional_covariance_sinr": provisional_candidate_metrics["sinr"],
+        "provisional_covariance_rate_per_user_bps": (
+            provisional_candidate_metrics["rate_per_user_bps"]
+        ),
+        "realized_covariance_sinr": covariance_metrics["sinr"],
+        "realized_covariance_rate_per_user_bps": covariance_metrics[
             "rate_per_user_bps"
         ],
+        "raw_covariance_sinr": (
+            provisional_candidate_metrics["sinr"]
+            if v11_actual_hbf_authority
+            else covariance_metrics["sinr"]
+        ),
+        "raw_covariance_rate_per_user_bps": (
+            provisional_candidate_metrics["rate_per_user_bps"]
+            if v11_actual_hbf_authority
+            else covariance_metrics["rate_per_user_bps"]
+        ),
         "factorized_hbf_gamma_margin_w": factor_gamma_margin_w,
         "factorized_hbf_gamma_valid": factorized_hbf_gamma_valid,
         "factorized_hbf_gamma_fraction": factorized_hbf_gamma_fraction,
@@ -3207,6 +3670,9 @@ def solve_fixed_analog_full_covariance_sensing_first(
         ),
         "active_user_rate_target_satisfaction": rate_target_satisfaction,
         "active_user_rate_target_fraction": active_rate_target_fraction,
+        "actual_hbf_rate_domain_valid": actual_hbf_rate_domain_valid,
+        "actual_hbf_q_metrics_finite": actual_hbf_q_metrics_finite,
+        "actual_hbf_sensing_valid": actual_hbf_sensing_valid,
         "rate_evaluation_status": "evaluated",
         "actual_rate_bps": actual_rate_bps,
         "target_rate_bps": rate_target,
@@ -3218,6 +3684,8 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "factorization_evaluation_status": "evaluated",
         "psd_projection_valid": psd_projection_valid,
         "solver_status_valid": solver_status_valid,
+        "v11_solver_contract_checks": v11_solver_contract_checks,
+        "v11_solver_contract_valid": v11_solver_contract_valid,
         "m3_certificate_consistent": m3_certificate_consistent,
         "m3_sensing_lower_bound_valid": m3_sensing_lower_bound_valid,
         "m3_post_factorization_sensing_lower_bound_valid": (
@@ -3230,6 +3698,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         ),
         "fd_upper_sensing_utility": fd_upper_value,
         "fd_upper_sensing_valid": fd_upper_valid,
+        "actual_hbf_fd_upper_sensing_valid": actual_hbf_fd_upper_valid,
         "fd_upper_sensing_tolerance": fd_upper_tolerance,
         "maximum_slack_valid": maximum_slack_valid,
         "finite_metrics": finite_metrics,
@@ -3253,9 +3722,14 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "covariance_sensing_utility": covariance_metrics[
             "weighted_sum_illumination"
         ],
-        "raw_covariance_sensing_utility": covariance_metrics[
-            "weighted_sum_illumination"
+        "realized_covariance_sensing_utility": covariance_metrics[
+            "sensing_utility"
         ],
+        "raw_covariance_sensing_utility": (
+            provisional_candidate_metrics["sensing_utility"]
+            if v11_actual_hbf_authority
+            else covariance_metrics["weighted_sum_illumination"]
+        ),
         "post_factorization_sensing_utility": factor_metrics[
             "weighted_sum_illumination"
         ],
@@ -3293,23 +3767,51 @@ def solve_fixed_analog_full_covariance_sensing_first(
         ),
         "raw_metric_not_used_as_reward": True,
         "actual_hbf_metric_available": True,
+        "stage2_covariance_authority": (
+            "provisional"
+            if v11_actual_hbf_authority
+            else "legacy_raw_candidate_gate"
+        ),
+        "factorization_covariance_authority": (
+            "realized_psd_covariance"
+            if v11_actual_hbf_authority
+            else "accepted_stage2_covariance"
+        ),
+        "final_metric_authority": "actual_hbf",
+        "reward_authority": "actual_hbf_only",
         "actual_hbf_reward_authority_confirmed": bool(
             status
             in {"full_covariance_optimal", "full_covariance_optimal_inaccurate"}
         ),
         "hard_postchecks_all_passed": bool(
-            raw_candidate_postcheck.get(
-                "hard_postchecks_all_passed", False
+            (
+                v11_actual_hbf_authority
+                or raw_candidate_postcheck.get(
+                    "hard_postchecks_all_passed", False
+                )
             )
-            and status
+            and status in {
+                "full_covariance_optimal",
+                "full_covariance_optimal_inaccurate",
+            }
+        ),
+        "actual_hbf_authoritative_acceptance_valid": bool(
+            status
             in {"full_covariance_optimal", "full_covariance_optimal_inaccurate"}
         ),
+        "raw_covariance_psd_advisory_only": bool(v11_actual_hbf_authority),
         "final_status": status,
         "full_covariance_stage1_status": stage1_status,
         "full_covariance_stage2_status": raw_status,
         "full_covariance_final_status": status,
         "post_factorization_status": (
             "ok" if factorization_ok else "failed"
+        ),
+        "actual_hbf_status": (
+            "ok"
+            if status
+            in {"full_covariance_optimal", "full_covariance_optimal_inaccurate"}
+            else "failed"
         ),
         "post_gamma_status": "ok" if post_gamma_ok else "failed",
         "post_rate_target_status": (
@@ -3323,6 +3825,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         "M4_power_budget": power_budget,
         "M4_power_budget_w": power_budget,
         "M4_covariance_power_before_factorization_w": solved_power,
+        "M4_provisional_covariance_power_w": provisional_candidate_power,
         "M4_factor_power_after_factorization_w": final_power,
         "M4_reconciliation_factor": reconciliation_factor,
         "M4_final_power_w": final_power,
@@ -5111,6 +5614,167 @@ def _project_psd_matrix(matrix: np.ndarray) -> np.ndarray:
     return _hermitian(
         (vectors * clipped[None, :]) @ vectors.conjugate().T
     )
+
+
+def _actual_hbf_sensing_quality_gate(
+    provisional_sensing: float,
+    actual_hbf_sensing: float,
+) -> dict[str, Any]:
+    provisional = float(provisional_sensing)
+    actual = float(actual_hbf_sensing)
+    tolerance = (
+        max(0.01, 0.05 * abs(provisional))
+        if np.isfinite(provisional)
+        else float("nan")
+    )
+    minimum = provisional - tolerance
+    passed = bool(
+        np.isfinite(provisional)
+        and np.isfinite(actual)
+        and np.isfinite(tolerance)
+        and actual >= minimum
+    )
+    return {
+        "provisional_covariance_sensing_utility": provisional,
+        "actual_hbf_sensing_utility": actual,
+        "actual_hbf_sensing_quality_tolerance": tolerance,
+        "actual_hbf_sensing_quality_minimum": minimum,
+        "actual_hbf_sensing_quality_margin": actual - minimum,
+        "actual_hbf_sensing_quality_valid": passed,
+    }
+
+
+def _realize_owned_covariances_psd(
+    *,
+    communication_by_rb: list[dict[int, np.ndarray]],
+    sensing_by_rb: list[np.ndarray],
+    preservation: HBFCommunicationPreservationConfig,
+) -> tuple[list[dict[int, np.ndarray]], list[np.ndarray], dict[str, Any]]:
+    """Apply the mandatory v11 Hermitian nearest-PSD realization once."""
+
+    started = time.perf_counter()
+    realized_communication: list[dict[int, np.ndarray]] = []
+    realized_sensing: list[np.ndarray] = []
+    blocks: list[dict[str, Any]] = []
+    raw_squared_norm = 0.0
+    correction_squared_norm = 0.0
+    total_trace_correction = 0.0
+
+    def realize(
+        matrix: np.ndarray,
+        *,
+        owner: str,
+        rb_index: int,
+        label: int | str,
+    ) -> np.ndarray:
+        nonlocal raw_squared_norm, correction_squared_norm, total_trace_correction
+        raw = np.asarray(matrix, dtype=complex)
+        hermitian = _hermitian(raw)
+        eigenvalues, vectors = np.linalg.eigh(hermitian)
+        negative = eigenvalues[eigenvalues < 0.0]
+        if negative.size:
+            realized = _hermitian(
+                (vectors * np.maximum(eigenvalues, 0.0)[None, :])
+                @ vectors.conjugate().T
+            )
+        else:
+            realized = hermitian.copy()
+        correction = realized - hermitian
+        raw_norm = float(np.linalg.norm(hermitian, "fro"))
+        correction_norm = float(np.linalg.norm(correction, "fro"))
+        raw_squared_norm += raw_norm * raw_norm
+        correction_squared_norm += correction_norm * correction_norm
+        trace_correction = float(
+            np.real(np.trace(realized) - np.trace(hermitian))
+        )
+        total_trace_correction += trace_correction
+        blocks.append(
+            {
+                "covariance_owner": owner,
+                "rb_index": int(rb_index),
+                "user_index_or_sensing_label": label,
+                "matrix_dimension": int(raw.shape[0]),
+                "raw_covariance_hash": _array_hash(raw),
+                "hermitian_covariance_hash": _array_hash(hermitian),
+                "realized_covariance_hash": _array_hash(realized),
+                "raw_hermitian_residual": float(
+                    np.linalg.norm(raw - raw.conjugate().T, "fro")
+                ),
+                "raw_minimum_eigenvalue": float(eigenvalues[0]),
+                "raw_negative_eigenvalue_count": int(negative.size),
+                "raw_negative_spectral_mass": float(np.sum(-negative)),
+                "raw_block_spectral_norm": float(
+                    np.max(np.abs(eigenvalues), initial=0.0)
+                ),
+                "raw_block_trace": float(np.real(np.trace(hermitian))),
+                "block_frobenius_correction": correction_norm,
+                "block_relative_correction": correction_norm
+                / max(raw_norm, 1.0e-12),
+                "trace_correction": trace_correction,
+                "projection_applied": bool(negative.size),
+            }
+        )
+        return realized
+
+    for b, communication in enumerate(communication_by_rb):
+        realized_row: dict[int, np.ndarray] = {}
+        for k, matrix in communication.items():
+            realized_row[int(k)] = realize(
+                matrix,
+                owner="communication",
+                rb_index=b,
+                label=int(k),
+            )
+        realized_communication.append(realized_row)
+        realized_sensing.append(
+            realize(
+                sensing_by_rb[b],
+                owner="dedicated_sensing",
+                rb_index=b,
+                label="sensing",
+            )
+        )
+
+    aggregate_correction = float(np.sqrt(correction_squared_norm))
+    aggregate_raw_norm = float(np.sqrt(raw_squared_norm))
+    system_relative = aggregate_correction / max(aggregate_raw_norm, 1.0e-12)
+    for row in blocks:
+        row["system_relative_correction"] = system_relative
+    after = _covariance_psd_diagnostics(
+        communication_by_rb=realized_communication,
+        sensing_by_rb=realized_sensing,
+        preservation=preservation,
+    )
+    owned_after = [row for row in after if row["independently_owned_covariance"]]
+    return realized_communication, realized_sensing, {
+        "covariance_realization_mapping": ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION,
+        "covariance_realization_mandatory": True,
+        "raw_covariance_psd_authority": "diagnostic_only",
+        "realized_covariance_factorization_authority": True,
+        "realization_diagnostics_by_block": blocks,
+        "realization_block_count": len(blocks),
+        "projection_applied": any(row["projection_applied"] for row in blocks),
+        "projection_applied_block_count": sum(
+            bool(row["projection_applied"]) for row in blocks
+        ),
+        "aggregate_frobenius_correction": aggregate_correction,
+        "aggregate_raw_frobenius_norm": aggregate_raw_norm,
+        "aggregate_relative_frobenius_correction": system_relative,
+        "total_trace_correction": total_trace_correction,
+        "realized_covariance_psd_diagnostics_by_block": after,
+        "all_realized_covariances_finite": all(
+            np.isfinite(row["minimum_eigenvalue"]) for row in owned_after
+        ),
+        "all_realized_covariances_hermitian": all(
+            row["hermitian_residual"]
+            <= preservation.full_covariance_negative_eigenvalue_absolute_tolerance
+            for row in owned_after
+        ),
+        "all_realized_covariances_psd": all(
+            row["psd_within_acceptance_tolerance"] for row in owned_after
+        ),
+        "covariance_realization_seconds": float(time.perf_counter() - started),
+    }
 
 
 def _repair_tiny_psd_owned_covariances(

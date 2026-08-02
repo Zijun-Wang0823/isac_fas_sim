@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import hashlib
 import json
-from typing import Any
+from typing import Any, ClassVar
 
 import cvxpy as cp
 import numpy as np
@@ -19,6 +19,7 @@ from core.sensing_objective import (
 from core.types import FDFactorResult, ScheduleAction, SystemConfig
 from solvers.stage2_scaled_identity import (
     V8_STAGE2_NUMERICAL_SCHEMA,
+    V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_BASIS_NAME,
     V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     stage2_numerical_contract_metadata,
@@ -66,6 +67,7 @@ FIXED_REFERENCE_SENSING_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v5"
 SCALED_EPIGRAPH_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v6"
 SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v7"
 STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v8"
+ACTUAL_HBF_AUTHORITY_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v11"
 STRICT_REALIZED_GAP_SCHEMA_VERSION = "v1"
 REOPTIMIZED_REALIZED_GAP_SCHEMA_VERSION = "v2"
 LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION = "legacy_rf_covariance"
@@ -76,6 +78,16 @@ GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION = (
 IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION = "identity_zero_slack"
 SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION = (
     V9_SCALED_IDENTITY_BASIS_NAME
+)
+CONDITIONAL_TINY_PSD_REPAIR_REALIZATION = "conditional_tiny_psd_repair_v1"
+ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION = (
+    "actual_hbf_authoritative_psd_projection_v1"
+)
+M4_COVARIANCE_REALIZATION_MODES = frozenset(
+    {
+        CONDITIONAL_TINY_PSD_REPAIR_REALIZATION,
+        ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION,
+    }
 )
 M4_STAGE2_PARAMETERIZATIONS = frozenset(
     {
@@ -167,6 +179,9 @@ class HBFCommunicationPreservationConfig:
     m4_tiny_psd_repair_enabled: bool = True
     m4_tiny_psd_repair_abs_limit: float = 1.0e-8
     m4_tiny_psd_repair_rel_limit: float = 1.0e-8
+    m4_covariance_realization_mode: ClassVar[str] = (
+        CONDITIONAL_TINY_PSD_REPAIR_REALIZATION
+    )
     m4_sensing_epigraph_mode: str = LEGACY_NORMALIZED_MATRIX_SENSING_EPIGRAPH
     m4_phase1_enabled: bool = False
     m4_phase1_slack_tolerance: float = 1.0e-7
@@ -329,6 +344,9 @@ class HBFCommunicationPreservationConfig:
         object.__setattr__(
             self, "m4_stage2_parameterization", stage2_parameterization
         )
+        realization_mode = str(self.m4_covariance_realization_mode).strip().lower()
+        if realization_mode not in M4_COVARIANCE_REALIZATION_MODES:
+            raise ValueError("unknown m4_covariance_realization_mode")
         if self.m4_gram_eigenvalue_floor_relative >= 1.0:
             raise ValueError("m4_gram_eigenvalue_floor_relative must be below one")
         for name in (
@@ -355,11 +373,11 @@ class HBFCommunicationPreservationConfig:
             == SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
         ):
             if self.repair_solver != "CLARABEL":
-                raise ValueError("v9 scaled identity supports Clarabel only")
+                raise ValueError("scaled identity Stage-2 supports Clarabel only")
             if self.full_covariance_fallback_solver:
-                raise ValueError("v9 scaled identity forbids a fallback solver")
+                raise ValueError("scaled identity Stage-2 forbids a fallback solver")
             if self.full_covariance_fallback_on_numerical_error:
-                raise ValueError("v9 scaled identity forbids numerical fallback")
+                raise ValueError("scaled identity Stage-2 forbids numerical fallback")
             if any(
                 (
                     self.m4_primary_candidate_postcheck_retry,
@@ -368,7 +386,9 @@ class HBFCommunicationPreservationConfig:
                     self.m4_tiny_psd_repair_enabled,
                 )
             ):
-                raise ValueError("v9 scaled identity forbids retry, fallback, and PSD repair")
+                raise ValueError(
+                    "scaled identity Stage-2 forbids retry, fallback, and conditional PSD repair"
+                )
 
     @property
     def normalized_hash(self) -> str:
@@ -428,11 +448,15 @@ class HBFCommunicationPreservationConfig:
                 "m4_tiny_psd_repair_enabled",
                 "m4_tiny_psd_repair_abs_limit",
                 "m4_tiny_psd_repair_rel_limit",
+                "m4_covariance_realization_mode",
                 "m4_sensing_epigraph_mode",
                 "m4_phase1_enabled",
                 "m4_phase1_slack_tolerance",
             ):
-                values.pop(name)
+                values.pop(name, None)
+        realization_mode = str(self.m4_covariance_realization_mode)
+        if realization_mode != CONDITIONAL_TINY_PSD_REPAIR_REALIZATION:
+            values["m4_covariance_realization_mode"] = realization_mode
         payload = json.dumps(values, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -549,6 +573,22 @@ def scaled_identity_v9_hbf_config() -> HBFCommunicationPreservationConfig:
         m4_tiny_psd_repair_enabled=False,
     )
     return HBFCommunicationPreservationConfig(**values)
+
+
+@dataclass(frozen=True)
+class ActualHBFAuthorityHBFCommunicationPreservationConfig(
+    HBFCommunicationPreservationConfig
+):
+    m4_covariance_realization_mode: ClassVar[str] = (
+        ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION
+    )
+
+
+def scaled_identity_v11_hbf_config() -> HBFCommunicationPreservationConfig:
+    """Return the one-shot D2 backend with mandatory actual-HBF realization."""
+
+    values = asdict(scaled_identity_v9_hbf_config())
+    return ActualHBFAuthorityHBFCommunicationPreservationConfig(**values)
 
 
 def hbf_mode_config(mode: str) -> HBFCommunicationPreservationConfig:
@@ -713,12 +753,17 @@ def hbf_algorithm_metadata(
 def stage2_numerical_schema_for_config(
     config: HBFCommunicationPreservationConfig,
 ) -> str:
-    return (
-        V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
-        if config.m4_stage2_parameterization
-        == SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
-        else V8_STAGE2_NUMERICAL_SCHEMA
-    )
+    if (
+        config.m4_stage2_parameterization
+        != SCALED_IDENTITY_ZERO_SLACK_STAGE2_PARAMETERIZATION
+    ):
+        return V8_STAGE2_NUMERICAL_SCHEMA
+    if (
+        config.m4_covariance_realization_mode
+        == ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION
+    ):
+        return V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA
+    return V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
 
 
 def resolve_hbf_algorithm_provenance(
@@ -907,6 +952,13 @@ def effective_hbf_algorithm_hash(
             }
         )
         if (
+            config.m4_covariance_realization_mode
+            != CONDITIONAL_TINY_PSD_REPAIR_REALIZATION
+        ):
+            projection["m4_covariance_realization_mode"] = (
+                config.m4_covariance_realization_mode
+            )
+        if (
             system_config is None
             or system_config.sensing_objective_mode
             == FIXED_REFERENCE_FAIR_ABSOLUTE_ILLUMINATION
@@ -1019,6 +1071,11 @@ def _hbf_algorithm_hash_schema(
 ) -> str:
     if config.algorithm_mode != FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE:
         return HISTORICAL_HBF_ALGORITHM_HASH_SCHEMA
+    if (
+        config.m4_covariance_realization_mode
+        == ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION
+    ):
+        return ACTUAL_HBF_AUTHORITY_HBF_ALGORITHM_HASH_SCHEMA
     if (
         system_config is not None
         and system_config.sensing_objective_mode

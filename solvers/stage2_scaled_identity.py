@@ -17,8 +17,14 @@ V8_STAGE2_NUMERICAL_SCHEMA = "mode_specific_v8"
 V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA = (
     "mode_specific_v9_scaled_identity"
 )
+V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA = (
+    "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
+)
 V9_SCALED_IDENTITY_BASIS_NAME = (
     "identity_zero_slack_static_block_equilibrated"
+)
+V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING = (
+    "actual_hbf_authoritative_psd_projection_v1"
 )
 V9_CANDIDATE_CONTRACT_HASH = (
     "d0a1f21f8fd85a9193aa4d61e8112bf6388d0756da7ff60d564c9294effafaf5"
@@ -29,6 +35,9 @@ V9_STAGE2_NUMERICAL_CONTRACT_HASH = (
 V9_SCALING_RULE_VERSION = "d2_static_diagonal_equilibration_v1"
 V9_CONE_LABEL_SCHEMA = "cvxpy_complete_cone_blocks_v1"
 V9_INVERSE_MAPPING_SCHEMA = "canonical_x_Dz_dual_Ez_slack_E_inverse_v1"
+V11_STAGE2_NUMERICAL_CONTRACT_HASH = (
+    "824e8742e2f207adbc4c9298684f7fecbe2e6576febafe96fb399941ec4905fb"
+)
 V9_NORM_FLOOR = 1.0e-12
 V9_SCALE_MINIMUM = 1.0e-6
 V9_SCALE_MAXIMUM = 1.0e6
@@ -71,6 +80,43 @@ def stage2_numerical_contract_metadata(schema: str) -> dict[str, Any]:
             "stage2_scaling_rule_version": "none",
             "stage2_cone_label_schema": "none",
             "stage2_inverse_mapping_schema": "identity",
+        }
+    if selected == V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA:
+        production_identity = {
+            "schema": V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
+            "basis": V9_SCALED_IDENTITY_BASIS_NAME,
+            "scaling": V9_SCALING_RULE_VERSION,
+            "realization_mapping": V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING,
+            "stage2_covariance_authority": "provisional",
+            "raw_psd_authority": "diagnostic_only",
+            "realized_covariance_authority": "factorization_input",
+            "final_metric_authority": "actual_hbf",
+            "reward_authority": "actual_hbf_only",
+            "dynamic_candidate_selection": False,
+            "solver_retry": False,
+            "fallback_solver": False,
+            "scs_production": False,
+        }
+        actual_hash = _semantic_json_hash(production_identity)
+        if actual_hash != V11_STAGE2_NUMERICAL_CONTRACT_HASH:
+            raise RuntimeError("embedded v11 Stage-2 realization contract is inconsistent")
+        return {
+            "stage2_numerical_schema": (
+                V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA
+            ),
+            "stage2_basis_name": V9_SCALED_IDENTITY_BASIS_NAME,
+            "stage2_numerical_contract_hash": V11_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_candidate_contract_hash": V11_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_realization_contract_hash": V11_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_scaling_rule_version": V9_SCALING_RULE_VERSION,
+            "stage2_cone_label_schema": V9_CONE_LABEL_SCHEMA,
+            "stage2_inverse_mapping_schema": V9_INVERSE_MAPPING_SCHEMA,
+            "stage2_realization_mapping": (
+                V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING
+            ),
+            "stage2_covariance_authority": "provisional",
+            "stage2_final_metric_authority": "actual_hbf",
+            "stage2_reward_authority": "actual_hbf_only",
         }
     if selected != V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA:
         raise ValueError(f"unknown Stage-2 numerical schema: {schema}")
@@ -335,6 +381,7 @@ def reconstruct_scaled_identity_bundle(bundle: dict[str, Any]) -> dict[str, Any]
 def solve_scaled_identity_clarabel(
     problem: cp.Problem,
     *,
+    numerical_schema: str = V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     solve_kwargs: dict[str, Any] | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Run exactly one cold Clarabel invocation on the audited v9 canonical form."""
@@ -406,9 +453,7 @@ def solve_scaled_identity_clarabel(
     original_objective = float(objective @ mapped_x)
     scaled_objective = float(np.asarray(scaling["objective"]) @ scaled_x)
     objective_residual = abs(original_objective - scaled_objective)
-    contract = stage2_numerical_contract_metadata(
-        V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
-    )
+    contract = stage2_numerical_contract_metadata(numerical_schema)
     audit = {
         **contract,
         **_canonical_problem_hashes(matrix, rhs, objective),
@@ -452,8 +497,14 @@ def solve_scaled_identity_clarabel(
 class ScaledIdentityStage2Problem:
     """Problem proxy that keeps existing advisory instrumentation intact."""
 
-    def __init__(self, problem: cp.Problem) -> None:
+    def __init__(
+        self,
+        problem: cp.Problem,
+        *,
+        numerical_schema: str = V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
+    ) -> None:
         self.problem = problem
+        self.numerical_schema = str(numerical_schema)
         self.audit: dict[str, Any] = {}
 
     def solve(
@@ -468,7 +519,9 @@ class ScaledIdentityStage2Problem:
         if warm_start not in {None, False}:
             raise ValueError("v9 Stage-2 production requires a cold solve")
         value, self.audit = solve_scaled_identity_clarabel(
-            self.problem, solve_kwargs=kwargs
+            self.problem,
+            numerical_schema=self.numerical_schema,
+            solve_kwargs=kwargs,
         )
         return value
 
