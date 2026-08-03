@@ -1,0 +1,35 @@
+{
+  "schema_version": "stage2_v12_closed_loop_fallback_canary_manifest_v1",
+  "source_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\migration_checkpoint_011_v12",
+  "frozen_state_ids": [
+    2,
+    1,
+    0,
+    3
+  ],
+  "heldout_state_ids": [
+    1000,
+    1001,
+    1002,
+    1003
+  ],
+  "failed_action_replay_sha256": "e4049e059881a87ec0a6eebeec9f07b58fe092be724b39117ad269dae5e4d371",
+  "chain_order": [
+    "FROZEN_2",
+    "FROZEN_1",
+    "FROZEN_0",
+    "FROZEN_3",
+    "HELDOUT_1000",
+    "HELDOUT_1001",
+    "HELDOUT_1002",
+    "HELDOUT_1003",
+    "FAILED_ACTION_GLOBAL44"
+  ],
+  "chain_count": 9,
+  "interval_count": 18,
+  "zero_action_replacement": true,
+  "zero_resampling": true,
+  "zero_discarded_intervals": true,
+  "never_training": true,
+  "manifest_hash": "6d7256837a28016de9114d658abc1ab7ee753a63888ce99ee2ec346719266b7e"
+}

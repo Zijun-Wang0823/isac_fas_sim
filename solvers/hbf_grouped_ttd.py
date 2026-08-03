@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, is_dataclass, replace
 import hashlib
-from typing import Iterable
+import json
+from typing import Any, Iterable
 
 import numpy as np
 
@@ -15,9 +16,11 @@ from core.types import (
     SystemConfig,
 )
 from solvers.hbf_communication_preservation import (
+    APPROVED_PRE_CANDIDATE_SVD_FALLBACK,
     CHANNEL_AWARE_HBF_OBJECTIVE,
     FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE,
     FIXED_DIRECTION_RANK_ONE_COMMUNICATION_REPAIR_MODE,
+    GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION,
     HBFCommunicationPreservationConfig,
     HISTORICAL_HBF_ALGORITHM_HASH_SCHEMA,
     default_qos_aware_hbf_config,
@@ -28,6 +31,14 @@ from solvers.hbf_communication_preservation import (
     fixed_analog_digital_qos_repair,
     hbf_power_breakdown,
     stream_column_weights,
+)
+from solvers.stage2_scaled_identity import (
+    V12_APPROVED_EXCEPTION_MESSAGE,
+    V12_APPROVED_EXCEPTION_TYPE,
+    V12_D1_FALLBACK_BASIS_NAME,
+    V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+    V9_SCALED_IDENTITY_BASIS_NAME,
+    stage2_numerical_contract_metadata,
 )
 from solvers.hbf_full_covariance import (
     solve_fixed_analog_full_covariance_sensing_first,
@@ -54,6 +65,108 @@ from solvers.power_accounting import (
 
 
 LS_RCOND = 1.0e-10
+APPROVED_PRE_CANDIDATE_SVD_PANIC = "APPROVED_PRE_CANDIDATE_SVD_PANIC"
+
+
+def classify_v12_d1_fallback(
+    audit: dict[str, Any],
+    *,
+    enabled: bool,
+    fallback_already_attempted: bool = False,
+) -> dict[str, Any]:
+    """Authorize D1 only for the audited zero-candidate Clarabel SVD panic."""
+
+    failure = str(audit.get("failure_reason", ""))
+    attempts = list(audit.get("stage2_solver_attempts_before_candidate", []))
+    attempt = attempts[0] if len(attempts) == 1 else {}
+    required_hashes = (
+        "unscaled_A_semantic_hash",
+        "unscaled_b_hash",
+        "unscaled_c_hash",
+        "stage2_cone_layout_hash",
+        "stage2_column_scale_hash",
+        "stage2_row_scale_hash",
+        "stage2_scaled_A_semantic_hash",
+        "stage2_scaled_b_hash",
+        "stage2_scaled_c_hash",
+    )
+    checks = {
+        "fallback_enabled": bool(enabled),
+        "fallback_not_previously_attempted": not fallback_already_attempted,
+        "exception_type_exact": failure.startswith(
+            f"{V12_APPROVED_EXCEPTION_TYPE}:"
+        ),
+        "exception_message_approved": V12_APPROVED_EXCEPTION_MESSAGE in failure,
+        "one_primary_attempt": len(attempts) == 1,
+        "primary_solver_clarabel": str(attempt.get("solver", "")).upper()
+        == "CLARABEL",
+        "primary_attempt_cold": attempt.get("warm_start") is False,
+        "primary_attempt_exception": str(attempt.get("status", "")).lower()
+        == "exception",
+        "candidate_count_zero": int(audit.get("stage2_candidate_count", -1)) == 0,
+        "candidate_not_checked": not bool(attempt.get("candidate_checked", False)),
+        "candidate_attempts_absent": not bool(
+            audit.get("stage2_candidate_attempts", [])
+        ),
+        "mapped_covariance_absent": not bool(
+            audit.get("stage2_mapped_covariance_exists", False)
+        ),
+        "factorization_not_started": audit.get("factorization_valid") in {
+            None,
+            False,
+        }
+        and not bool(audit.get("stage2_factorization_started", False)),
+        "canonical_hashes_frozen": all(audit.get(name) for name in required_hashes),
+        "one_d2_invocation": int(audit.get("stage2_solver_invocations", 0)) == 1,
+        "zero_retry": int(audit.get("stage2_retry_count", 0)) == 0,
+        "zero_scs": int(audit.get("stage2_scs_call_count", 0)) == 0,
+    }
+    eligible = all(checks.values())
+    failed_checks = [name for name, passed in checks.items() if not passed]
+    return {
+        "eligible": eligible,
+        "reason": (
+            APPROVED_PRE_CANDIDATE_SVD_PANIC
+            if eligible
+            else "NOT_ELIGIBLE:" + ",".join(failed_checks)
+        ),
+        "checks": checks,
+    }
+
+
+def _semantic_problem_hash(**values: Any) -> str:
+    digest = hashlib.sha256()
+
+    def update(value: Any) -> None:
+        if is_dataclass(value):
+            update(asdict(value))
+        elif isinstance(value, np.ndarray):
+            contiguous = np.ascontiguousarray(value)
+            digest.update(b"array")
+            digest.update(str(contiguous.dtype).encode("ascii"))
+            digest.update(np.asarray(contiguous.shape, dtype=np.int64).tobytes())
+            digest.update(contiguous.view(np.uint8))
+        elif isinstance(value, dict):
+            digest.update(b"dict")
+            for key in sorted(value, key=str):
+                update(str(key))
+                update(value[key])
+        elif isinstance(value, (list, tuple)):
+            digest.update(b"sequence")
+            for item in value:
+                update(item)
+        elif isinstance(value, slice):
+            update((value.start, value.stop, value.step))
+        elif isinstance(value, np.generic):
+            update(value.item())
+        else:
+            digest.update(
+                json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+                .encode("utf-8")
+            )
+
+    update(values)
+    return digest.hexdigest()
 
 
 @dataclass
@@ -365,14 +478,26 @@ def solve_hbf_from_fd_target(
             requested_power,
             default_qos_aware_hbf_config(),
         )
-        full_covariance = solve_fixed_analog_full_covariance_sensing_first(
-            best.analog_by_rb,
-            communication_channels,
-            sensing_channels,
-            schedule,
-            system_config,
-            requested_power,
-            preservation,
+        full_covariance_kwargs = {
+            "gamma_min": gamma_min,
+            "sensing_weights": sensing_weights,
+            "rate_target_bps": rate_target_bps,
+            "fd_upper_sensing_utility": fd_upper_sensing_utility,
+            "fd_upper_comparable": fd_upper_comparable,
+            "fd_upper_noncomparable_reason": fd_upper_noncomparable_reason,
+            "fd_factors": fd_factors,
+            "m3_certificate_digital_by_rb": m3_certificate.digital_by_rb,
+            "m3_certificate_column_slices": dict(fd_factors.column_slices),
+            "m3_certificate_analog_hash": _tensor_hash(best.analog_by_rb),
+            "fixed_sensing_reference": fixed_sensing_reference,
+        }
+        physical_problem_hash = _semantic_problem_hash(
+            analog_by_rb=best.analog_by_rb,
+            communication_channels=communication_channels,
+            sensing_channels=sensing_channels,
+            schedule=schedule,
+            system_config=system_config,
+            power_budget=requested_power,
             gamma_min=gamma_min,
             sensing_weights=sensing_weights,
             rate_target_bps=rate_target_bps,
@@ -382,9 +507,120 @@ def solve_hbf_from_fd_target(
             fd_factors=fd_factors,
             m3_certificate_digital_by_rb=m3_certificate.digital_by_rb,
             m3_certificate_column_slices=dict(fd_factors.column_slices),
-            m3_certificate_analog_hash=_tensor_hash(best.analog_by_rb),
             fixed_sensing_reference=fixed_sensing_reference,
         )
+        full_covariance = solve_fixed_analog_full_covariance_sensing_first(
+            best.analog_by_rb,
+            communication_channels,
+            sensing_channels,
+            schedule,
+            system_config,
+            requested_power,
+            preservation,
+            **full_covariance_kwargs,
+        )
+        if (
+            preservation.m4_pre_candidate_svd_fallback_mode
+            == APPROVED_PRE_CANDIDATE_SVD_FALLBACK
+        ):
+            d2_audit = dict(full_covariance.audit)
+            decision = classify_v12_d1_fallback(d2_audit, enabled=True)
+            d1_invocations = 0
+            candidate_source = (
+                "D2"
+                if int(d2_audit.get("stage2_candidate_count", 0)) > 0
+                else "NONE"
+            )
+            if decision["eligible"]:
+                fallback_config = replace(
+                    preservation,
+                    m4_stage2_parameterization=(
+                        GRAM_ORTHONORMAL_ZERO_SLACK_STAGE2_PARAMETERIZATION
+                    ),
+                )
+                d1_result = solve_fixed_analog_full_covariance_sensing_first(
+                    best.analog_by_rb,
+                    communication_channels,
+                    sensing_channels,
+                    schedule,
+                    system_config,
+                    requested_power,
+                    fallback_config,
+                    **full_covariance_kwargs,
+                )
+                d1_invocations = 1
+                full_covariance = d1_result
+                candidate_source = "D1" if d1_result.audit.get(
+                    "stage2_candidate_attempts"
+                ) else "NONE"
+            v12_contract = stage2_numerical_contract_metadata(
+                V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA
+            )
+            d1_audit = dict(full_covariance.audit) if d1_invocations else {}
+            full_covariance.audit.update(
+                {
+                    **v12_contract,
+                    "stage2_primary_representation": V9_SCALED_IDENTITY_BASIS_NAME,
+                    "stage2_fallback_representation": V12_D1_FALLBACK_BASIS_NAME,
+                    "stage2_primary_solver_invocation_count": 1,
+                    "stage2_fallback_solver_invocation_count": d1_invocations,
+                    "stage2_total_clarabel_invocation_count": 1 + d1_invocations,
+                    "stage2_total_scs_invocation_count": 0,
+                    "stage2_candidate_count_before_fallback": int(
+                        d2_audit.get("stage2_candidate_count", 0)
+                    ),
+                    "stage2_fallback_eligibility": decision,
+                    "stage2_fallback_invoked": bool(d1_invocations),
+                    "stage2_fallback_reason": decision["reason"],
+                    "stage2_candidate_source": candidate_source,
+                    "stage2_reward_based_candidate_selection": False,
+                    "stage2_physical_problem_hash_before_d2": physical_problem_hash,
+                    "stage2_physical_problem_hash_before_d1": (
+                        physical_problem_hash if d1_invocations else None
+                    ),
+                    "stage2_canonical_mathematical_problem_hash_before_d2": (
+                        physical_problem_hash
+                    ),
+                    "stage2_canonical_mathematical_problem_hash_before_d1": (
+                        physical_problem_hash if d1_invocations else None
+                    ),
+                    "stage2_d2_canonical_hashes": {
+                        key: d2_audit.get(key)
+                        for key in (
+                            "unscaled_A_semantic_hash",
+                            "unscaled_b_hash",
+                            "unscaled_c_hash",
+                            "stage2_cone_layout_hash",
+                            "stage2_column_scale_hash",
+                            "stage2_row_scale_hash",
+                            "stage2_scaled_A_semantic_hash",
+                            "stage2_scaled_b_hash",
+                            "stage2_scaled_c_hash",
+                        )
+                    },
+                    "stage2_d1_transform_hashes": {
+                        "gram_basis_hash_by_rb": d1_audit.get(
+                            "gram_basis_hash_by_rb"
+                        ),
+                        "gram_power_metric_hash_by_rb": d1_audit.get(
+                            "gram_power_metric_hash_by_rb"
+                        ),
+                    },
+                    "stage2_d2_primary_status": d2_audit.get(
+                        "stage2_solver_status"
+                        if d2_audit.get("stage2_solver_status") == "exception"
+                        else "stage2_raw_solver_status"
+                    ),
+                    "stage2_d2_primary_exception": d2_audit.get(
+                        "failure_reason"
+                    ),
+                    "stage2_d1_fallback_status": (
+                        d1_audit.get("stage2_solver_status")
+                        if d1_invocations
+                        else "not_invoked"
+                    ),
+                }
+            )
         digital = full_covariance.digital_by_rb
         reconstruction = full_covariance.reconstruction
         final_column_slices = dict(full_covariance.column_slices)

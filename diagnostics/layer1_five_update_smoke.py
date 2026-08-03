@@ -758,9 +758,10 @@ def validate_interval_rows(
     if not rows:
         raise RuntimeError("transition has no actual HBF intervals")
     for row in rows:
-        v11 = row.get("stage2_numerical_schema") == (
-            "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
-        )
+        actual_hbf_authoritative = row.get("stage2_numerical_schema") in {
+            "mode_specific_v11_scaled_identity_actual_hbf_authoritative",
+            "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative",
+        }
         values = {
             "gamma": row.get("factorized_hbf_gamma_fraction"),
             "rate": row.get("active_user_rate_target_fraction"),
@@ -781,9 +782,9 @@ def validate_interval_rows(
         final_names = ("physical_power", "factorization", "authority")
         if not all(values[name] is True for name in final_names):
             raise RuntimeError(f"invalid actual-HBF transition: {values}")
-        if not v11 and values["raw_power"] is not True:
+        if not actual_hbf_authoritative and values["raw_power"] is not True:
             raise RuntimeError(f"invalid legacy raw covariance power: {values}")
-        if v11 and not all(
+        if actual_hbf_authoritative and not all(
             row.get(name) is True
             for name in (
                 "v11_solver_contract_valid",

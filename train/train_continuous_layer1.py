@@ -1058,6 +1058,69 @@ def hbf_interval_audit_rows(
                 "stage2_numerical_contract_hash": audit.get(
                     "stage2_numerical_contract_hash"
                 ),
+                "stage2_primary_representation": audit.get(
+                    "stage2_primary_representation"
+                ),
+                "stage2_fallback_representation": audit.get(
+                    "stage2_fallback_representation"
+                ),
+                "stage2_primary_solver_invocation_count": audit.get(
+                    "stage2_primary_solver_invocation_count"
+                ),
+                "stage2_fallback_solver_invocation_count": audit.get(
+                    "stage2_fallback_solver_invocation_count"
+                ),
+                "stage2_total_clarabel_invocation_count": audit.get(
+                    "stage2_total_clarabel_invocation_count"
+                ),
+                "stage2_total_scs_invocation_count": audit.get(
+                    "stage2_total_scs_invocation_count"
+                ),
+                "stage2_candidate_count_before_fallback": audit.get(
+                    "stage2_candidate_count_before_fallback"
+                ),
+                "stage2_fallback_eligibility": audit.get(
+                    "stage2_fallback_eligibility"
+                ),
+                "stage2_fallback_invoked": audit.get(
+                    "stage2_fallback_invoked"
+                ),
+                "stage2_fallback_reason": audit.get(
+                    "stage2_fallback_reason"
+                ),
+                "stage2_candidate_source": audit.get(
+                    "stage2_candidate_source"
+                ),
+                "stage2_reward_based_candidate_selection": audit.get(
+                    "stage2_reward_based_candidate_selection"
+                ),
+                "stage2_physical_problem_hash_before_d2": audit.get(
+                    "stage2_physical_problem_hash_before_d2"
+                ),
+                "stage2_physical_problem_hash_before_d1": audit.get(
+                    "stage2_physical_problem_hash_before_d1"
+                ),
+                "stage2_canonical_mathematical_problem_hash_before_d2": audit.get(
+                    "stage2_canonical_mathematical_problem_hash_before_d2"
+                ),
+                "stage2_canonical_mathematical_problem_hash_before_d1": audit.get(
+                    "stage2_canonical_mathematical_problem_hash_before_d1"
+                ),
+                "stage2_d2_canonical_hashes": audit.get(
+                    "stage2_d2_canonical_hashes"
+                ),
+                "stage2_d1_transform_hashes": audit.get(
+                    "stage2_d1_transform_hashes"
+                ),
+                "stage2_d2_primary_status": audit.get(
+                    "stage2_d2_primary_status"
+                ),
+                "stage2_d2_primary_exception": audit.get(
+                    "stage2_d2_primary_exception"
+                ),
+                "stage2_d1_fallback_status": audit.get(
+                    "stage2_d1_fallback_status"
+                ),
                 "covariance_realization_mapping": audit.get(
                     "covariance_realization_mapping"
                 ),

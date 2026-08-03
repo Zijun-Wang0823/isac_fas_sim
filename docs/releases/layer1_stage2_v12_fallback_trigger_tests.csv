@@ -1,0 +1,12 @@
+case_id,fallback_eligible,d1_invocation_count,expected_eligible,test_pass
+approved_pre_candidate_svd_panic,True,1,True,True
+d2_solved_candidate,False,0,False,True
+d2_almost_solved_candidate,False,0,False,True
+raw_psd_projection_after_candidate,False,0,False,True
+actual_hbf_gamma_failure,False,0,False,True
+actual_hbf_rate_failure,False,0,False,True
+actual_hbf_sensing_failure,False,0,False,True
+synthetic_non_svd_exception,False,0,False,True
+post_candidate_exception,False,0,False,True
+fallback_already_attempted,False,0,False,True
+controller_disabled,False,0,False,True

@@ -1,0 +1,689 @@
+{
+  "schema_version": "stage2_v12_svd_fallback_update12_summary_v1",
+  "primary_classification": "FAIL_POST_UPDATE12_EVALUATION",
+  "secondary_recommendation": "HOLD_AT_CHECKPOINT012_FOR_POLICY_EVALUATION",
+  "source_commit": "6d8230a49d2392ffbf033fd6001bfceb7405e914",
+  "branch": "codex/stage2-v12-d1-svd-fallback-update12",
+  "stage2_numerical_schema": "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative",
+  "stage2_numerical_contract_hash": "085e6d0263a13a9995790f7b72f94642f051a49ce27ac52c1504827c798de109",
+  "protected_sources_unchanged": true,
+  "failed_replay_sha256": "e4049e059881a87ec0a6eebeec9f07b58fe092be724b39117ad269dae5e4d371",
+  "d2_reproduction_processes_passed": 2,
+  "exact_fallback_processes_passed": 3,
+  "fallback_trigger_tests_passed": true,
+  "material_negative_control": {
+    "passed": true,
+    "d1_invoked": false,
+    "actual_hbf_gamma_fraction": 0.8125,
+    "rejected": true
+  },
+  "closed_loop_canary": {
+    "manifest_hash": "6d7256837a28016de9114d658abc1ab7ee753a63888ce99ee2ec346719266b7e",
+    "chains_passed": 9,
+    "chains_total": 9,
+    "intervals_total": 18,
+    "d2_only_intervals": 17,
+    "approved_d1_intervals": 1
+  },
+  "d2_regression": {
+    "passed": true,
+    "hash": "3e94f998b9f2d76aa2ab329de53dcf80a599fb5998b0c9911a75804642d6be52"
+  },
+  "migration": {
+    "passed": true,
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\migration_checkpoint_011_v12"
+  },
+  "pretraining": {
+    "passed": true,
+    "evaluation_hash": "4d7456dca9fd0b8f781be74b9e618461bf12030550c5c702432d55c573a394ae"
+  },
+  "update12": {
+    "passed": true,
+    "transition_hashes": [
+      "30a74b06616041ff8d6160f2aef154f13d85071429b358c4aaf36d520dce4a43",
+      "461438c32eb281ba60a17d416db333b818241ed29e71478090fb6b1c23bddb0b",
+      "97d276f45d52249cb02846d09031af865ecb8ed9bf02be9d6b70d668ad9f7899",
+      "26d9dacc7d761e951c380baaafccc2744218a940cba6277b18d73dfcdeae0c2d"
+    ],
+    "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\update_012\\checkpoint_012",
+    "checkpoint_reload_passed": true,
+    "partial_unconsumed_batch_exists": false
+  },
+  "optimizer": {
+    "actor_gradient_norm": 1.8284408808262493,
+    "actor_loss": 0.030365550198937257,
+    "advantages": [
+      0.3730836371114892,
+      0.29913809629143245,
+      0.09213844181882472,
+      0.10180703142410508
+    ],
+    "critic_calibration": {
+      "passed": true,
+      "post_explained_variance": -0.6551585200037786,
+      "post_mae": 0.13481097304109912,
+      "post_mse": 0.027753202749823278,
+      "post_to_pre_mse_ratio": 0.44848376142153035,
+      "pre_explained_variance": -0.7130674435158835,
+      "pre_mae": 0.21654180166146286,
+      "pre_mse": 0.06188229126034736,
+      "rows": [
+        {
+          "absolute_value_change": 0.3338357720633587,
+          "prediction_after": 7.293922400849961,
+          "prediction_before": 6.960086628786602,
+          "relative_value_change": 0.04796431278349742,
+          "rollout_index": 0,
+          "target_return": 7.333170265898091
+        },
+        {
+          "absolute_value_change": 0.3338115913812336,
+          "prediction_after": 7.30856572204456,
+          "prediction_before": 6.974754130663326,
+          "relative_value_change": 0.047859979739455966,
+          "rollout_index": 1,
+          "target_return": 7.273892226954759
+        },
+        {
+          "absolute_value_change": 0.3267536040619117,
+          "prediction_after": 7.38413993605315,
+          "prediction_before": 7.057386331991238,
+          "relative_value_change": 0.046299520628583515,
+          "rollout_index": 2,
+          "target_return": 7.149524773810063
+        },
+        {
+          "absolute_value_change": 0.332514401207483,
+          "prediction_after": 7.330425233734967,
+          "prediction_before": 6.997910832527484,
+          "relative_value_change": 0.04751623865538544,
+          "rollout_index": 3,
+          "target_return": 7.099717863951589
+        }
+      ],
+      "threshold": 1.2
+    },
+    "critic_gradient_norm": 2.106861042687212,
+    "critic_loss": 0.030941145630173684,
+    "duration_head_gradient_norm": 0.0,
+    "entropy": 0.548907151190497,
+    "grouped_parameter_deltas": [
+      {
+        "absolute_parameter_delta_l2": 0.012837331432120304,
+        "finite": true,
+        "group": "full_actor",
+        "network": "actor",
+        "parameter_names": [
+          "stay_duration_weight",
+          "stay_duration_bias",
+          "position_global_weight",
+          "position_global_bias",
+          "position_fa_weight",
+          "position_fa_bias",
+          "position_weight",
+          "position_bias",
+          "position_log_std",
+          "stay_weight",
+          "stay_bias",
+          "duration_weight",
+          "duration_bias"
+        ],
+        "parameter_norm_after": 22.35798852868555,
+        "parameter_norm_before": 22.357756830518998,
+        "relative_parameter_delta_l2": 0.00057417797006348
+      },
+      {
+        "absolute_parameter_delta_l2": 0.20613151037189376,
+        "finite": true,
+        "group": "full_critic",
+        "network": "critic",
+        "parameter_names": [
+          "hidden_weight",
+          "hidden_bias",
+          "value_weight",
+          "value_bias"
+        ],
+        "parameter_norm_after": 11.679073622948474,
+        "parameter_norm_before": 11.633493562683956,
+        "relative_parameter_delta_l2": 0.017718796959933787
+      },
+      {
+        "absolute_parameter_delta_l2": 0.006876318069429809,
+        "finite": true,
+        "group": "position_trunk",
+        "network": "actor",
+        "parameter_names": [
+          "position_global_weight",
+          "position_global_bias",
+          "position_fa_weight",
+          "position_fa_bias"
+        ],
+        "parameter_norm_after": 15.961881498823065,
+        "parameter_norm_before": 15.961645678212506,
+        "relative_parameter_delta_l2": 0.0004308025756276446
+      },
+      {
+        "absolute_parameter_delta_l2": 0.0008433314983804435,
+        "finite": true,
+        "group": "position_head",
+        "network": "actor",
+        "parameter_names": [
+          "position_weight",
+          "position_bias",
+          "position_log_std"
+        ],
+        "parameter_norm_after": 3.2190760892920003,
+        "parameter_norm_before": 3.219063410026866,
+        "relative_parameter_delta_l2": 0.0002619803933509359
+      },
+      {
+        "absolute_parameter_delta_l2": 0.00023065617933488517,
+        "finite": true,
+        "group": "stay_head",
+        "network": "actor",
+        "parameter_names": [
+          "stay_weight",
+          "stay_bias"
+        ],
+        "parameter_norm_after": 0.9668295093863428,
+        "parameter_norm_before": 0.9668431104939175,
+        "relative_parameter_delta_l2": 0.0002385662956392719
+      },
+      {
+        "absolute_parameter_delta_l2": 0.0,
+        "finite": true,
+        "group": "duration_head",
+        "network": "actor",
+        "parameter_names": [
+          "duration_weight",
+          "duration_bias"
+        ],
+        "parameter_norm_after": 10.305128171474584,
+        "parameter_norm_before": 10.305128171474584,
+        "relative_parameter_delta_l2": 0.0
+      }
+    ],
+    "normalized_advantages": [
+      1.278502192710483,
+      0.6745771409323249,
+      -1.0160221252173736,
+      -0.9370572084254346
+    ],
+    "optimizer_state_hashes_after": {
+      "actor_optimizer": "03af85d93b432ada8bd1a66d3af94c331151c556236487f2bfb9c5675211f83d",
+      "critic_optimizer": "1f22bddd9550ca631c7849fc25ab7bf2741ef9e8cdb82c867e83d8f0e6f725d5"
+    },
+    "optimizer_state_hashes_before": {
+      "actor_optimizer": "b3ffb9fc13c0e3fcee84cf4070da23072f007b464a7ef9fceb50bbec9c6ba9ae",
+      "critic_optimizer": "708a2a7bb741cfb151345e9272e2a0f9a32d2091504ca600c23daca4bb172c22"
+    },
+    "policy_diagnostics": {
+      "all_finite": true,
+      "duration_head_kl_status": "N/A: policy-gradient head masked",
+      "mean_combined_active_head_kl_old_to_new": 0.01797766349653112,
+      "mean_critic_value_absolute_change": 0.33172884217849674,
+      "mean_critic_value_relative_change": 0.047410012951730585,
+      "mean_duration_head_kl_old_to_new": null,
+      "mean_position_head_kl_old_to_new": 0.017834156696133363,
+      "mean_stay_head_kl_old_to_new": 0.00014350680039775703,
+      "rows": [
+        {
+          "all_finite": true,
+          "combined_active_head_kl_old_to_new": 0.017624875575476647,
+          "critic_value_absolute_change": 0.3338357720633587,
+          "critic_value_after": 7.293922400849961,
+          "critic_value_before": 6.960086628786602,
+          "critic_value_relative_change": 0.04796431278349742,
+          "deterministic_action_hash_after": "849656dcc376be9af2e20550856c4e9092b7d4f60d0ce15c50bdede06073d235",
+          "deterministic_action_hash_before": "a3fbabb37a3c4b33edc6371d0896ea636abd1e970f650d366098c656b4fa7b20",
+          "deterministic_duration_changed": false,
+          "deterministic_stay_changed": false,
+          "deterministic_target_delta_l2": 0.0013141000255646263,
+          "deterministic_target_delta_max_abs": 0.0001359172095611854,
+          "duration_head_kl_old_to_new": null,
+          "duration_head_kl_status": "N/A: policy-gradient head masked",
+          "label": "rollout_transition_0",
+          "observation_hash": "5b3ae3e2fcd324ebafb066bad992f0349774a1393cd00e0e83f031acdd3ceb58",
+          "position_head_kl_mean_per_dimension": 3.415250520782411e-05,
+          "position_head_kl_old_to_new": 0.017486082666405944,
+          "state_id": null,
+          "stay_head_kl_old_to_new": 0.00013879290907070282
+        },
+        {
+          "all_finite": true,
+          "combined_active_head_kl_old_to_new": 0.01697153952935906,
+          "critic_value_absolute_change": 0.3338115913812336,
+          "critic_value_after": 7.30856572204456,
+          "critic_value_before": 6.974754130663326,
+          "critic_value_relative_change": 0.047859979739455966,
+          "deterministic_action_hash_after": "3f389c8a740a372f81a07143ba268ec163b8ca0cda9f657e49ed2e42677327c3",
+          "deterministic_action_hash_before": "9f01da9ecfab3f56fa4063dee359a1e0f57c5f0896a359bb7292e600bb36f510",
+          "deterministic_duration_changed": false,
+          "deterministic_stay_changed": false,
+          "deterministic_target_delta_l2": 0.0012924740019839747,
+          "deterministic_target_delta_max_abs": 0.0001332398788966632,
+          "duration_head_kl_old_to_new": null,
+          "duration_head_kl_status": "N/A: policy-gradient head masked",
+          "label": "rollout_transition_1",
+          "observation_hash": "b8e24249ee200de7cd2685626599c05ae17823cf4809bcf09587fe39697ef5c5",
+          "position_head_kl_mean_per_dimension": 3.286769916847291e-05,
+          "position_head_kl_old_to_new": 0.01682826197425813,
+          "state_id": null,
+          "stay_head_kl_old_to_new": 0.00014327755510093118
+        },
+        {
+          "all_finite": true,
+          "combined_active_head_kl_old_to_new": 0.01955147432594319,
+          "critic_value_absolute_change": 0.3267536040619117,
+          "critic_value_after": 7.38413993605315,
+          "critic_value_before": 7.057386331991238,
+          "critic_value_relative_change": 0.046299520628583515,
+          "deterministic_action_hash_after": "997434537a268aed3c9b04c78ebb79b7186ce576b39aeddbe5bcb86fa116c433",
+          "deterministic_action_hash_before": "d7c3fe32af5e1c3d84e2d504b78a57c2762b45284fecfc84275be1500818fa2a",
+          "deterministic_duration_changed": false,
+          "deterministic_stay_changed": false,
+          "deterministic_target_delta_l2": 0.0013829897899900214,
+          "deterministic_target_delta_max_abs": 0.00014346879731584302,
+          "duration_head_kl_old_to_new": null,
+          "duration_head_kl_status": "N/A: policy-gradient head masked",
+          "label": "rollout_transition_2",
+          "observation_hash": "085b2f3a04955194f576faa3cd3d009f1c9502744a2829e1573f0aeb01379910",
+          "position_head_kl_mean_per_dimension": 3.790026468696527e-05,
+          "position_head_kl_old_to_new": 0.01940493551972622,
+          "state_id": null,
+          "stay_head_kl_old_to_new": 0.00014653880621697153
+        },
+        {
+          "all_finite": true,
+          "combined_active_head_kl_old_to_new": 0.017762764555345582,
+          "critic_value_absolute_change": 0.332514401207483,
+          "critic_value_after": 7.330425233734967,
+          "critic_value_before": 6.997910832527484,
+          "critic_value_relative_change": 0.04751623865538544,
+          "deterministic_action_hash_after": "f8575e81b12fa9b20551d4c507d5ba704292f5631fca234e0f8484cd0880798b",
+          "deterministic_action_hash_before": "0f920124806b91b2028440da04a53b07f88dcaea865242a6e906811094d67b2c",
+          "deterministic_duration_changed": false,
+          "deterministic_stay_changed": false,
+          "deterministic_target_delta_l2": 0.0013409509581783015,
+          "deterministic_target_delta_max_abs": 0.00013644893519427267,
+          "duration_head_kl_old_to_new": null,
+          "duration_head_kl_status": "N/A: policy-gradient head masked",
+          "label": "rollout_transition_3",
+          "observation_hash": "e3a664a57554fab326ff727d2b776a8553d47bbca1319df453dc87b2bc36cde5",
+          "position_head_kl_mean_per_dimension": 3.440888012527961e-05,
+          "position_head_kl_old_to_new": 0.01761734662414316,
+          "state_id": null,
+          "stay_head_kl_old_to_new": 0.00014541793120242258
+        }
+      ]
+    },
+    "position_trunk_gradient_norm": 0.005636831576710977,
+    "returns": [
+      7.333170265898091,
+      7.273892226954759,
+      7.149524773810063,
+      7.099717863951589
+    ],
+    "transaction_gate": {
+      "all_checks_pass": true,
+      "checks": {
+        "actor_relative_delta": true,
+        "all_values_finite": true,
+        "base_optimizer_gate": true,
+        "consumed_48_and_empty": true,
+        "counters_12_12": true,
+        "critic_post_pre_mse_ratio": true,
+        "critic_relative_delta": true,
+        "duration_delta_exact_zero": true,
+        "duration_gradient_exact_zero": true,
+        "position_trunk_delta_nonzero": true,
+        "position_trunk_gradient_nonzero": true,
+        "position_trunk_relative_delta": true,
+        "rollout_mean_active_head_kl": true
+      }
+    }
+  },
+  "checkpoint012_evaluation": {
+    "schema_version": "stage2_v12_checkpoint012_paired_evaluation_v1",
+    "baseline_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\migration_checkpoint_011_v12",
+    "current_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\update_012\\checkpoint_012",
+    "policy_rows": [
+      {
+        "state_id": 1000,
+        "observation_hash": "165c976e9312b5b118ce5bb3df8876b119b4564bfa1a377e2861bf832c336a52",
+        "position_head_kl": 0.005046375841464168,
+        "stay_head_kl": 0.001401969075679011,
+        "combined_active_head_kl": 0.006448344917143179
+      },
+      {
+        "state_id": 1001,
+        "observation_hash": "dd8d720548443814639ba85f7bf83c55c3d175c1a852493bb7a0ccb9571c3637",
+        "position_head_kl": 0.005196879440858226,
+        "stay_head_kl": 7.65104739286664e-05,
+        "combined_active_head_kl": 0.005273389914786893
+      },
+      {
+        "state_id": 1002,
+        "observation_hash": "8a4647260de6ceb4c108cc9cf8d200d32b12fae8f6fa9975ec4219429601e467",
+        "position_head_kl": 0.005560933314835537,
+        "stay_head_kl": 0.0009417370628259612,
+        "combined_active_head_kl": 0.006502670377661498
+      },
+      {
+        "state_id": 1003,
+        "observation_hash": "1c08156fe88f87476a5532c435db82cfe5fa7b850783c9aabff9dcc849fdec3c",
+        "position_head_kl": 0.005046371038049724,
+        "stay_head_kl": 0.0014019682088181919,
+        "combined_active_head_kl": 0.006448339246867916
+      },
+      {
+        "state_id": 1004,
+        "observation_hash": "0d5fbf03e08d2bf6c0b119921cdfc9e73b2504d9fb5cdbdffa2d1d228e05db00",
+        "position_head_kl": 0.005196881203111237,
+        "stay_head_kl": 7.651050447519524e-05,
+        "combined_active_head_kl": 0.005273391707586432
+      },
+      {
+        "state_id": 1005,
+        "observation_hash": "b9f502a7bf8bb93b0ee272353f16af891d3496781109d53abdad18c4d8fc42e3",
+        "position_head_kl": 0.0055609423623177445,
+        "stay_head_kl": 0.0009417365778996087,
+        "combined_active_head_kl": 0.006502678940217353
+      },
+      {
+        "state_id": 1006,
+        "observation_hash": "ed9d9da40953dfb07ea5eb0f32c940fa881c64c4604fe8052419b32bdb6a5e81",
+        "position_head_kl": 0.005046375595775254,
+        "stay_head_kl": 0.0014019673425271183,
+        "combined_active_head_kl": 0.006448342938302373
+      },
+      {
+        "state_id": 1007,
+        "observation_hash": "61248106d31263a3090318fd2d2fae10fca6de456783c656fc94e89ab17a5a77",
+        "position_head_kl": 0.005196879887989558,
+        "stay_head_kl": 7.651053501352579e-05,
+        "combined_active_head_kl": 0.005273390423003084
+      },
+      {
+        "state_id": 1008,
+        "observation_hash": "8aecd2069a567a8d83e074fd37517e532a1e245ff676c7b7c0915d75fb7e29ed",
+        "position_head_kl": 0.005560950303032719,
+        "stay_head_kl": 0.000941736092722599,
+        "combined_active_head_kl": 0.006502686395755318
+      },
+      {
+        "state_id": 1009,
+        "observation_hash": "cb641b83ce80451c428e24159b0e5c2a91173a87fd1c99cec9e86ee0cfb5225e",
+        "position_head_kl": 0.005046376189209889,
+        "stay_head_kl": 0.0014019664753405596,
+        "combined_active_head_kl": 0.006448342664550449
+      },
+      {
+        "state_id": 1010,
+        "observation_hash": "3be0406dc8c615d9ec4f0becd959dc6214fb419d3e0a40ef63fb8619d3a27d70",
+        "position_head_kl": 0.0051968829939271766,
+        "stay_head_kl": 7.651056557870465e-05,
+        "combined_active_head_kl": 0.005273393559505881
+      },
+      {
+        "state_id": 1011,
+        "observation_hash": "d455130330a2514fec5c2f0ecfc18b252182aba18ad52aa882522ea72f96e149",
+        "position_head_kl": 0.00556095440952431,
+        "stay_head_kl": 0.0009417356073625968,
+        "combined_active_head_kl": 0.006502690016886907
+      },
+      {
+        "state_id": 1012,
+        "observation_hash": "a1a603b532d1d9e15f67e32698855777966bf58f9395fbcf66e4674c6536fc27",
+        "position_head_kl": 0.005046374681797472,
+        "stay_head_kl": 0.0014019656085322296,
+        "combined_active_head_kl": 0.006448340290329702
+      },
+      {
+        "state_id": 1013,
+        "observation_hash": "3f6b34eca3b23fbc8975f1c095159124ad70e123a75baaee01c10e016a08dcc7",
+        "position_head_kl": 0.00519688527996276,
+        "stay_head_kl": 7.651059629835803e-05,
+        "combined_active_head_kl": 0.005273395876261118
+      },
+      {
+        "state_id": 1014,
+        "observation_hash": "d93713ad93d66f7040025439429200dcac95afb3f671ef35e9732c0e3e493603",
+        "position_head_kl": 0.0055609603862615264,
+        "stay_head_kl": 0.0009417351226157014,
+        "combined_active_head_kl": 0.006502695508877228
+      },
+      {
+        "state_id": 1015,
+        "observation_hash": "18bf25dfcb7a1d0110cd947e5e61e647031bf94a1d80aaf00bbf1eca659852e9",
+        "position_head_kl": 0.0050463747245563795,
+        "stay_head_kl": 0.0014019647419263523,
+        "combined_active_head_kl": 0.006448339466482732
+      },
+      {
+        "state_id": 1016,
+        "observation_hash": "f3a4eb7a13f0b7c7e2123fc51f4b6fb6dd1c6f678c080729da835ee903130fac",
+        "position_head_kl": 0.0051968860736190114,
+        "stay_head_kl": 7.651062703526671e-05,
+        "combined_active_head_kl": 0.005273396700654278
+      },
+      {
+        "state_id": 1017,
+        "observation_hash": "66b1547a102d8a789b49c194efb9571f0d5dbc66e54dc1bca0fc135a9340dd5e",
+        "position_head_kl": 0.005560963648318484,
+        "stay_head_kl": 0.000941734637750595,
+        "combined_active_head_kl": 0.006502698286069079
+      },
+      {
+        "state_id": 1018,
+        "observation_hash": "6c95ecb896f5d8e848d532a9a132852d3aaf17902238833498d38e49b7c66b44",
+        "position_head_kl": 0.005046369531527817,
+        "stay_head_kl": 0.0014019638766852895,
+        "combined_active_head_kl": 0.006448333408213106
+      },
+      {
+        "state_id": 1019,
+        "observation_hash": "dbbb3dab7562bc06ac770e57b116b7de1abf0168872b8f82d0049aa0bfda5761",
+        "position_head_kl": 0.005196880005467586,
+        "stay_head_kl": 7.651065782038682e-05,
+        "combined_active_head_kl": 0.0052733906632879725
+      },
+      {
+        "state_id": 1020,
+        "observation_hash": "0df2d9922af021e9a4245a99b6ef68d2cc90f944f972e850644d0869ca86fe0c",
+        "position_head_kl": 0.005560967282102647,
+        "stay_head_kl": 0.0009417341532397087,
+        "combined_active_head_kl": 0.0065027014353423555
+      },
+      {
+        "state_id": 1021,
+        "observation_hash": "18a293d8c159fe585552f97e74907e08e8833dcf08237cf3e9cb3ba8c1e30945",
+        "position_head_kl": 0.0050463687096238274,
+        "stay_head_kl": 0.0014019630095158872,
+        "combined_active_head_kl": 0.006448331719139715
+      },
+      {
+        "state_id": 1022,
+        "observation_hash": "546538ff1e76be3ae16799d7cc384dffe52f17ebe73e035456ac8ce89aa00ce2",
+        "position_head_kl": 0.005196891526237923,
+        "stay_head_kl": 7.651068864784026e-05,
+        "combined_active_head_kl": 0.005273402214885764
+      },
+      {
+        "state_id": 1023,
+        "observation_hash": "843ca65607951a6e8e1faded3511a1a570285960cbaff54b42a2922434bbf119",
+        "position_head_kl": 0.00556097269589384,
+        "stay_head_kl": 0.0009417336681331843,
+        "combined_active_head_kl": 0.006502706364027024
+      },
+      {
+        "state_id": 1024,
+        "observation_hash": "de70725420486754e2282402f6af9e3745970ae9beac9939cc8d8067b0ba02b8",
+        "position_head_kl": 0.0050463707408408,
+        "stay_head_kl": 0.0014019621424371936,
+        "combined_active_head_kl": 0.0064483328832779935
+      },
+      {
+        "state_id": 1025,
+        "observation_hash": "f937621a66505798f283bf7ca5565c194d41f953fa553d61882a1fcb05f08090",
+        "position_head_kl": 0.0051968905588781755,
+        "stay_head_kl": 7.651071956573264e-05,
+        "combined_active_head_kl": 0.005273401278443908
+      },
+      {
+        "state_id": 1026,
+        "observation_hash": "406bd0913b12ef4e02fd2e553f1f7cd6ff107239984023b855168f1612a5eed5",
+        "position_head_kl": 0.005560982682587645,
+        "stay_head_kl": 0.0009417331835562051,
+        "combined_active_head_kl": 0.00650271586614385
+      },
+      {
+        "state_id": 1027,
+        "observation_hash": "0a29714adfa35113f77d5ad9a822824e5722c58b0bd0747ac733b82d70f61324",
+        "position_head_kl": 0.005046368599472717,
+        "stay_head_kl": 0.0014019612751409068,
+        "combined_active_head_kl": 0.006448329874613624
+      },
+      {
+        "state_id": 1028,
+        "observation_hash": "707040be6fddebabc4e3bc68be5d134cf652a6584f83603be3e7180cf112081f",
+        "position_head_kl": 0.005196887118272486,
+        "stay_head_kl": 7.651075045731273e-05,
+        "combined_active_head_kl": 0.005273397868729799
+      },
+      {
+        "state_id": 1029,
+        "observation_hash": "324786589d563bcb694b2700c8eeeb784336b88d3397685b719426003217e947",
+        "position_head_kl": 0.0055609867526407175,
+        "stay_head_kl": 0.0009417326991337654,
+        "combined_active_head_kl": 0.006502719451774483
+      },
+      {
+        "state_id": 1030,
+        "observation_hash": "0641ec0566278d4991bc7d97201224abf0116a211fff4221a521b636c09aeaad",
+        "position_head_kl": 0.0050463703028470475,
+        "stay_head_kl": 0.0014019604088783867,
+        "combined_active_head_kl": 0.006448330711725434
+      },
+      {
+        "state_id": 1031,
+        "observation_hash": "39e4a6d1c7d965e49ccf0fcebcf9f8090b930c6936e77ac75c75b66fbee63694",
+        "position_head_kl": 0.005196887364623648,
+        "stay_head_kl": 7.651078153759951e-05,
+        "combined_active_head_kl": 0.0052733981461612475
+      }
+    ],
+    "reward_rows": [
+      {
+        "state_id": 1000,
+        "checkpoint011_v12_actual_hbf_reward": 0.23520067796731994,
+        "checkpoint012_actual_hbf_reward": 0.23520067796731994,
+        "actual_hbf_reward_delta": 0.0,
+        "checkpoint011_action_hash": "56fed028bebab5107f476e78b4f1f84bd40312ab5a8d07551de231a83807f944",
+        "checkpoint012_action_hash": "a4e777570e5f41c72eb2c7cb69045ae430280e6c9f17d4a69321892b85d43985"
+      },
+      {
+        "state_id": 1001,
+        "checkpoint011_v12_actual_hbf_reward": 0.2356969910877826,
+        "checkpoint012_actual_hbf_reward": 0.16054138331056642,
+        "actual_hbf_reward_delta": -0.0751556077772162,
+        "checkpoint011_action_hash": "1a042585d588c7d75d4b73dc10c610f1ee022ad5a1cc42048527cd6fcbf63e24",
+        "checkpoint012_action_hash": "3d7a4790580c566d421fa0597f041d372f59cb00a8bb18688e86549be73c90c0"
+      },
+      {
+        "state_id": 1002,
+        "checkpoint011_v12_actual_hbf_reward": 0.2713720120752714,
+        "checkpoint012_actual_hbf_reward": 0.2713720120752714,
+        "actual_hbf_reward_delta": 0.0,
+        "checkpoint011_action_hash": "45366c4259f48b82693b683266a3b9e070b57a326d679976fd3875a7859b41dd",
+        "checkpoint012_action_hash": "8c8ea625788e86eca5f8ac6029522571b4b886600ae0e7a21b45af6f03059086"
+      },
+      {
+        "state_id": 1003,
+        "checkpoint011_v12_actual_hbf_reward": 0.20514766571565876,
+        "checkpoint012_actual_hbf_reward": 0.20514766571565876,
+        "actual_hbf_reward_delta": 0.0,
+        "checkpoint011_action_hash": "c80761d962fbefcf5fdf08585fcf91a39e3cb7ffe4ca7681ecd781c39ee9ba7f",
+        "checkpoint012_action_hash": "b10d10c595e02c764954ad54ab5bc587b7ef140b90e5ef74f160ea7c602cedd4"
+      },
+      {
+        "state_id": 1004,
+        "checkpoint011_v12_actual_hbf_reward": 0.2247300879091539,
+        "checkpoint012_actual_hbf_reward": 0.22218971504472884,
+        "actual_hbf_reward_delta": -0.0025403728644250723,
+        "checkpoint011_action_hash": "ec26cfa2c53f10a3d2f0890dc3acc9b1eb7a85cb4a97dd1ae46d9ddc8cbbc25b",
+        "checkpoint012_action_hash": "9abd86fc66d91cdfc264567818e3545ad970ec300aa859062306fa8bc63da640"
+      },
+      {
+        "state_id": 1005,
+        "checkpoint011_v12_actual_hbf_reward": 0.26349946536290375,
+        "checkpoint012_actual_hbf_reward": 0.26349946536290375,
+        "actual_hbf_reward_delta": 0.0,
+        "checkpoint011_action_hash": "2dafb102da03cba2382c5122985862fc3701d4894d1c0535767a492b399f5c96",
+        "checkpoint012_action_hash": "75419fc2c47051c6f87e7bca2fba3f3c9f2ce7cbef0a2f1dd5db06ca6fdcab0c"
+      },
+      {
+        "state_id": 1006,
+        "checkpoint011_v12_actual_hbf_reward": 0.16765344753667666,
+        "checkpoint012_actual_hbf_reward": 0.16765344753667666,
+        "actual_hbf_reward_delta": 0.0,
+        "checkpoint011_action_hash": "645d244bbde26b6ad42bade0cf1290db3554d3879cbf627815673b1ca9014438",
+        "checkpoint012_action_hash": "57c20d022ca52af64489b23a53d051c3273dab5d7d749645d574edcdafa9cd35"
+      },
+      {
+        "state_id": 1007,
+        "checkpoint011_v12_actual_hbf_reward": 0.19082654278007832,
+        "checkpoint012_actual_hbf_reward": 0.2560470414641849,
+        "actual_hbf_reward_delta": 0.06522049868410656,
+        "checkpoint011_action_hash": "6dca16dd992061b5941ee4d27051fa9c71df0f7b7db0ba6cd757340f3be63fd2",
+        "checkpoint012_action_hash": "5d2d216ddeeaf5a0dccc15f5207c879ce37ce835634079bf82241066c4d2c258"
+      }
+    ],
+    "endpoint_mean_kl": 0.006061438097397115,
+    "endpoint_max_kl": 0.006502719451774483,
+    "actual_hbf_reward_delta_mean": -0.0015594352446918376,
+    "actual_hbf_reward_delta_min": -0.0751556077772162,
+    "actual_hbf_reward_delta_linear_p10": -0.024324943338262402,
+    "checks": {
+      "policy_panel_exact_32": true,
+      "endpoint_mean_kl_le_0p02": true,
+      "endpoint_max_kl_le_0p18": true,
+      "heldout_panel_exact_8": true,
+      "reward_delta_mean_ge_minus_0p01": true,
+      "reward_delta_min_ge_minus_0p05": false,
+      "reward_delta_linear_p10_ge_minus_0p03": true,
+      "all_final_actual_hbf_cases_valid": true,
+      "zero_dropped_bits": true,
+      "no_queue_overflow": true,
+      "zero_unapproved_fallback": true,
+      "zero_scs": true,
+      "all_rewards_finite": true,
+      "both_checkpoints_unchanged": true
+    },
+    "all_checks_pass": false,
+    "comparison_hash": "86bfac4f8e47b8c80cad91051c1d6601fc5a2221df066f250e7a40449c6da193"
+  },
+  "post_update_evaluation_passed": false,
+  "failed_post_update_gate": "reward_delta_min_ge_minus_0p05",
+  "tests": {
+    "status": "PASS",
+    "collected": 711,
+    "passed": 707,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "runtime": {
+    "started_utc": "2026-08-02T20:44:17.111080+00:00",
+    "finished_utc": "2026-08-03T02:33:38.440234+00:00",
+    "elapsed_seconds": 20961.329154,
+    "budget_seconds": 28800,
+    "remaining_seconds": 7838.670846000001
+  },
+  "latest_valid_checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\update_012\\checkpoint_012",
+  "checkpoint013_created": false,
+  "update13_attempted": false,
+  "update13_authorized": false,
+  "convergence_claimed": false,
+  "policy_superiority_claimed": false
+}

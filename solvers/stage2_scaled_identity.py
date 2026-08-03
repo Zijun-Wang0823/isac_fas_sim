@@ -20,6 +20,9 @@ V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA = (
 V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA = (
     "mode_specific_v11_scaled_identity_actual_hbf_authoritative"
 )
+V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA = (
+    "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative"
+)
 V9_SCALED_IDENTITY_BASIS_NAME = (
     "identity_zero_slack_static_block_equilibrated"
 )
@@ -38,6 +41,28 @@ V9_INVERSE_MAPPING_SCHEMA = "canonical_x_Dz_dual_Ez_slack_E_inverse_v1"
 V11_STAGE2_NUMERICAL_CONTRACT_HASH = (
     "824e8742e2f207adbc4c9298684f7fecbe2e6576febafe96fb399941ec4905fb"
 )
+V12_APPROVED_EXCEPTION_TYPE = "PanicException"
+V12_APPROVED_EXCEPTION_MESSAGE = "SVD error: SVD(1)"
+V12_D1_FALLBACK_BASIS_NAME = "gram_orthonormal_zero_slack"
+V12_STAGE2_NUMERICAL_CONTRACT = {
+    "schema": V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+    "primary_basis": V9_SCALED_IDENTITY_BASIS_NAME,
+    "fallback_basis": V12_D1_FALLBACK_BASIS_NAME,
+    "approved_exception_type": V12_APPROVED_EXCEPTION_TYPE,
+    "approved_exception_message_contains": V12_APPROVED_EXCEPTION_MESSAGE,
+    "candidate_count_before_fallback": 0,
+    "canonical_problem_immutable": True,
+    "primary_clarabel_invocation_limit": 1,
+    "fallback_clarabel_invocation_limit": 1,
+    "warm_start_retries": 0,
+    "scs_invocations": 0,
+    "d2_inverse_mapping": V9_INVERSE_MAPPING_SCHEMA,
+    "d1_inverse_mapping": "orthonormal_basis_congruence_v1",
+    "realization_mapping": V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING,
+    "final_metric_authority": "actual_hbf",
+    "reward_authority": "actual_hbf_only",
+    "reward_based_candidate_selection": False,
+}
 V9_NORM_FLOOR = 1.0e-12
 V9_SCALE_MINIMUM = 1.0e-6
 V9_SCALE_MAXIMUM = 1.0e6
@@ -65,6 +90,12 @@ class Stage2ProductionRecorder:
 def _semantic_json_hash(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+# Defined after the hashing helper so the persisted identity is deterministic.
+V12_STAGE2_NUMERICAL_CONTRACT_HASH = _semantic_json_hash(
+    V12_STAGE2_NUMERICAL_CONTRACT
+)
 
 
 def stage2_numerical_contract_metadata(schema: str) -> dict[str, Any]:
@@ -117,6 +148,32 @@ def stage2_numerical_contract_metadata(schema: str) -> dict[str, Any]:
             "stage2_covariance_authority": "provisional",
             "stage2_final_metric_authority": "actual_hbf",
             "stage2_reward_authority": "actual_hbf_only",
+        }
+    if selected == V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA:
+        return {
+            "stage2_numerical_schema": selected,
+            "stage2_basis_name": V9_SCALED_IDENTITY_BASIS_NAME,
+            "stage2_primary_basis_name": V9_SCALED_IDENTITY_BASIS_NAME,
+            "stage2_fallback_basis_name": V12_D1_FALLBACK_BASIS_NAME,
+            "stage2_numerical_contract_hash": V12_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_candidate_contract_hash": V12_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_realization_contract_hash": V12_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_scaling_rule_version": V9_SCALING_RULE_VERSION,
+            "stage2_cone_label_schema": V9_CONE_LABEL_SCHEMA,
+            "stage2_inverse_mapping_schema": V9_INVERSE_MAPPING_SCHEMA,
+            "stage2_fallback_inverse_mapping_schema": (
+                "orthonormal_basis_congruence_v1"
+            ),
+            "stage2_realization_mapping": (
+                V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING
+            ),
+            "stage2_covariance_authority": "provisional",
+            "stage2_final_metric_authority": "actual_hbf",
+            "stage2_reward_authority": "actual_hbf_only",
+            "stage2_approved_exception_type": V12_APPROVED_EXCEPTION_TYPE,
+            "stage2_approved_exception_message_contains": (
+                V12_APPROVED_EXCEPTION_MESSAGE
+            ),
         }
     if selected != V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA:
         raise ValueError(f"unknown Stage-2 numerical schema: {schema}")
@@ -383,6 +440,7 @@ def solve_scaled_identity_clarabel(
     *,
     numerical_schema: str = V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     solve_kwargs: dict[str, Any] | None = None,
+    audit_sink: dict[str, Any] | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Run exactly one cold Clarabel invocation on the audited v9 canonical form."""
 
@@ -396,6 +454,35 @@ def solve_scaled_identity_clarabel(
     scaling = deterministic_static_diagonal_equilibration(
         matrix, rhs, objective, labels
     )
+    contract = stage2_numerical_contract_metadata(numerical_schema)
+    audit = {
+        **contract,
+        **_canonical_problem_hashes(matrix, rhs, objective),
+        "stage2_solver_invocations": 1,
+        "stage2_retry_count": 0,
+        "stage2_fallback_count": 0,
+        "stage2_scs_call_count": 0,
+        "stage2_warm_start_used": False,
+        "stage2_candidate_count": 0,
+        "stage2_mapped_covariance_exists": False,
+        "stage2_factorization_started": False,
+        "stage2_inverse_mapping_valid": False,
+        "stage2_column_scale_hash": scaling["column_scale_hash"],
+        "stage2_row_scale_hash": scaling["row_scale_hash"],
+        "stage2_scaled_A_semantic_hash": scaling["scaled_A_semantic_hash"],
+        "stage2_scaled_b_hash": scaling["scaled_b_hash"],
+        "stage2_scaled_c_hash": scaling["scaled_c_hash"],
+        "stage2_cone_block_audit": scaling["cone_block_audit"],
+        "stage2_cone_block_manifest": [
+            {"label": label, "row_count": labels.count(label)}
+            for label in dict.fromkeys(labels)
+        ],
+        "stage2_cone_layout_hash": _semantic_json_hash(labels),
+        "stage2_raw_solver_status": "invoking",
+    }
+    if audit_sink is not None:
+        audit_sink.clear()
+        audit_sink.update(copy.deepcopy(audit))
     recorder = _ACTIVE_PRODUCTION_RECORDER.get()
     recorded: dict[str, Any] | None = None
     if recorder is not None:
@@ -416,6 +503,7 @@ def solve_scaled_identity_clarabel(
             "solver_options": copy.deepcopy(kwargs),
             "solver_verbose": verbose,
             "solver_advisory_context": solver_advisory_context_snapshot(),
+            "solve_audit": copy.deepcopy(audit),
         }
         recorder.append(recorded)
     solve_data = dict(data)
@@ -453,15 +541,9 @@ def solve_scaled_identity_clarabel(
     original_objective = float(objective @ mapped_x)
     scaled_objective = float(np.asarray(scaling["objective"]) @ scaled_x)
     objective_residual = abs(original_objective - scaled_objective)
-    contract = stage2_numerical_contract_metadata(numerical_schema)
-    audit = {
-        **contract,
-        **_canonical_problem_hashes(matrix, rhs, objective),
-        "stage2_solver_invocations": 1,
-        "stage2_retry_count": 0,
-        "stage2_fallback_count": 0,
-        "stage2_scs_call_count": 0,
-        "stage2_warm_start_used": False,
+    audit.update({
+        "stage2_candidate_count": 1,
+        "stage2_mapped_covariance_exists": True,
         "stage2_inverse_mapping_valid": bool(
             np.all(np.isfinite(mapped_x))
             and np.all(np.isfinite(mapped_z))
@@ -472,23 +554,16 @@ def solve_scaled_identity_clarabel(
         "stage2_objective_mapping_absolute_residual": objective_residual,
         "stage2_objective_mapping_relative_residual": objective_residual
         / max(abs(original_objective), abs(scaled_objective), 1.0e-300),
-        "stage2_column_scale_hash": scaling["column_scale_hash"],
-        "stage2_row_scale_hash": scaling["row_scale_hash"],
-        "stage2_scaled_A_semantic_hash": scaling["scaled_A_semantic_hash"],
-        "stage2_scaled_b_hash": scaling["scaled_b_hash"],
-        "stage2_scaled_c_hash": scaling["scaled_c_hash"],
-        "stage2_cone_block_audit": scaling["cone_block_audit"],
-        "stage2_cone_block_manifest": [
-            {"label": label, "row_count": labels.count(label)}
-            for label in dict.fromkeys(labels)
-        ],
         "stage2_raw_solver_status": str(raw.status),
         "stage2_raw_solver_iterations": int(raw.iterations),
         "stage2_raw_solver_primal_residual": float(raw.r_prim),
         "stage2_raw_solver_dual_residual": float(raw.r_dual),
         "stage2_raw_solver_objective_primal": float(raw.obj_val),
         "stage2_raw_solver_objective_dual": float(raw.obj_val_dual),
-    }
+    })
+    if audit_sink is not None:
+        audit_sink.clear()
+        audit_sink.update(copy.deepcopy(audit))
     if recorded is not None:
         recorded["solve_audit"] = copy.deepcopy(audit)
     return problem.value, audit
@@ -518,11 +593,13 @@ class ScaledIdentityStage2Problem:
             raise ValueError("v9 Stage-2 production supports Clarabel only")
         if warm_start not in {None, False}:
             raise ValueError("v9 Stage-2 production requires a cold solve")
-        value, self.audit = solve_scaled_identity_clarabel(
+        value, audit = solve_scaled_identity_clarabel(
             self.problem,
             numerical_schema=self.numerical_schema,
             solve_kwargs=kwargs,
+            audit_sink=self.audit,
         )
+        self.audit = audit
         return value
 
     def __getattr__(self, name: str) -> Any:

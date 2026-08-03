@@ -503,18 +503,24 @@ class ProtocolEnv:
             for key in (
                 "stage2_numerical_schema",
                 "stage2_basis_name",
+                "stage2_primary_basis_name",
+                "stage2_fallback_basis_name",
                 "stage2_numerical_contract_hash",
                 "stage2_candidate_contract_hash",
                 "stage2_realization_contract_hash",
                 "stage2_scaling_rule_version",
                 "stage2_cone_label_schema",
                 "stage2_inverse_mapping_schema",
+                "stage2_fallback_inverse_mapping_schema",
                 "stage2_realization_mapping",
                 "stage2_covariance_authority",
                 "stage2_final_metric_authority",
                 "stage2_reward_authority",
+                "stage2_approved_exception_type",
+                "stage2_approved_exception_message_contains",
             ):
-                runtime[key] = str(self.hbf_algorithm_metadata[key])
+                if key in self.hbf_algorithm_metadata:
+                    runtime[key] = str(self.hbf_algorithm_metadata[key])
         return runtime
 
     def _validate_hbf_restore_metadata(

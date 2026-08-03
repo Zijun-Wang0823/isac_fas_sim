@@ -1,0 +1,56 @@
+{
+  "schema_version": "stage2_v12_retired_artifacts_manifest_v2",
+  "classification": "HISTORICAL_OR_DIAGNOSTIC_ONLY",
+  "global_rules": [
+    "NEVER_CONSUME",
+    "NEVER_MIX_WITH_V12_OR_LATER_TRAINING",
+    "HISTORICAL_OR_DIAGNOSTIC_ONLY"
+  ],
+  "artifacts": [
+    {
+      "category": "old_identity_v8_update12_steps_44_47",
+      "path": "runs/layer1_continuous_16rf/20260728_identity_stage2_medium_pilot_011_020_retry01/update_012",
+      "status": "NEVER_CONSUME",
+      "reason": "Partial identity-v8 Update-12 collection predates the v11 actual-HBF-authoritative realization contract."
+    },
+    {
+      "category": "v9_prospective_diagnostic_bundles",
+      "manifest": "docs/releases/layer1_stage2_v9_prospective_manifest.json",
+      "status": "NEVER_MIX_WITH_V11_TRAINING",
+      "reason": "Immutable direct-reconstruction bundles are canary inputs, not on-policy transitions."
+    },
+    {
+      "category": "v10_psd_forensic_artifacts",
+      "paths": [
+        "docs/releases/layer1_stage2_v10_psd_guard_update12.md",
+        "docs/releases/layer1_stage2_v10_psd_guard_update12_summary.json",
+        "docs/releases/layer1_stage2_v10_three_case_psd_forensic.csv",
+        "docs/releases/layer1_stage2_v10_psd_contract.json"
+      ],
+      "status": "HISTORICAL_OR_DIAGNOSTIC_ONLY",
+      "reason": "The uninstalled v10 residual/tau candidate is superseded by the mandatory v11 realization mapping."
+    },
+    {
+      "category": "v11_failed_update12_attempt",
+      "path": "runs/layer1_continuous_16rf/20260801_v11_actual_hbf_authority/update_012",
+      "failed_replay_package_sha256": "e4049e059881a87ec0a6eebeec9f07b58fe092be724b39117ad269dae5e4d371",
+      "rules": [
+        "NEVER_CONSUME",
+        "NEVER_RESUME_FROM_INTERVAL_1",
+        "NEVER_REUSE_COMPLETED_INTERVAL_0",
+        "NEVER_MIX_WITH_V12_OR_LATER_TRAINING",
+        "FULL_UPDATE12_RECOLLECTION_REQUIRED",
+        "HISTORICAL_OR_DIAGNOSTIC_ONLY"
+      ],
+      "completed_interval_count": 1,
+      "failed_interval_index": 1,
+      "accepted_transition_count": 0,
+      "stage2_candidate_count": 0,
+      "gae_attempted": false,
+      "actor_optimizer_steps": 0,
+      "critic_optimizer_steps": 0
+    }
+  ],
+  "migration_checkpoint_011_v11_retired": false,
+  "training_consumption_authorized": false
+}

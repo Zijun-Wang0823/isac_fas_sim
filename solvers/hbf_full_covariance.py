@@ -36,6 +36,7 @@ from solvers.hbf_communication_preservation import (
 from solvers.stage2_scaled_identity import (
     ScaledIdentityStage2Problem,
     V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
+    V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     stage2_numerical_contract_metadata,
 )
@@ -995,10 +996,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
     scaled_identity_stage2 = stage2_numerical_schema in {
         V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
         V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
+        V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
     }
     v11_actual_hbf_authority = (
-        stage2_numerical_schema
-        == V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA
+        preservation.m4_covariance_realization_mode
+        == ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION
     )
     rate_constraint_coverage = _stage2_rate_constraint_coverage(
         schedule=schedule,
@@ -2061,6 +2063,11 @@ def solve_fixed_analog_full_covariance_sensing_first(
                     "stage2_numerical_profile": stage2_numerical_profile,
                     "stage2_solve_time": float(primary_solve_time),
                     "stage2_num_iters": primary_details.get("num_iters"),
+                    **(
+                        {}
+                        if scaled_stage2_problem is None
+                        else scaled_stage2_problem.audit
+                    ),
                 },
             )
         if not cold_retry_after_primary_exception:
@@ -3443,37 +3450,48 @@ def solve_fixed_analog_full_covariance_sensing_first(
         and actual_hbf_q_metrics_finite
     )
     solver_status_valid = raw_status in {cp.OPTIMAL, cp.OPTIMAL_INACCURATE}
-    v11_solver_contract_checks = {
-        "cvxpy_status": solver_status_valid,
-        "clarabel_status": str(
-            stage2_audit.get("stage2_raw_solver_status", "")
-        ).lower()
-        in {"solved", "almostsolved"},
-        "one_solver_invocation": int(
-            stage2_audit.get("stage2_solver_invocations", 0)
-        )
-        == 1,
-        "finite_primal_residual": np.isfinite(
-            float(stage2_audit.get("stage2_raw_solver_primal_residual", np.nan))
-        ),
-        "finite_dual_residual": np.isfinite(
-            float(stage2_audit.get("stage2_raw_solver_dual_residual", np.nan))
-        ),
-        "finite_primal_objective": np.isfinite(
-            float(stage2_audit.get("stage2_raw_solver_objective_primal", np.nan))
-        ),
-        "finite_dual_objective": np.isfinite(
-            float(stage2_audit.get("stage2_raw_solver_objective_dual", np.nan))
-        ),
-        "finite_mapped_objective": np.isfinite(
-            float(stage2_audit.get("stage2_objective_mapping_original", np.nan))
-        ),
-        "no_retry_or_fallback": bool(
-            not fallback_used
-            and len(candidate_attempts) == 1
-        ),
-        "no_scs": bool(primary_stage2_solver == "CLARABEL"),
-    }
+    if scaled_identity_stage2:
+        v11_solver_contract_checks = {
+            "cvxpy_status": solver_status_valid,
+            "clarabel_status": str(
+                stage2_audit.get("stage2_raw_solver_status", "")
+            ).lower()
+            in {"solved", "almostsolved"},
+            "one_solver_invocation": int(
+                stage2_audit.get("stage2_solver_invocations", 0)
+            )
+            == 1,
+            "finite_primal_residual": np.isfinite(
+                float(stage2_audit.get("stage2_raw_solver_primal_residual", np.nan))
+            ),
+            "finite_dual_residual": np.isfinite(
+                float(stage2_audit.get("stage2_raw_solver_dual_residual", np.nan))
+            ),
+            "finite_primal_objective": np.isfinite(
+                float(stage2_audit.get("stage2_raw_solver_objective_primal", np.nan))
+            ),
+            "finite_dual_objective": np.isfinite(
+                float(stage2_audit.get("stage2_raw_solver_objective_dual", np.nan))
+            ),
+            "finite_mapped_objective": np.isfinite(
+                float(stage2_audit.get("stage2_objective_mapping_original", np.nan))
+            ),
+            "no_retry_or_fallback": bool(
+                not fallback_used and len(candidate_attempts) == 1
+            ),
+            "no_scs": bool(primary_stage2_solver == "CLARABEL"),
+        }
+    else:
+        v11_solver_contract_checks = {
+            "cvxpy_status": solver_status_valid,
+            "one_solver_invocation": len(candidate_attempts) == 1,
+            "one_candidate": bool(
+                candidate_attempts
+                and candidate_attempts[0].get("candidate_checked", False)
+            ),
+            "no_retry_or_fallback": bool(not fallback_used),
+            "no_scs": bool(primary_stage2_solver == "CLARABEL"),
+        }
     v11_solver_contract_valid = bool(all(v11_solver_contract_checks.values()))
     m3_certificate_consistent = bool(
         not certificate["available"] or certificate["valid"]

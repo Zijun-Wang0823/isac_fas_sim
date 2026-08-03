@@ -1,0 +1,41 @@
+{
+  "schema_version": "stage2_v12_fallback_contract_v1",
+  "contract": {
+    "stage2_numerical_schema": "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative",
+    "stage2_basis_name": "identity_zero_slack_static_block_equilibrated",
+    "stage2_primary_basis_name": "identity_zero_slack_static_block_equilibrated",
+    "stage2_fallback_basis_name": "gram_orthonormal_zero_slack",
+    "stage2_numerical_contract_hash": "085e6d0263a13a9995790f7b72f94642f051a49ce27ac52c1504827c798de109",
+    "stage2_candidate_contract_hash": "085e6d0263a13a9995790f7b72f94642f051a49ce27ac52c1504827c798de109",
+    "stage2_realization_contract_hash": "085e6d0263a13a9995790f7b72f94642f051a49ce27ac52c1504827c798de109",
+    "stage2_scaling_rule_version": "d2_static_diagonal_equilibration_v1",
+    "stage2_cone_label_schema": "cvxpy_complete_cone_blocks_v1",
+    "stage2_inverse_mapping_schema": "canonical_x_Dz_dual_Ez_slack_E_inverse_v1",
+    "stage2_fallback_inverse_mapping_schema": "orthonormal_basis_congruence_v1",
+    "stage2_realization_mapping": "actual_hbf_authoritative_psd_projection_v1",
+    "stage2_covariance_authority": "provisional",
+    "stage2_final_metric_authority": "actual_hbf",
+    "stage2_reward_authority": "actual_hbf_only",
+    "stage2_approved_exception_type": "PanicException",
+    "stage2_approved_exception_message_contains": "SVD error: SVD(1)"
+  },
+  "primary_representation": "identity_zero_slack_static_block_equilibrated",
+  "fallback_representation": "gram_orthonormal_zero_slack",
+  "approved_exception": "PanicException: SVD error: SVD(1)",
+  "d2_attempt_limit": 1,
+  "d1_attempt_limit": 1,
+  "total_clarabel_limit": 2,
+  "scs_calls": 0,
+  "reward_based_selection": false,
+  "actual_hbf_authoritative": true,
+  "algebraic_tolerances": {
+    "absolute": 1e-10,
+    "relative": 1e-10
+  },
+  "exact_processes_passed": 3,
+  "exact_process_repeatability": {
+    "reward_span": 0.0,
+    "sensing_span": 0.0,
+    "power_span_w": 0.0
+  }
+}

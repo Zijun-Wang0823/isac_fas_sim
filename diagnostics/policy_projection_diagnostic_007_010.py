@@ -2292,6 +2292,33 @@ def _physical_row(
                 "stage2_numerical_contract_hash": interval.get(
                     "stage2_numerical_contract_hash"
                 ),
+                "stage2_primary_solver_invocation_count": interval.get(
+                    "stage2_primary_solver_invocation_count"
+                ),
+                "stage2_fallback_solver_invocation_count": interval.get(
+                    "stage2_fallback_solver_invocation_count"
+                ),
+                "stage2_total_clarabel_invocation_count": interval.get(
+                    "stage2_total_clarabel_invocation_count"
+                ),
+                "stage2_total_scs_invocation_count": interval.get(
+                    "stage2_total_scs_invocation_count"
+                ),
+                "stage2_fallback_reason": interval.get(
+                    "stage2_fallback_reason"
+                ),
+                "stage2_candidate_source": interval.get(
+                    "stage2_candidate_source"
+                ),
+                "stage2_reward_based_candidate_selection": interval.get(
+                    "stage2_reward_based_candidate_selection"
+                ),
+                "stage2_physical_problem_hash_before_d2": interval.get(
+                    "stage2_physical_problem_hash_before_d2"
+                ),
+                "stage2_physical_problem_hash_before_d1": interval.get(
+                    "stage2_physical_problem_hash_before_d1"
+                ),
                 "covariance_realization_mapping": interval.get(
                     "covariance_realization_mapping"
                 ),

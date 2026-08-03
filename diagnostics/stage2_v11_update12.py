@@ -86,6 +86,23 @@ UPDATE = 12
 GLOBAL_STEPS = (44, 45, 46, 47)
 CHECKPOINT_DIR = DEFAULT_RUN_DIR / "update_012" / "checkpoint_012"
 RESULT_PATH = DEFAULT_RUN_DIR / "update_012" / "accepted_update_result.json"
+TRANSITION_CONTEXT_SCHEMA = "stage2_v11_update12_transition_context_v1"
+RESULT_SCHEMA = "stage2_v11_update12_result_v1"
+CHECKPOINT_PROVENANCE_SCHEMA = "stage2_v11_update12_checkpoint_provenance_v1"
+CHECKPOINT_EXPECTED_SCHEMA = "stage2_v11_checkpoint012_expected_identity_v1"
+CHECKPOINT_RELOAD_SCHEMA = "stage2_v11_checkpoint012_reload_v1"
+ROLLOUT_SOURCE = "fresh_v11_update12_rollout"
+AUTHORITY_CHECK_NAME = "v11_actual_hbf_authority"
+AUTHORITY_GATE_KEY = "v11_actual_hbf_authority_gate"
+SOURCE_CHECKPOINT_CHECK_NAME = "source_checkpoint_migrated_011_v11"
+ALL_AUTHORITY_GATES_CHECK_NAME = "all_v11_authority_gates_pass"
+INITIAL_FAILURE_CLASSIFICATION = "FAIL_UPDATE12_V11_FINAL_EFFECT"
+ON_POLICY_FAILURE_CLASSIFICATION = "FAIL_UPDATE12_V11_ON_POLICY_INTEGRITY"
+PERSISTENCE_FAILURE_CLASSIFICATION = "FAIL_UPDATE12_V11_PERSISTENCE"
+PROVENANCE_FAILURE_CLASSIFICATION = "FAIL_V11_PROVENANCE"
+PASS_CLASSIFICATION = "PASS_UPDATE12_V11"
+RELOAD_MODULE = "diagnostics.stage2_v11_update12"
+ROOT_SOURCE_COMMIT = "1475e198e07065d1c9db6ca804c078a58796a2a9"
 
 
 def _configure_v11() -> None:
@@ -239,7 +256,7 @@ def _pre_context(
 ) -> dict[str, Any]:
     state = copy.deepcopy(env.get_continuation_state())
     return {
-        "schema_version": "stage2_v11_update12_transition_context_v1",
+        "schema_version": TRANSITION_CONTEXT_SCHEMA,
         "update": UPDATE,
         "transition_index": transition_index,
         "transition_offset": transition_index,
@@ -305,7 +322,7 @@ def _reload_checkpoint(checkpoint: Path, output: Path) -> dict[str, Any]:
         ) == semantic_value_sha256(env.get_full_snapshot()),
     }
     payload = {
-        "schema_version": "stage2_v11_checkpoint012_reload_v1",
+        "schema_version": CHECKPOINT_RELOAD_SCHEMA,
         "checkpoint": str(checkpoint.resolve()),
         "file_hashes": engine.checkpoint_file_hashes(paths),
         "actor_parameter_hash": policy.checksum(),
@@ -331,8 +348,8 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
     source_before = checkpoint_fingerprint(MIGRATION_DIR)
     started = time.perf_counter()
     result: dict[str, Any] = {
-        "schema_version": "stage2_v11_update12_result_v1",
-        "classification": "FAIL_UPDATE12_V11_FINAL_EFFECT",
+        "schema_version": RESULT_SCHEMA,
+        "classification": INITIAL_FAILURE_CLASSIFICATION,
         "optimizer_attempted": False,
         "checkpoint_saved": False,
         "partial_unconsumed_batch_exists": False,
@@ -407,7 +424,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 )
                 fairness = fairness_rows_from_records(
                     env.last_fast_records,
-                    source="fresh_v11_update12_rollout",
+                    source=ROLLOUT_SOURCE,
                     transition_index=transition_index,
                     global_step=global_step,
                 )
@@ -429,7 +446,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                     captured,
                     update=UPDATE,
                     transition=transition_index,
-                    source="fresh_v11_update12_rollout",
+                    source=ROLLOUT_SOURCE,
                     global_step=global_step,
                     solver_advisory_records=solver_records,
                 )
@@ -439,9 +456,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 v11_gate = _v11_transition_gate(exported, env)
                 combined_checks = {
                     "legacy_hard_gate": hard_gate["all_checks_pass"],
-                    "v11_actual_hbf_authority": v11_gate[
-                        "all_checks_pass"
-                    ],
+                    AUTHORITY_CHECK_NAME: v11_gate["all_checks_pass"],
                 }
                 combined = {
                     "checks": combined_checks,
@@ -459,7 +474,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                             env.get_continuation_state()
                         ),
                         "hard_gate_checks": combined,
-                        "v11_actual_hbf_authority_gate": v11_gate,
+                        AUTHORITY_GATE_KEY: v11_gate,
                         "old_v8_transition_consumed": False,
                         "diagnostic_bundle_consumed": False,
                         "phase_rows": phase_rows,
@@ -529,12 +544,12 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 "global_steps_44_through_47": [
                     int(row["global_step"]) for row in transition_rows
                 ] == list(GLOBAL_STEPS),
-                "source_checkpoint_migrated_011_v11": all(
+                SOURCE_CHECKPOINT_CHECK_NAME: all(
                     row["source_checkpoint"] == str(MIGRATION_DIR.resolve())
                     for row in transition_rows
                 ),
-                "all_v11_authority_gates_pass": all(
-                    row["v11_actual_hbf_authority_gate"]["all_checks_pass"]
+                ALL_AUTHORITY_GATES_CHECK_NAME: all(
+                    row[AUTHORITY_GATE_KEY]["all_checks_pass"]
                     for row in transition_rows
                 ),
                 "no_old_v8_or_diagnostic_consumption": all(
@@ -552,7 +567,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         integrity["historical_transition_hash_sources"] = historical_sources
         atomic_write_json(update_dir / "on_policy_integrity_gate.json", integrity)
         if not integrity["all_checks_pass"]:
-            result["classification"] = "FAIL_UPDATE12_V11_ON_POLICY_INTEGRITY"
+            result["classification"] = ON_POLICY_FAILURE_CLASSIFICATION
             result["partial_unconsumed_batch_exists"] = True
             raise RuntimeError("Update-12 on-policy integrity gate failed")
 
@@ -666,13 +681,13 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         write_csv(update_dir / "parameter_change_metrics.csv", parameters)
         write_csv(update_dir / "grouped_parameter_change_metrics.csv", grouped)
         if not transaction_gate["all_checks_pass"]:
-            result["classification"] = "FAIL_UPDATE12_V11_PERSISTENCE"
+            result["classification"] = PERSISTENCE_FAILURE_CLASSIFICATION
             result["partial_unconsumed_batch_exists"] = True
             raise RuntimeError("Update-12 optimizer transaction gate failed")
 
         provenance = {
-            "schema_version": "stage2_v11_update12_checkpoint_provenance_v1",
-            "root_source_commit": "1475e198e07065d1c9db6ca804c078a58796a2a9",
+            "schema_version": CHECKPOINT_PROVENANCE_SCHEMA,
+            "root_source_commit": ROOT_SOURCE_COMMIT,
             "source_checkpoint": str(MIGRATION_DIR.resolve()),
             "source_checkpoint_file_hashes": engine.checkpoint_file_hashes(paths),
             "migration_lineage": copy.deepcopy(
@@ -750,7 +765,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             checkpoint_provenance=provenance,
         )
         expected = {
-            "schema_version": "stage2_v11_checkpoint012_expected_identity_v1",
+            "schema_version": CHECKPOINT_EXPECTED_SCHEMA,
             "checkpoint": str(checkpoint_dir.resolve()),
             "file_hashes": engine.checkpoint_file_hashes(paths012),
             "training_hashes": capture_training_hashes(policy, critic),
@@ -773,7 +788,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             [
                 sys.executable,
                 "-m",
-                "diagnostics.stage2_v11_update12",
+                RELOAD_MODULE,
                 "--mode",
                 "reload",
                 "--checkpoint",
@@ -803,7 +818,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
 
         result.update(
             {
-                "classification": "PASS_UPDATE12_V11",
+                "classification": PASS_CLASSIFICATION,
                 "checkpoint_saved": True,
                 "checkpoint": str(checkpoint_dir.resolve()),
                 "checkpoint_file_hashes": engine.checkpoint_file_hashes(paths012),
@@ -828,7 +843,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         )
         result["wall_seconds"] = time.perf_counter() - started
         if not result["source_checkpoint_unchanged"]:
-            result["classification"] = "FAIL_V11_PROVENANCE"
+            result["classification"] = PROVENANCE_FAILURE_CLASSIFICATION
             result["all_checks_pass"] = False
         atomic_write_json(update_dir / "accepted_update_result.json", result)
     return result
