@@ -1,0 +1,2 @@
+status,reason,checkpoint014_created,update15_authorized
+NOT_RUN,optimizer transaction rejected: zero position-trunk gradient and delta,False,False

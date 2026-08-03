@@ -37,6 +37,7 @@ from solvers.stage2_scaled_identity import (
     ScaledIdentityStage2Problem,
     V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
     V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+    V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     stage2_numerical_contract_metadata,
 )
@@ -997,6 +998,7 @@ def solve_fixed_analog_full_covariance_sensing_first(
         V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
         V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
         V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+        V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA,
     }
     v11_actual_hbf_authority = (
         preservation.m4_covariance_realization_mode
@@ -7275,7 +7277,38 @@ def _solver_exception_audit(
     ]
     return {
         "exception_type": type(exc).__name__,
+        "exception_module": type(exc).__module__,
+        "exception_qualified_type": (
+            f"{type(exc).__module__}.{type(exc).__qualname__}"
+        ),
+        "exception_mro": [
+            f"{item.__module__}.{item.__qualname__}"
+            for item in type(exc).mro()
+        ],
+        "exception_repr": repr(exc),
         "exception_message": str(exc),
+        "exception_cause_type": (
+            None
+            if exc.__cause__ is None
+            else (
+                f"{type(exc.__cause__).__module__}."
+                f"{type(exc.__cause__).__qualname__}"
+            )
+        ),
+        "exception_cause_message": (
+            None if exc.__cause__ is None else str(exc.__cause__)
+        ),
+        "exception_context_type": (
+            None
+            if exc.__context__ is None
+            else (
+                f"{type(exc.__context__).__module__}."
+                f"{type(exc.__context__).__qualname__}"
+            )
+        ),
+        "exception_context_message": (
+            None if exc.__context__ is None else str(exc.__context__)
+        ),
         "traceback": traceback.format_exc(),
         "cvxpy_problem_status": (
             None if problem.status is None else str(problem.status)

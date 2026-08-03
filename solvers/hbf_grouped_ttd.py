@@ -16,6 +16,7 @@ from core.types import (
     SystemConfig,
 )
 from solvers.hbf_communication_preservation import (
+    APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST,
     APPROVED_PRE_CANDIDATE_SVD_FALLBACK,
     CHANNEL_AWARE_HBF_OBJECTIVE,
     FIXED_ANALOG_FULL_COVARIANCE_SENSING_FIRST_MODE,
@@ -37,7 +38,9 @@ from solvers.stage2_scaled_identity import (
     V12_APPROVED_EXCEPTION_TYPE,
     V12_D1_FALLBACK_BASIS_NAME,
     V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+    V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_BASIS_NAME,
+    approved_v13_clarabel_failure_signature,
     stage2_numerical_contract_metadata,
 )
 from solvers.hbf_full_covariance import (
@@ -66,17 +69,17 @@ from solvers.power_accounting import (
 
 LS_RCOND = 1.0e-10
 APPROVED_PRE_CANDIDATE_SVD_PANIC = "APPROVED_PRE_CANDIDATE_SVD_PANIC"
+APPROVED_PRE_CANDIDATE_CLARABEL_INSUFFICIENT_PROGRESS = (
+    "APPROVED_PRE_CANDIDATE_CLARABEL_INSUFFICIENT_PROGRESS"
+)
 
 
-def classify_v12_d1_fallback(
+def _pre_candidate_structural_checks(
     audit: dict[str, Any],
     *,
     enabled: bool,
-    fallback_already_attempted: bool = False,
-) -> dict[str, Any]:
-    """Authorize D1 only for the audited zero-candidate Clarabel SVD panic."""
-
-    failure = str(audit.get("failure_reason", ""))
+    fallback_already_attempted: bool,
+) -> dict[str, bool]:
     attempts = list(audit.get("stage2_solver_attempts_before_candidate", []))
     attempt = attempts[0] if len(attempts) == 1 else {}
     required_hashes = (
@@ -90,13 +93,9 @@ def classify_v12_d1_fallback(
         "stage2_scaled_b_hash",
         "stage2_scaled_c_hash",
     )
-    checks = {
+    return {
         "fallback_enabled": bool(enabled),
         "fallback_not_previously_attempted": not fallback_already_attempted,
-        "exception_type_exact": failure.startswith(
-            f"{V12_APPROVED_EXCEPTION_TYPE}:"
-        ),
-        "exception_message_approved": V12_APPROVED_EXCEPTION_MESSAGE in failure,
         "one_primary_attempt": len(attempts) == 1,
         "primary_solver_clarabel": str(attempt.get("solver", "")).upper()
         == "CLARABEL",
@@ -111,15 +110,56 @@ def classify_v12_d1_fallback(
         "mapped_covariance_absent": not bool(
             audit.get("stage2_mapped_covariance_exists", False)
         ),
-        "factorization_not_started": audit.get("factorization_valid") in {
-            None,
-            False,
-        }
+        "realization_not_started": not bool(
+            audit.get("stage2_covariance_realization_started", False)
+        ),
+        "factorization_not_started": audit.get("factorization_valid")
+        in {None, False}
         and not bool(audit.get("stage2_factorization_started", False)),
+        "actual_hbf_not_computed": not bool(
+            audit.get("stage2_actual_hbf_metrics_computed", False)
+        )
+        and not bool(audit.get("actual_hbf_metric_available", False)),
         "canonical_hashes_frozen": all(audit.get(name) for name in required_hashes),
+        "canonical_cones_finite": bool(
+            audit.get("stage2_cone_block_audit", {}).get("checks", {}).get(
+                "all_finite", False
+            )
+        ),
         "one_d2_invocation": int(audit.get("stage2_solver_invocations", 0)) == 1,
         "zero_retry": int(audit.get("stage2_retry_count", 0)) == 0,
         "zero_scs": int(audit.get("stage2_scs_call_count", 0)) == 0,
+    }
+
+
+def classify_v12_d1_fallback(
+    audit: dict[str, Any],
+    *,
+    enabled: bool,
+    fallback_already_attempted: bool = False,
+) -> dict[str, Any]:
+    """Authorize D1 only for the audited zero-candidate Clarabel SVD panic."""
+
+    failure = str(audit.get("failure_reason", ""))
+    structural = _pre_candidate_structural_checks(
+        audit,
+        enabled=enabled,
+        fallback_already_attempted=fallback_already_attempted,
+    )
+    checks = {
+        "exception_type_exact": failure.startswith(
+            f"{V12_APPROVED_EXCEPTION_TYPE}:"
+        ),
+        "exception_message_approved": V12_APPROVED_EXCEPTION_MESSAGE in failure,
+        **{
+            key: value
+            for key, value in structural.items()
+            if key not in {
+                "realization_not_started",
+                "actual_hbf_not_computed",
+                "canonical_cones_finite",
+            }
+        },
     }
     eligible = all(checks.values())
     failed_checks = [name for name, passed in checks.items() if not passed]
@@ -130,6 +170,53 @@ def classify_v12_d1_fallback(
             if eligible
             else "NOT_ELIGIBLE:" + ",".join(failed_checks)
         ),
+        "checks": checks,
+    }
+
+
+def classify_v13_d1_fallback(
+    audit: dict[str, Any],
+    *,
+    enabled: bool,
+    fallback_already_attempted: bool = False,
+) -> dict[str, Any]:
+    """Authorize D1 only for an exact allowlisted pre-candidate Clarabel event."""
+
+    signature = approved_v13_clarabel_failure_signature(
+        exception_type=str(audit.get("exception_type", "")),
+        exception_module=str(audit.get("exception_module", "")),
+        exception_message=str(audit.get("exception_message", "")),
+        raw_status=str(audit.get("stage2_raw_solver_status", "")),
+        raw_status_class=str(audit.get("stage2_raw_solver_status_class", "")),
+    )
+    checks = {
+        "failure_signature_allowlisted": signature is not None,
+        **_pre_candidate_structural_checks(
+            audit,
+            enabled=enabled,
+            fallback_already_attempted=fallback_already_attempted,
+        ),
+        "partial_reward_not_consulted": True,
+        "candidate_reward_not_compared": True,
+    }
+    eligible = all(checks.values())
+    signature_id = None if signature is None else signature["signature_id"]
+    approved_reason = {
+        "clarabel_panic_svd_1_v1": APPROVED_PRE_CANDIDATE_SVD_PANIC,
+        "clarabel_insufficient_progress_unpack_v1": (
+            APPROVED_PRE_CANDIDATE_CLARABEL_INSUFFICIENT_PROGRESS
+        ),
+    }.get(signature_id)
+    failed_checks = [name for name, passed in checks.items() if not passed]
+    return {
+        "eligible": eligible,
+        "reason": (
+            str(approved_reason)
+            if eligible
+            else "NOT_ELIGIBLE:" + ",".join(failed_checks)
+        ),
+        "signature_id": signature_id,
+        "signature": signature,
         "checks": checks,
     }
 
@@ -519,12 +606,22 @@ def solve_hbf_from_fd_target(
             preservation,
             **full_covariance_kwargs,
         )
-        if (
-            preservation.m4_pre_candidate_svd_fallback_mode
-            == APPROVED_PRE_CANDIDATE_SVD_FALLBACK
-        ):
+        fallback_mode = preservation.m4_pre_candidate_svd_fallback_mode
+        if fallback_mode in {
+            APPROVED_PRE_CANDIDATE_SVD_FALLBACK,
+            APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST,
+        }:
             d2_audit = dict(full_covariance.audit)
-            decision = classify_v12_d1_fallback(d2_audit, enabled=True)
+            if fallback_mode == APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST:
+                decision = classify_v13_d1_fallback(d2_audit, enabled=True)
+                contract_schema = (
+                    V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA
+                )
+            else:
+                decision = classify_v12_d1_fallback(d2_audit, enabled=True)
+                contract_schema = (
+                    V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA
+                )
             d1_invocations = 0
             candidate_source = (
                 "D2"
@@ -553,13 +650,11 @@ def solve_hbf_from_fd_target(
                 candidate_source = "D1" if d1_result.audit.get(
                     "stage2_candidate_attempts"
                 ) else "NONE"
-            v12_contract = stage2_numerical_contract_metadata(
-                V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA
-            )
+            fallback_contract = stage2_numerical_contract_metadata(contract_schema)
             d1_audit = dict(full_covariance.audit) if d1_invocations else {}
             full_covariance.audit.update(
                 {
-                    **v12_contract,
+                    **fallback_contract,
                     "stage2_primary_representation": V9_SCALED_IDENTITY_BASIS_NAME,
                     "stage2_fallback_representation": V12_D1_FALLBACK_BASIS_NAME,
                     "stage2_primary_solver_invocation_count": 1,
@@ -572,6 +667,10 @@ def solve_hbf_from_fd_target(
                     "stage2_fallback_eligibility": decision,
                     "stage2_fallback_invoked": bool(d1_invocations),
                     "stage2_fallback_reason": decision["reason"],
+                    "stage2_root_failure_signature_id": decision.get(
+                        "signature_id"
+                    ),
+                    "stage2_root_failure_signature": decision.get("signature"),
                     "stage2_candidate_source": candidate_source,
                     "stage2_reward_based_candidate_selection": False,
                     "stage2_physical_problem_hash_before_d2": physical_problem_hash,
@@ -614,6 +713,21 @@ def solve_hbf_from_fd_target(
                     "stage2_d2_primary_exception": d2_audit.get(
                         "failure_reason"
                     ),
+                    "stage2_d2_raw_solver_status": d2_audit.get(
+                        "stage2_raw_solver_status"
+                    ),
+                    "stage2_d2_raw_solver_status_class": d2_audit.get(
+                        "stage2_raw_solver_status_class"
+                    ),
+                    "stage2_d2_exception_type": d2_audit.get("exception_type"),
+                    "stage2_d2_exception_module": d2_audit.get(
+                        "exception_module"
+                    ),
+                    "stage2_d2_exception_message": d2_audit.get(
+                        "exception_message"
+                    ),
+                    "stage2_d2_exception_repr": d2_audit.get("exception_repr"),
+                    "stage2_d2_exception_mro": d2_audit.get("exception_mro"),
                     "stage2_d1_fallback_status": (
                         d1_audit.get("stage2_solver_status")
                         if d1_invocations

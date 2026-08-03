@@ -2292,6 +2292,12 @@ def _physical_row(
                 "stage2_numerical_contract_hash": interval.get(
                     "stage2_numerical_contract_hash"
                 ),
+                "stage2_fallback_classifier": interval.get(
+                    "stage2_fallback_classifier"
+                ),
+                "stage2_failure_allowlist_hash": interval.get(
+                    "stage2_failure_allowlist_hash"
+                ),
                 "stage2_primary_solver_invocation_count": interval.get(
                     "stage2_primary_solver_invocation_count"
                 ),
@@ -2307,6 +2313,12 @@ def _physical_row(
                 "stage2_fallback_reason": interval.get(
                     "stage2_fallback_reason"
                 ),
+                "stage2_root_failure_signature_id": interval.get(
+                    "stage2_root_failure_signature_id"
+                ),
+                "stage2_root_failure_signature": interval.get(
+                    "stage2_root_failure_signature"
+                ),
                 "stage2_candidate_source": interval.get(
                     "stage2_candidate_source"
                 ),
@@ -2318,6 +2330,39 @@ def _physical_row(
                 ),
                 "stage2_physical_problem_hash_before_d1": interval.get(
                     "stage2_physical_problem_hash_before_d1"
+                ),
+                "stage2_canonical_mathematical_problem_hash_before_d2": interval.get(
+                    "stage2_canonical_mathematical_problem_hash_before_d2"
+                ),
+                "stage2_canonical_mathematical_problem_hash_before_d1": interval.get(
+                    "stage2_canonical_mathematical_problem_hash_before_d1"
+                ),
+                "stage2_d2_canonical_hashes": interval.get(
+                    "stage2_d2_canonical_hashes"
+                ),
+                "stage2_d1_transform_hashes": interval.get(
+                    "stage2_d1_transform_hashes"
+                ),
+                "stage2_d2_primary_status": interval.get(
+                    "stage2_d2_primary_status"
+                ),
+                "stage2_d2_raw_solver_status": interval.get(
+                    "stage2_d2_raw_solver_status"
+                ),
+                "stage2_d2_raw_solver_status_class": interval.get(
+                    "stage2_d2_raw_solver_status_class"
+                ),
+                "stage2_d2_exception_type": interval.get(
+                    "stage2_d2_exception_type"
+                ),
+                "stage2_d2_exception_module": interval.get(
+                    "stage2_d2_exception_module"
+                ),
+                "stage2_d2_exception_message": interval.get(
+                    "stage2_d2_exception_message"
+                ),
+                "stage2_d1_fallback_status": interval.get(
+                    "stage2_d1_fallback_status"
                 ),
                 "covariance_realization_mapping": interval.get(
                     "covariance_realization_mapping"
@@ -2367,6 +2412,12 @@ def _physical_row(
                 ),
                 "actual_user_rates_bps": interval.get(
                     "actual_user_rates_bps"
+                ),
+                "factorized_hbf_gamma_fraction": interval.get(
+                    "factorized_hbf_gamma_fraction"
+                ),
+                "active_user_rate_target_fraction": interval.get(
+                    "active_user_rate_target_fraction"
                 ),
                 "factorized_hbf_power_w": interval.get(
                     "factorized_hbf_power_w"

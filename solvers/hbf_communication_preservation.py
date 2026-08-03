@@ -21,6 +21,7 @@ from solvers.stage2_scaled_identity import (
     V8_STAGE2_NUMERICAL_SCHEMA,
     V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA,
     V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
+    V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA,
     V9_SCALED_IDENTITY_BASIS_NAME,
     V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA,
     stage2_numerical_contract_metadata,
@@ -70,6 +71,7 @@ SOFT_FAIRNESS_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v7"
 STABLE_IDENTITY_STAGE2_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v8"
 ACTUAL_HBF_AUTHORITY_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v11"
 V12_D1_SVD_FALLBACK_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v12"
+V13_CLARABEL_ALLOWLIST_HBF_ALGORITHM_HASH_SCHEMA = "mode_specific_v13"
 STRICT_REALIZED_GAP_SCHEMA_VERSION = "v1"
 REOPTIMIZED_REALIZED_GAP_SCHEMA_VERSION = "v2"
 LEGACY_RF_COVARIANCE_STAGE2_PARAMETERIZATION = "legacy_rf_covariance"
@@ -88,6 +90,9 @@ ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION = (
 DISABLED_PRE_CANDIDATE_SVD_FALLBACK = "disabled"
 APPROVED_PRE_CANDIDATE_SVD_FALLBACK = (
     "approved_pre_candidate_clarabel_svd_panic_v1"
+)
+APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST = (
+    "approved_pre_candidate_clarabel_numerical_failure_v2"
 )
 M4_COVARIANCE_REALIZATION_MODES = frozenset(
     {
@@ -360,6 +365,7 @@ class HBFCommunicationPreservationConfig:
         if fallback_mode not in {
             DISABLED_PRE_CANDIDATE_SVD_FALLBACK,
             APPROVED_PRE_CANDIDATE_SVD_FALLBACK,
+            APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST,
         }:
             raise ValueError("unknown m4_pre_candidate_svd_fallback_mode")
         if self.m4_gram_eigenvalue_floor_relative >= 1.0:
@@ -608,6 +614,15 @@ class D1SVDFallbackActualHBFAuthorityConfig(
     )
 
 
+@dataclass(frozen=True)
+class D1ClarabelAllowlistActualHBFAuthorityConfig(
+    ActualHBFAuthorityHBFCommunicationPreservationConfig
+):
+    m4_pre_candidate_svd_fallback_mode: ClassVar[str] = (
+        APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST
+    )
+
+
 def scaled_identity_v11_hbf_config() -> HBFCommunicationPreservationConfig:
     """Return the one-shot D2 backend with mandatory actual-HBF realization."""
 
@@ -620,6 +635,13 @@ def scaled_identity_v12_hbf_config() -> HBFCommunicationPreservationConfig:
 
     values = asdict(scaled_identity_v9_hbf_config())
     return D1SVDFallbackActualHBFAuthorityConfig(**values)
+
+
+def scaled_identity_v13_hbf_config() -> HBFCommunicationPreservationConfig:
+    """Return D2 with the explicit v13 Clarabel numerical-failure allowlist."""
+
+    values = asdict(scaled_identity_v9_hbf_config())
+    return D1ClarabelAllowlistActualHBFAuthorityConfig(**values)
 
 
 def hbf_mode_config(mode: str) -> HBFCommunicationPreservationConfig:
@@ -798,6 +820,11 @@ def stage2_numerical_schema_for_config(
             == APPROVED_PRE_CANDIDATE_SVD_FALLBACK
         ):
             return V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA
+        if (
+            config.m4_pre_candidate_svd_fallback_mode
+            == APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST
+        ):
+            return V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA
         return V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA
     return V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA
 
@@ -1119,6 +1146,11 @@ def _hbf_algorithm_hash_schema(
         == APPROVED_PRE_CANDIDATE_SVD_FALLBACK
     ):
         return V12_D1_SVD_FALLBACK_HBF_ALGORITHM_HASH_SCHEMA
+    if (
+        config.m4_pre_candidate_svd_fallback_mode
+        == APPROVED_PRE_CANDIDATE_CLARABEL_FAILURE_ALLOWLIST
+    ):
+        return V13_CLARABEL_ALLOWLIST_HBF_ALGORITHM_HASH_SCHEMA
     if (
         config.m4_covariance_realization_mode
         == ACTUAL_HBF_AUTHORITATIVE_PSD_REALIZATION

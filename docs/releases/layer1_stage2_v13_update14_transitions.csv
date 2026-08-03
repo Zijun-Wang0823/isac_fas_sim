@@ -1,0 +1,5 @@
+global_step,transition_hash,sampled_stay,stay_probability,reward,sensing_utility,mean_communication_rate_bps,gamma_fraction,rate_fraction,hbf_power_valid,fallback_counts,root_signatures,scs_counts,physical_gate_passed,consumed_by_optimizer
+52,8073f3c7d8153e3a5492364103e865d7f41e8c754c79e904327ec9aa4f58b95e,True,0.47971448056892046,0.27309717005988504,0.27309717005988504,445684183.70914745,1.0,1.0,True,"[0, 0]","[null, null]","[0, 0]",True,False
+53,8d3733585c5202a3aa55e48ce199a568916d81f3cbd6c358b8c27aa1d8edd4a1,True,0.4775330313011353,0.26610112252237883,0.26610112252237883,445104281.2222255,1.0,1.0,True,"[0, 0]","[null, null]","[0, 0]",True,False
+54,934adcf0904955b2f5fe75668c0fb70cac759c50f864c48d8f33e56a1d7c9fc7,True,0.4762526096415754,0.2720969158058666,0.2720969158058666,122058771.71210833,1.0,1.0,True,"[0, 0]","[null, null]","[0, 0]",True,False
+55,69f923e418cc0ed4f9bc22f9c1cdd2cbbb4ff262a6721f96c71fe9e28fde4b54,True,0.4782517677909355,0.26756053829958426,0.26756053829958426,320414659.8612563,1.0,1.0,True,"[0, 0]","[null, null]","[0, 0]",True,False

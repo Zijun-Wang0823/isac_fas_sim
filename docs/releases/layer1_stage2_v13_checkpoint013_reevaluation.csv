@@ -1,0 +1,13 @@
+panel,state_id,reward,passed,candidate_sources,fallback_counts,root_signatures,scs_counts
+frozen,2,0.20549238850168358,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+frozen,1,0.2394525066152057,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+frozen,0,0.25107213937953077,True,"[""D1"", ""D2""]","[1, 0]","[""clarabel_insufficient_progress_unpack_v1"", null]","[0, 0]"
+frozen,3,0.23568323625025311,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1000,0.2351431390385561,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1001,0.1807563187774393,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1002,0.27297308327411157,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1003,0.2049933570628006,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1004,0.26692004688787646,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1005,0.2677659796523032,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1006,0.17401185139351957,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"
+heldout,1007,0.22582591948767955,True,"[""D2"", ""D2""]","[0, 0]","[null, null]","[0, 0]"

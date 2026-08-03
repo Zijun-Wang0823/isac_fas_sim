@@ -1,0 +1,42 @@
+{
+  "allowlist_hash": "caf59a8305752e5e4dda81d8e51731acce69974011ba18d0536198460a89a713",
+  "entries": [
+    {
+      "approval_rationale": "historical deterministic Clarabel SVD panic recovered by the fixed D1",
+      "clarabel_version": "0.11.1",
+      "d1_validation_hash": "e4049e059881a87ec0a6eebeec9f07b58fe092be724b39117ad269dae5e4d371",
+      "event_kind": "internal_numerical_exception",
+      "exception_module": "pyo3_runtime",
+      "exception_type": "PanicException",
+      "message_match": "contains",
+      "message_pattern": "SVD error: SVD(1)",
+      "raw_status": null,
+      "raw_status_class": null,
+      "reference_canonical_hash": "7113a8c9d9a7f55fb1a068fcb543b771854c9ad8dde6ef2dc5a7027c437aaec6",
+      "reference_forensic_case": "stage2_v12_exact_failed_chain_replay_v1",
+      "required_structural_predicates": "v13_pre_candidate_all",
+      "signature_id": "clarabel_panic_svd_1_v1"
+    },
+    {
+      "approval_rationale": "three-process finite canonical reproduction and fixed-D1 final-effect pass",
+      "clarabel_version": "0.11.1",
+      "d1_validation_hash": "f03f79e61aaaa2d8b57ab89e49ccb981d22855331a895bf36ec330652450fe02",
+      "event_kind": "internal_numerical_status",
+      "exception_module": "cvxpy.error",
+      "exception_type": "SolverError",
+      "message_match": "exact",
+      "message_pattern": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+      "raw_status": "InsufficientProgress",
+      "raw_status_class": "builtins.SolverStatus",
+      "reference_canonical_hash": "7d2f10d962efcece4c480dfb09c42919548997d6b636fa0badc8a5b856efc688",
+      "reference_forensic_case": "checkpoint013_frozen_state0_interval0",
+      "required_structural_predicates": "v13_pre_candidate_all",
+      "signature_id": "clarabel_insufficient_progress_unpack_v1"
+    }
+  ],
+  "generic_exception_fallback": false,
+  "schema_version": "approved_pre_candidate_clarabel_numerical_failure_v2",
+  "stage2_contract_hash": "c8550df990266ce86669abe319ca327e6e5141d1f2dad147aa19ac9268b31178",
+  "stage2_schema": "mode_specific_v13_d2_primary_d1_precandidate_clarabel_allowlist_actual_hbf_authoritative",
+  "unknown_signature_eligible": false
+}

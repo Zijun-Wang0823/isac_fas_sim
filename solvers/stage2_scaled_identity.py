@@ -23,6 +23,10 @@ V11_ACTUAL_HBF_AUTHORITY_STAGE2_NUMERICAL_SCHEMA = (
 V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA = (
     "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative"
 )
+V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA = (
+    "mode_specific_v13_d2_primary_d1_precandidate_clarabel_allowlist_"
+    "actual_hbf_authoritative"
+)
 V9_SCALED_IDENTITY_BASIS_NAME = (
     "identity_zero_slack_static_block_equilibrated"
 )
@@ -44,6 +48,59 @@ V11_STAGE2_NUMERICAL_CONTRACT_HASH = (
 V12_APPROVED_EXCEPTION_TYPE = "PanicException"
 V12_APPROVED_EXCEPTION_MESSAGE = "SVD error: SVD(1)"
 V12_D1_FALLBACK_BASIS_NAME = "gram_orthonormal_zero_slack"
+V13_FALLBACK_CLASSIFIER = (
+    "approved_pre_candidate_clarabel_numerical_failure_v2"
+)
+V13_CLARABEL_ADAPTER_FAILURE_MESSAGE = (
+    "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True "
+    "for more information."
+)
+V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST = (
+    {
+        "signature_id": "clarabel_panic_svd_1_v1",
+        "event_kind": "internal_numerical_exception",
+        "exception_type": V12_APPROVED_EXCEPTION_TYPE,
+        "exception_module": "pyo3_runtime",
+        "message_match": "contains",
+        "message_pattern": V12_APPROVED_EXCEPTION_MESSAGE,
+        "raw_status": None,
+        "raw_status_class": None,
+        "clarabel_version": "0.11.1",
+        "required_structural_predicates": "v13_pre_candidate_all",
+        "reference_forensic_case": "stage2_v12_exact_failed_chain_replay_v1",
+        "reference_canonical_hash": (
+            "7113a8c9d9a7f55fb1a068fcb543b771854c9ad8dde6ef2dc5a7027c437aaec6"
+        ),
+        "d1_validation_hash": (
+            "e4049e059881a87ec0a6eebeec9f07b58fe092be724b39117ad269dae5e4d371"
+        ),
+        "approval_rationale": (
+            "historical deterministic Clarabel SVD panic recovered by the fixed D1"
+        ),
+    },
+    {
+        "signature_id": "clarabel_insufficient_progress_unpack_v1",
+        "event_kind": "internal_numerical_status",
+        "exception_type": "SolverError",
+        "exception_module": "cvxpy.error",
+        "message_match": "exact",
+        "message_pattern": V13_CLARABEL_ADAPTER_FAILURE_MESSAGE,
+        "raw_status": "InsufficientProgress",
+        "raw_status_class": "builtins.SolverStatus",
+        "clarabel_version": "0.11.1",
+        "required_structural_predicates": "v13_pre_candidate_all",
+        "reference_forensic_case": "checkpoint013_frozen_state0_interval0",
+        "reference_canonical_hash": (
+            "7d2f10d962efcece4c480dfb09c42919548997d6b636fa0badc8a5b856efc688"
+        ),
+        "d1_validation_hash": (
+            "f03f79e61aaaa2d8b57ab89e49ccb981d22855331a895bf36ec330652450fe02"
+        ),
+        "approval_rationale": (
+            "three-process finite canonical reproduction and fixed-D1 final-effect pass"
+        ),
+    },
+)
 V12_STAGE2_NUMERICAL_CONTRACT = {
     "schema": V12_D2_PRIMARY_D1_SVD_FALLBACK_STAGE2_NUMERICAL_SCHEMA,
     "primary_basis": V9_SCALED_IDENTITY_BASIS_NAME,
@@ -59,6 +116,28 @@ V12_STAGE2_NUMERICAL_CONTRACT = {
     "d2_inverse_mapping": V9_INVERSE_MAPPING_SCHEMA,
     "d1_inverse_mapping": "orthonormal_basis_congruence_v1",
     "realization_mapping": V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING,
+    "final_metric_authority": "actual_hbf",
+    "reward_authority": "actual_hbf_only",
+    "reward_based_candidate_selection": False,
+}
+V13_STAGE2_NUMERICAL_CONTRACT = {
+    "schema": V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA,
+    "primary_basis": V9_SCALED_IDENTITY_BASIS_NAME,
+    "fallback_basis": V12_D1_FALLBACK_BASIS_NAME,
+    "fallback_classifier": V13_FALLBACK_CLASSIFIER,
+    "failure_allowlist": V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST,
+    "structural_eligibility": "v13_pre_candidate_all",
+    "candidate_count_before_fallback": 0,
+    "canonical_problem_immutable": True,
+    "primary_clarabel_invocation_limit": 1,
+    "fallback_clarabel_invocation_limit": 1,
+    "total_clarabel_invocation_limit": 2,
+    "warm_start_retries": 0,
+    "scs_invocations": 0,
+    "d2_inverse_mapping": V9_INVERSE_MAPPING_SCHEMA,
+    "d1_inverse_mapping": "orthonormal_basis_congruence_v1",
+    "realization_mapping": V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING,
+    "grouped_ttd_factorization": "unchanged_production_grouped_ttd",
     "final_metric_authority": "actual_hbf",
     "reward_authority": "actual_hbf_only",
     "reward_based_candidate_selection": False,
@@ -96,6 +175,46 @@ def _semantic_json_hash(value: Any) -> str:
 V12_STAGE2_NUMERICAL_CONTRACT_HASH = _semantic_json_hash(
     V12_STAGE2_NUMERICAL_CONTRACT
 )
+V13_STAGE2_NUMERICAL_CONTRACT_HASH = _semantic_json_hash(
+    V13_STAGE2_NUMERICAL_CONTRACT
+)
+V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST_HASH = _semantic_json_hash(
+    V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST
+)
+
+
+def approved_v13_clarabel_failure_signature(
+    *,
+    exception_type: str,
+    exception_module: str,
+    exception_message: str,
+    raw_status: str,
+    raw_status_class: str,
+) -> dict[str, Any] | None:
+    """Return the exact approved Clarabel event, never a broad failure class."""
+
+    for entry in V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST:
+        if str(exception_type) != entry["exception_type"]:
+            continue
+        if str(exception_module) != entry["exception_module"]:
+            continue
+        if entry["message_match"] == "exact":
+            message_matches = str(exception_message) == entry["message_pattern"]
+        else:
+            message_matches = entry["message_pattern"] in str(exception_message)
+        if not message_matches:
+            continue
+        expected_status = entry["raw_status"]
+        expected_status_class = entry["raw_status_class"]
+        if expected_status is not None and str(raw_status) != expected_status:
+            continue
+        if (
+            expected_status_class is not None
+            and str(raw_status_class) != expected_status_class
+        ):
+            continue
+        return copy.deepcopy(entry)
+    return None
 
 
 def stage2_numerical_contract_metadata(schema: str) -> dict[str, Any]:
@@ -173,6 +292,32 @@ def stage2_numerical_contract_metadata(schema: str) -> dict[str, Any]:
             "stage2_approved_exception_type": V12_APPROVED_EXCEPTION_TYPE,
             "stage2_approved_exception_message_contains": (
                 V12_APPROVED_EXCEPTION_MESSAGE
+            ),
+        }
+    if selected == V13_D2_PRIMARY_D1_CLARABEL_ALLOWLIST_STAGE2_NUMERICAL_SCHEMA:
+        return {
+            "stage2_numerical_schema": selected,
+            "stage2_basis_name": V9_SCALED_IDENTITY_BASIS_NAME,
+            "stage2_primary_basis_name": V9_SCALED_IDENTITY_BASIS_NAME,
+            "stage2_fallback_basis_name": V12_D1_FALLBACK_BASIS_NAME,
+            "stage2_numerical_contract_hash": V13_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_candidate_contract_hash": V13_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_realization_contract_hash": V13_STAGE2_NUMERICAL_CONTRACT_HASH,
+            "stage2_scaling_rule_version": V9_SCALING_RULE_VERSION,
+            "stage2_cone_label_schema": V9_CONE_LABEL_SCHEMA,
+            "stage2_inverse_mapping_schema": V9_INVERSE_MAPPING_SCHEMA,
+            "stage2_fallback_inverse_mapping_schema": (
+                "orthonormal_basis_congruence_v1"
+            ),
+            "stage2_realization_mapping": (
+                V11_ACTUAL_HBF_AUTHORITY_REALIZATION_MAPPING
+            ),
+            "stage2_covariance_authority": "provisional",
+            "stage2_final_metric_authority": "actual_hbf",
+            "stage2_reward_authority": "actual_hbf_only",
+            "stage2_fallback_classifier": V13_FALLBACK_CLASSIFIER,
+            "stage2_failure_allowlist_hash": (
+                V13_CLARABEL_NUMERICAL_FAILURE_ALLOWLIST_HASH
             ),
         }
     if selected != V9_SCALED_IDENTITY_STAGE2_NUMERICAL_SCHEMA:
@@ -465,7 +610,9 @@ def solve_scaled_identity_clarabel(
         "stage2_warm_start_used": False,
         "stage2_candidate_count": 0,
         "stage2_mapped_covariance_exists": False,
+        "stage2_covariance_realization_started": False,
         "stage2_factorization_started": False,
+        "stage2_actual_hbf_metrics_computed": False,
         "stage2_inverse_mapping_valid": False,
         "stage2_column_scale_hash": scaling["column_scale_hash"],
         "stage2_row_scale_hash": scaling["row_scale_hash"],
@@ -516,6 +663,26 @@ def solve_scaled_identity_clarabel(
         verbose=verbose,
         solver_opts=kwargs,
     )
+    raw_status = raw.status
+    audit.update(
+        {
+            "stage2_raw_solver_status": str(raw_status),
+            "stage2_raw_solver_status_class": (
+                f"{type(raw_status).__module__}.{type(raw_status).__qualname__}"
+            ),
+            "stage2_raw_solver_iterations": int(raw.iterations),
+            "stage2_raw_solver_primal_residual": float(raw.r_prim),
+            "stage2_raw_solver_dual_residual": float(raw.r_dual),
+            "stage2_raw_solver_objective_primal": float(raw.obj_val),
+            "stage2_raw_solver_objective_dual": float(raw.obj_val_dual),
+        }
+    )
+    # Persist the raw Clarabel event before CVXPY inverse unpacking can fail.
+    if audit_sink is not None:
+        audit_sink.clear()
+        audit_sink.update(copy.deepcopy(audit))
+    if recorded is not None:
+        recorded["solve_audit"] = copy.deepcopy(audit)
     if raw.x is None or raw.z is None or raw.s is None:
         raise RuntimeError(f"v9 D2 returned no canonical solution: {raw.status}")
 
@@ -554,12 +721,6 @@ def solve_scaled_identity_clarabel(
         "stage2_objective_mapping_absolute_residual": objective_residual,
         "stage2_objective_mapping_relative_residual": objective_residual
         / max(abs(original_objective), abs(scaled_objective), 1.0e-300),
-        "stage2_raw_solver_status": str(raw.status),
-        "stage2_raw_solver_iterations": int(raw.iterations),
-        "stage2_raw_solver_primal_residual": float(raw.r_prim),
-        "stage2_raw_solver_dual_residual": float(raw.r_dual),
-        "stage2_raw_solver_objective_primal": float(raw.obj_val),
-        "stage2_raw_solver_objective_dual": float(raw.obj_val_dual),
     })
     if audit_sink is not None:
         audit_sink.clear()

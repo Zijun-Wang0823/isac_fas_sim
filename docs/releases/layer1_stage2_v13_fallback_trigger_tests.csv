@@ -1,0 +1,17 @@
+case,eligible,d1_invocation_count,passed
+d2_solved_candidate,False,0,True
+d2_almost_solved_candidate,False,0,True
+candidate_raw_negative_eigenvalue,False,0,True
+candidate_psd_realization,False,0,True
+candidate_hbf_gamma_failure,False,0,True
+candidate_sensing_failure,False,0,True
+low_final_reward,False,0,True
+model_infeasibility,False,0,True
+invalid_canonical_dimensions,False,0,True
+nonfinite_canonical_input,False,0,True
+canonical_construction_exception,False,0,True
+scheduler_runtime_error,False,0,True
+generic_unknown_clarabel_exception,False,0,True
+generic_python_runtime_error,False,0,True
+post_candidate_solver_exception,False,0,True
+material_negative_final_gamma_control,False,0,True

@@ -1058,6 +1058,12 @@ def hbf_interval_audit_rows(
                 "stage2_numerical_contract_hash": audit.get(
                     "stage2_numerical_contract_hash"
                 ),
+                "stage2_fallback_classifier": audit.get(
+                    "stage2_fallback_classifier"
+                ),
+                "stage2_failure_allowlist_hash": audit.get(
+                    "stage2_failure_allowlist_hash"
+                ),
                 "stage2_primary_representation": audit.get(
                     "stage2_primary_representation"
                 ),
@@ -1088,6 +1094,12 @@ def hbf_interval_audit_rows(
                 "stage2_fallback_reason": audit.get(
                     "stage2_fallback_reason"
                 ),
+                "stage2_root_failure_signature_id": audit.get(
+                    "stage2_root_failure_signature_id"
+                ),
+                "stage2_root_failure_signature": audit.get(
+                    "stage2_root_failure_signature"
+                ),
                 "stage2_candidate_source": audit.get(
                     "stage2_candidate_source"
                 ),
@@ -1117,6 +1129,27 @@ def hbf_interval_audit_rows(
                 ),
                 "stage2_d2_primary_exception": audit.get(
                     "stage2_d2_primary_exception"
+                ),
+                "stage2_d2_raw_solver_status": audit.get(
+                    "stage2_d2_raw_solver_status"
+                ),
+                "stage2_d2_raw_solver_status_class": audit.get(
+                    "stage2_d2_raw_solver_status_class"
+                ),
+                "stage2_d2_exception_type": audit.get(
+                    "stage2_d2_exception_type"
+                ),
+                "stage2_d2_exception_module": audit.get(
+                    "stage2_d2_exception_module"
+                ),
+                "stage2_d2_exception_message": audit.get(
+                    "stage2_d2_exception_message"
+                ),
+                "stage2_d2_exception_repr": audit.get(
+                    "stage2_d2_exception_repr"
+                ),
+                "stage2_d2_exception_mro": audit.get(
+                    "stage2_d2_exception_mro"
                 ),
                 "stage2_d1_fallback_status": audit.get(
                     "stage2_d1_fallback_status"

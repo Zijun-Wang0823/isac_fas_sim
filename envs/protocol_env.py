@@ -518,6 +518,8 @@ class ProtocolEnv:
                 "stage2_reward_authority",
                 "stage2_approved_exception_type",
                 "stage2_approved_exception_message_contains",
+                "stage2_fallback_classifier",
+                "stage2_failure_allowlist_hash",
             ):
                 if key in self.hbf_algorithm_metadata:
                     runtime[key] = str(self.hbf_algorithm_metadata[key])
