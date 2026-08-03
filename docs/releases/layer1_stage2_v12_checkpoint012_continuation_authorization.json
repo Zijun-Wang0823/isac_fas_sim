@@ -1,0 +1,30 @@
+{
+  "authorization_hash": "2e5a5c76f1bb854546048ad46a8267ce0a14b17b5ce0df518b8f301e1008fa6b",
+  "checkpoint": "C:\\Users\\11855\\OFDM(2)\\OFDM\\CrosslayerRL\\isac_fas_sim\\runs\\layer1_continuous_16rf\\20260802_v12_d1_svd_fallback\\update_012\\checkpoint_012",
+  "checkpoint_file_hashes": {
+    "actor": "92157c26ae569c0a020692e1922f6823313be22e9af4ad41aac629b85f2826c6",
+    "critic": "4a71da11c7bbbd3400ea2bb5546615a359bbb46f645c7ef95d7b70680949a7ec",
+    "metadata": "573b7cd016258a8af5b2a0e6fa55c4e47383f5b5d9e1a0114d2ef9e022bdab8d",
+    "state": "d2c3e258999d8a1e0fa59bce2f1bb2081ce9fa08e2bfa5547f825e1d54526486"
+  },
+  "checks": {
+    "checkpoint_012_aggregate_heldout_behavior_valid": true,
+    "checkpoint_012_core_communication_valid": true,
+    "checkpoint_012_core_sensing_valid": true,
+    "checkpoint_012_reload_passed": true,
+    "checkpoint_012_technically_valid": true,
+    "no_pending_partial_batch": true,
+    "update_13_authorized": true,
+    "worst_state_composite_reward_warning_acknowledged": true
+  },
+  "core_effect_contract_hash": "7c0750c97a6ce64a88a76d61af1583d8206d540ab1909066f435bf5135461784",
+  "core_effect_evaluation_hash": "5263b0f737a2524fab3b3fc32340c04859b0213c4b7854bf153dbd56a2703e87",
+  "core_effect_evaluation_schema": "post_update_core_effect_evaluation_v2",
+  "schema_version": "checkpoint012_continuation_authorization_v1",
+  "source_commit": "9f90bc6fb746a6fdb66810a4e5078d453d202631",
+  "stage2_numerical_contract_hash": "085e6d0263a13a9995790f7b72f94642f051a49ce27ac52c1504827c798de109",
+  "stage2_numerical_schema": "mode_specific_v12_d2_primary_d1_svd_fallback_actual_hbf_authoritative",
+  "v1_file_sha256": "390b791401980056e579048fb3a749f78c44b4b98157035a354776d5f281c3cc",
+  "v1_result": "FAIL_POST_UPDATE12_EVALUATION",
+  "worst_state_primary_cause": "CORE_SENSING_DEGRADATION_WITHIN_ACCEPTED_LIMITS"
+}

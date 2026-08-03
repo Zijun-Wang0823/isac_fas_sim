@@ -1,0 +1,39 @@
+{
+  "actual_hbf_metric_authority": true,
+  "contract_hash": "7c0750c97a6ce64a88a76d61af1583d8206d540ab1909066f435bf5135461784",
+  "environment_reward_changed": false,
+  "hard_gate_semantics": [
+    "all_final_actual_hbf_cases_valid",
+    "actual_hbf_power_valid_every_case",
+    "actual_hbf_gamma_fraction_one_every_case",
+    "actual_hbf_active_rate_fraction_one_every_case",
+    "repository_per_user_rate_requirements",
+    "repository_per_user_gamma_requirements",
+    "repository_sensing_quality_requirements",
+    "repository_per_object_sensing_requirements_when_configured",
+    "communication_and_sensing_domains_finite",
+    "zero_dropped_bits_and_no_queue_overflow",
+    "switching_time_and_energy_finite",
+    "zero_unapproved_d1_fallback_and_zero_scs",
+    "policy_kl_and_aggregate_reward_delta_thresholds"
+  ],
+  "hard_thresholds": {
+    "active_rate_fraction_required": 1.0,
+    "dropped_bits_required": 0.0,
+    "endpoint_max_kl_max": 0.18,
+    "endpoint_mean_kl_max": 0.02,
+    "gamma_fraction_required": 1.0,
+    "linear_p10_heldout_reward_delta_min": -0.03,
+    "mean_heldout_reward_delta_min": -0.01,
+    "scs_calls_required": 0,
+    "unapproved_d1_fallback_required": 0
+  },
+  "minimum_single_state_reward_delta_fatal": false,
+  "per_object_absolute_floor_policy": "use_repository_floor_when_enabled; otherwise do_not_invent_floor",
+  "schema_version": "post_update_core_effect_evaluation_v2",
+  "scope": "prospective_continuation_policy_after_v1_state1001_audit",
+  "single_state_warning_fatal_only_on_core_hard_gate_failure": true,
+  "training_reward_changed": false,
+  "v1_result_preserved": "FAIL_POST_UPDATE12_EVALUATION",
+  "warning_threshold": -0.05
+}

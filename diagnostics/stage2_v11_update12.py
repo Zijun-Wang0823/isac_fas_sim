@@ -103,6 +103,8 @@ PROVENANCE_FAILURE_CLASSIFICATION = "FAIL_V11_PROVENANCE"
 PASS_CLASSIFICATION = "PASS_UPDATE12_V11"
 RELOAD_MODULE = "diagnostics.stage2_v11_update12"
 ROOT_SOURCE_COMMIT = "1475e198e07065d1c9db6ca804c078a58796a2a9"
+CHECKPOINT_RELOAD_FAILURE_CLASSIFICATION = "FAIL_CHECKPOINT012_RELOAD"
+ADDITIONAL_CHECKPOINT_PROVENANCE: dict[str, Any] = {}
 
 
 def _configure_v11() -> None:
@@ -291,15 +293,22 @@ def _reload_checkpoint(checkpoint: Path, output: Path) -> dict[str, Any]:
     ) = _load_target(checkpoint)
     runtime = env._hbf_runtime_metadata()
     provenance = metadata.get("checkpoint_provenance", {})
+    target_consumed = int(GLOBAL_STEPS[-1]) + 1
+    completed_global_step = int(GLOBAL_STEPS[-1])
     checks = {
-        "actor_counter_12": policy.optimizer_step == UPDATE,
-        "critic_counter_12": critic.optimizer_step == UPDATE,
+        f"actor_counter_{UPDATE}": policy.optimizer_step == UPDATE,
+        f"critic_counter_{UPDATE}": critic.optimizer_step == UPDATE,
         "rollout_empty": len(rollout) == 0,
-        "rollout_consumed_48": rollout.total_consumed == 48,
-        "next_global_step_48": int(metadata.get("next_global_step", -1)) == 48,
-        "completed_global_step_47": int(
+        f"rollout_consumed_{target_consumed}": (
+            rollout.total_consumed == target_consumed
+        ),
+        f"next_global_step_{target_consumed}": (
+            int(metadata.get("next_global_step", -1)) == target_consumed
+        ),
+        f"completed_global_step_{completed_global_step}": int(
             metadata.get("completed_global_step", -1)
-        ) == 47,
+        )
+        == completed_global_step,
         "v11_hbf_identity": (
             runtime["effective_hbf_algorithm_hash"] == TARGET_HBF_HASH
             and runtime["hbf_algorithm_hash_schema"] == TARGET_HBF_SCHEMA
@@ -316,6 +325,10 @@ def _reload_checkpoint(checkpoint: Path, output: Path) -> dict[str, Any]:
         "no_retired_references": (
             provenance.get("old_v8_transition_consumed") is False
             and provenance.get("diagnostic_bundle_consumed") is False
+        ),
+        "additional_checkpoint_provenance": all(
+            provenance.get(key) == value
+            for key, value in ADDITIONAL_CHECKPOINT_PROVENANCE.items()
         ),
         "environment_reload_exact": semantic_value_sha256(
             state["environment_snapshot"]
@@ -338,9 +351,9 @@ def _reload_checkpoint(checkpoint: Path, output: Path) -> dict[str, Any]:
 
 def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
     _configure_v11()
-    update_dir = run_dir / "update_012"
+    update_dir = run_dir / f"update_{UPDATE:03d}"
     package_dir = update_dir / "transition_packages"
-    checkpoint_dir = update_dir / "checkpoint_012"
+    checkpoint_dir = update_dir / f"checkpoint_{UPDATE:03d}"
     if checkpoint_dir.exists():
         raise FileExistsError(f"refusing to overwrite {checkpoint_dir}")
     update_dir.mkdir(parents=True, exist_ok=True)
@@ -370,12 +383,14 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             _state,
         ) = _load_target(MIGRATION_DIR)
         if not (
-            policy.optimizer_step == critic.optimizer_step == 11
+            policy.optimizer_step == critic.optimizer_step == UPDATE - 1
             and len(rollout) == 0
-            and rollout.total_consumed == 44
-            and int(metadata["next_global_step"]) == 44
+            and rollout.total_consumed == int(GLOBAL_STEPS[0])
+            and int(metadata["next_global_step"]) == int(GLOBAL_STEPS[0])
         ):
-            raise RuntimeError("migrated checkpoint-011 continuation mismatch")
+            raise RuntimeError(
+                f"checkpoint-{UPDATE - 1:03d} continuation mismatch"
+            )
         source_policy_hash = policy.checksum()
         source_critic_hash = critic.checksum()
         expected_provenance = transition_provenance(config, env)
@@ -467,7 +482,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                         "source_checkpoint": str(MIGRATION_DIR.resolve()),
                         "source_policy_hash": source_policy_hash,
                         "source_critic_hash": source_critic_hash,
-                        "checkpoint_policy_version": 11,
+                        "checkpoint_policy_version": UPDATE - 1,
                         "transition_index": transition_index,
                         "pre_state_hash": pre["pre_state_hash"],
                         "next_state_hash": value_hash(
@@ -485,7 +500,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                     pre, transition, exported, env, fairness, advisories
                 )
                 package_path = package_dir / (
-                    f"update_012_transition_{transition_index:03d}.pkl"
+                    f"update_{UPDATE:03d}_transition_{transition_index:03d}.pkl"
                 )
                 atomic_write_pickle(package_path, package)
                 atomic_write_json(
@@ -503,7 +518,10 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 )
                 atomic_write_json(
                     package_dir
-                    / f"update_012_transition_{transition_index:03d}_failure_context.json",
+                    / (
+                        f"update_{UPDATE:03d}_transition_"
+                        f"{transition_index:03d}_failure_context.json"
+                    ),
                     {
                         "pre_context": pre,
                         "failure_manifest": failure_manifest,
@@ -519,8 +537,14 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             transition_hashes.append(str(exported["transition_hash"]))
             fairness_rows.extend(fairness)
             advisory_rows.extend(advisories)
-            atomic_write_json(update_dir / "rollout_transitions_update_012.json", transition_rows)
-            write_csv(update_dir / "rollout_transitions_update_012.csv", transition_rows)
+            atomic_write_json(
+                update_dir / f"rollout_transitions_update_{UPDATE:03d}.json",
+                transition_rows,
+            )
+            write_csv(
+                update_dir / f"rollout_transitions_update_{UPDATE:03d}.csv",
+                transition_rows,
+            )
             global_step += 1
             episode_step += 1
             if bool(transition["truncated"]):
@@ -541,7 +565,10 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         )
         integrity["checks"].update(
             {
-                "global_steps_44_through_47": [
+                (
+                    f"global_steps_{GLOBAL_STEPS[0]}_through_"
+                    f"{GLOBAL_STEPS[-1]}"
+                ): [
                     int(row["global_step"]) for row in transition_rows
                 ] == list(GLOBAL_STEPS),
                 SOURCE_CHECKPOINT_CHECK_NAME: all(
@@ -558,7 +585,8 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                     for row in transition_rows
                 ),
                 "rollout_unconsumed_before_transaction": (
-                    len(rollout) == 4 and rollout.total_consumed == 44
+                    len(rollout) == ROLLOUT_STEPS
+                    and rollout.total_consumed == int(GLOBAL_STEPS[0])
                 ),
             }
         )
@@ -569,7 +597,9 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         if not integrity["all_checks_pass"]:
             result["classification"] = ON_POLICY_FAILURE_CLASSIFICATION
             result["partial_unconsumed_batch_exists"] = True
-            raise RuntimeError("Update-12 on-policy integrity gate failed")
+            raise RuntimeError(
+                f"Update-{UPDATE} on-policy integrity gate failed"
+            )
 
         observations = rollout_observations(rollout.transitions, config)
         learner_before = learner_observation_snapshot(policy, critic, observations)
@@ -638,11 +668,12 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 groups["duration_head"]["absolute_parameter_delta_l2"] == 0.0
                 and groups["duration_head"]["relative_parameter_delta_l2"] == 0.0
             ),
-            "counters_12_12": (
+            f"counters_{UPDATE}_{UPDATE}": (
                 policy.optimizer_step == critic.optimizer_step == UPDATE
             ),
-            "consumed_48_and_empty": (
-                rollout.total_consumed == 48 and len(rollout) == 0
+            f"consumed_{GLOBAL_STEPS[-1] + 1}_and_empty": (
+                rollout.total_consumed == int(GLOBAL_STEPS[-1]) + 1
+                and len(rollout) == 0
             ),
             "all_values_finite": bool(
                 after_state["all_finite"]
@@ -683,7 +714,9 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
         if not transaction_gate["all_checks_pass"]:
             result["classification"] = PERSISTENCE_FAILURE_CLASSIFICATION
             result["partial_unconsumed_batch_exists"] = True
-            raise RuntimeError("Update-12 optimizer transaction gate failed")
+            raise RuntimeError(
+                f"Update-{UPDATE} optimizer transaction gate failed"
+            )
 
         provenance = {
             "schema_version": CHECKPOINT_PROVENANCE_SCHEMA,
@@ -717,7 +750,8 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             "critic_step_executed_before_actor_step": True,
             "actor_optimizer_steps": 1,
             "critic_optimizer_steps": 1,
-            "update_13_authorized": False,
+            f"update_{UPDATE + 1}_authorized": False,
+            **copy.deepcopy(ADDITIONAL_CHECKPOINT_PROVENANCE),
         }
         paths012 = save_continuous_checkpoint(
             checkpoint_dir,
@@ -728,8 +762,8 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             policy_rng,
             env,
             rollout,
-            completed_global_step=47,
-            next_global_step=48,
+            completed_global_step=int(GLOBAL_STEPS[-1]),
+            next_global_step=int(GLOBAL_STEPS[-1]) + 1,
             current_episode_index=max(episode_index - int(episode_step == 0), 0),
             next_episode_index=episode_index,
             current_slow_step_index=(
@@ -760,7 +794,7 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
                 "execution_duration_overridden_for_smoke": True,
                 "duration_head_policy_gradient_masked": True,
                 "next_update_authorized": False,
-                "update_13_authorized": False,
+                f"update_{UPDATE + 1}_authorized": False,
             },
             checkpoint_provenance=provenance,
         )
@@ -782,8 +816,11 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             "checkpoint_provenance_hash": value_hash(provenance),
             "transition_hashes": transition_hashes,
         }
-        atomic_write_json(update_dir / "checkpoint_012_expected_identity.json", expected)
-        reload_path = update_dir / "checkpoint_012_reload.json"
+        atomic_write_json(
+            update_dir / f"checkpoint_{UPDATE:03d}_expected_identity.json",
+            expected,
+        )
+        reload_path = update_dir / f"checkpoint_{UPDATE:03d}_reload.json"
         completed = subprocess.run(
             [
                 sys.executable,
@@ -801,10 +838,10 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             text=True,
             check=False,
         )
-        (update_dir / "checkpoint_012_reload.stdout.log").write_text(
+        (update_dir / f"checkpoint_{UPDATE:03d}_reload.stdout.log").write_text(
             completed.stdout, encoding="utf-8"
         )
-        (update_dir / "checkpoint_012_reload.stderr.log").write_text(
+        (update_dir / f"checkpoint_{UPDATE:03d}_reload.stderr.log").write_text(
             completed.stderr, encoding="utf-8"
         )
         reload = (
@@ -813,8 +850,10 @@ def run_update(run_dir: Path = DEFAULT_RUN_DIR) -> dict[str, Any]:
             else {"all_checks_pass": False}
         )
         if completed.returncode != 0 or not reload["all_checks_pass"]:
-            result["classification"] = "FAIL_CHECKPOINT012_RELOAD"
-            raise RuntimeError("checkpoint 012 fresh reload failed")
+            result["classification"] = CHECKPOINT_RELOAD_FAILURE_CLASSIFICATION
+            raise RuntimeError(
+                f"checkpoint {UPDATE:03d} fresh reload failed"
+            )
 
         result.update(
             {
